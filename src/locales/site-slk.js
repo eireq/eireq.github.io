@@ -103,6 +103,8 @@ export const siteSlk = {
     lingoText: "pomenuj päťsto základných slov a prekladaj nimi.",
     dum: "dum languag",
     dumText: "nauč sa päťsto slov, päť sŕdc na lekciu.",
+    periodic: "periodická sústava",
+    periodicText: "prvky po anglicky, farby podľa skupín.",
   },
   lingo: {
     title: "lingo.",

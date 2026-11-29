@@ -35,6 +35,12 @@ const router = createRouter({
       meta: { title: "daily pi - eire" },
     },
     {
+      path: "/tools/periodic",
+      name: "tool-periodic",
+      component: () => import("../views/PeriodicTableView.vue"),
+      meta: { title: "periodic table - eire" },
+    },
+    {
       path: "/lingo",
       name: "lingo",
       component: () => import("../views/LingoView.vue"),

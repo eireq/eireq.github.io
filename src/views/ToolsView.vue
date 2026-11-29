@@ -37,6 +37,11 @@
         <p>{{ t("tools.piText") }}</p>
       </router-link>
 
+      <router-link class="tool" to="/tools/periodic">
+        <h2>{{ t("tools.periodic") }}</h2>
+        <p>{{ t("tools.periodicText") }}</p>
+      </router-link>
+
       <router-link class="tool" to="/compare">
         <h2>{{ t("tools.compare") }}</h2>
         <p>{{ t("tools.compareText") }}</p>

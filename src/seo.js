@@ -156,7 +156,7 @@ export const pages = [
     path: "/tools",
     title: "tools — eire",
     description:
-      "Tools on eire's site: a 500-word language builder, flag database, country tier list, random country, daily flag, daily pi, and flag compare.",
+      "Tools on eire's site: a periodic table, a 500-word language builder, flag database, country tier list, random country, daily flag, daily pi, and flag compare.",
     fallback: `
       <h1>tools.</h1>
       <p>browse flags, pick random places, build a tiny language, and poke around the data.</p>
@@ -168,6 +168,7 @@ export const pages = [
         <a href="/rc">random country</a>
         <a href="/games/daily">daily flag</a>
         <a href="/tools/pi">daily pi</a>
+        <a href="/tools/periodic">periodic table</a>
         <a href="/compare">compare flags</a>
       </nav>`,
   },
@@ -191,6 +192,13 @@ export const pages = [
     description:
       "One pi lesson per UTC day. Learn a few more digits, then take the quiz. Progress stays in this browser.",
     fallback: `<h1>daily pi.</h1><p>one lesson per utc day. study a few new digits, then take the quiz.</p>`,
+  },
+  {
+    path: "/tools/periodic",
+    title: "periodic table — eire",
+    description:
+      "Periodic table of the elements in English. Alkali metals, halogens, noble gases, lanthanides, and the rest, coloured by group.",
+    fallback: `<h1>periodic table.</h1><p>the elements, in english. alkali metals, halogens, noble gases, lanthanides, and the rest.</p>`,
   },
   {
     path: "/flagdb/weeks",

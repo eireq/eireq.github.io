@@ -90,6 +90,7 @@ const fresh = new Set([
   "/tiers",
   "/lingo",
   "/dum",
+  "/tools/periodic",
 ]);
 
 const groups = [
@@ -119,6 +120,7 @@ const groups = [
   {
     title: "home.groupExplore",
     items: [
+      { to: "/tools/periodic", title: "tools.periodic", text: "tools.periodicText" },
       { to: "/dum", title: "tools.dum", text: "tools.dumText" },
       { to: "/lingo", title: "tools.lingo", text: "tools.lingoText" },
       { to: "/flagdb", title: "tools.flagDatabase", text: "tools.flagDatabaseText" },
