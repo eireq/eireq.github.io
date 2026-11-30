@@ -23,8 +23,24 @@ const RUN_GAMES = new Set([
   "kerf-random",
 ]);
 
+// boards saved before the rename still use the cave ids
+const LEGACY_RUN_GAMES = {
+  kerf: "cave",
+  "kerf-slow": "cave-slow",
+  "kerf-glide": "cave-glide",
+  "kerf-flip": "cave-flip",
+  "kerf-narrow": "cave-narrow",
+  "kerf-random": "cave-random",
+};
+
 function runGame(game) {
   return RUN_GAMES.has(game) ? game : "kerf";
+}
+
+function runGames(game) {
+  const current = runGame(game);
+  const older = LEGACY_RUN_GAMES[current];
+  return older ? [current, older] : [current];
 }
 
 function weekStartIso() {
@@ -136,13 +152,24 @@ export function createDb() {
 
     async submitRunScore(score) {
       if (!this.ready()) return OFFLINE;
-      const { error } = await this.client.from("run_scores").insert({
+      const row = {
         game: runGame(score.game),
         name: cleanName(score.name, 16),
         score: Math.max(0, Math.floor(score.score)),
         distance: Math.max(0, Math.floor(score.distance)),
-      });
-      return error ? { ok: false, error: error.message } : { ok: true };
+      };
+      const insert = (game) => this.client.from("run_scores").insert({ ...row, game });
+      const first = await insert(row.game);
+      if (!first.error) return { ok: true };
+
+      // the live check still only allows the old cave ids until the sql rename is run
+      const older = LEGACY_RUN_GAMES[row.game];
+      if (older && /check constraint|row-level security/i.test(first.error.message || "")) {
+        const retry = await insert(older);
+        if (!retry.error) return { ok: true };
+        return { ok: false, error: retry.error.message };
+      }
+      return { ok: false, error: first.error.message };
     },
 
     async getRunScores(game, period = "global") {
@@ -151,7 +178,7 @@ export function createDb() {
       let query = this.client
         .from("run_scores")
         .select("id,name,score,distance,created_at")
-        .eq("game", runGame(game))
+        .in("game", runGames(game))
         .order("score", { ascending: false })
         .order("created_at", { ascending: true })
         .limit(50);
