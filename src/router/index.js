@@ -200,11 +200,15 @@ const router = createRouter({
     },
     {
       path: "/games/cave",
-      name: "game-cave",
+      redirect: "/games/kerf",
+    },
+    {
+      path: "/games/kerf",
+      name: "game-kerf",
       component: () => import("../views/GameRunView.vue"),
-      props: { game: "cave" },
+      props: { game: "kerf" },
       meta: {
-        title: "cave flyer — eire",
+        title: "kerf — eire",
         hideChrome: true,
       },
     },

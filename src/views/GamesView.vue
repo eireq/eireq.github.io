@@ -46,9 +46,9 @@
         <p>{{ t("games.racingText") }}</p>
       </router-link>
 
-      <router-link class="game" to="/games/cave">
-        <h2>{{ t("games.cave") }}</h2>
-        <p>{{ t("games.caveText") }}</p>
+      <router-link class="game" to="/games/kerf">
+        <h2>{{ t("games.kerf") }}</h2>
+        <p>{{ t("games.kerfText") }}</p>
       </router-link>
 
       <router-link class="game" to="/games/roof">
@@ -88,7 +88,7 @@ const picks = [
   "/games/connect",
   "/games/hexchess",
   "/games/racing",
-  "/games/cave",
+  "/games/kerf",
   "/games/roof",
   "/games/flagquiz",
   "/games/daily",
