@@ -1,5 +1,5 @@
 import { drawRun } from "./draw.js";
-import { caveScoreGame, createCave, createRoof, stepCave, stepRoof } from "./logic.js";
+import { kerfScoreGame, createCave, createRoof, roofScoreGame, stepCave, stepRoof } from "./logic.js";
 
 export function createRunLoop(canvas, kind, hooks = {}) {
   const ctx = canvas.getContext("2d");
@@ -43,13 +43,19 @@ export function createRunLoop(canvas, kind, hooks = {}) {
         hooks.onFrame?.(state);
         stop();
         hooks.onEnd?.({
-          game: kind === "roof" ? "roof" : caveScoreGame(state.mode),
+          game: kind === "roof" ? roofScoreGame(state.mode) : kerfScoreGame(state.mode),
           mode: state.mode,
           score: state.score,
           distance: state.score,
           jumps: state.jumps,
           time: state.elapsed,
           reason: state.reason,
+          gap: state.gap,
+          clearance: state.clearance,
+          flips: state.flips,
+          thrusted: state.thrusted,
+          coasted: state.coasted,
+          edge: state.edge,
         });
         return;
       }
@@ -65,12 +71,12 @@ export function createRunLoop(canvas, kind, hooks = {}) {
   return {
     start(mode) {
       const seed = (Math.random() * 1e9) >>> 0;
-      state = kind === "roof" ? createRoof(seed) : createCave(mode, seed);
+      state = kind === "roof" ? createRoof(seed, mode) : createCave(mode, seed);
       state.hold = false;
-      state.waiting = kind === "cave";
+      state.waiting = kind === "kerf";
       running = true;
       paused = false;
-      waiting = kind === "cave";
+      waiting = kind === "kerf";
       hold = false;
       pressed = false;
       last = performance.now();

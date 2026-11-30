@@ -5,12 +5,12 @@
         <div class="cabinet">
           <h1>{{ meta.title }}</h1>
           <p class="tagline">{{ tagline }}</p>
-          <div v-if="kind === 'cave'" class="mode-row">
+          <div class="mode-row">
             <button
-              v-for="mode in caveModes"
+              v-for="mode in modes"
               :key="mode.id"
               type="button"
-              :class="{ active: caveMode === mode.id }"
+              :class="{ active: selectedMode === mode.id }"
               @click="pickMode(mode.id)"
             >
               {{ mode.label }}
@@ -19,7 +19,8 @@
           <div class="menu-buttons">
             <button class="primary" type="button" @click="start">start</button>
             <button type="button" @click="openBoard('global')">leaderboard</button>
-            <button v-if="kind === 'cave'" type="button" @click="openCompare('global')">compare</button>
+            <button type="button" @click="openCompare('global')">compare</button>
+            <button v-if="kind === 'kerf'" type="button" @click="openAchievements">achievements</button>
             <button type="button" @click="openName">set name</button>
           </div>
           <p class="hint">{{ meta.hint }}</p>
@@ -63,6 +64,9 @@
             </div>
           </div>
           <p v-if="bestNote" class="best-note">{{ bestNote }}</p>
+          <ul v-if="freshAchievements.length" class="fresh-list">
+            <li v-for="item in freshAchievements" :key="item.id">{{ item.name }} — {{ item.text }}</li>
+          </ul>
           <div v-if="askName" class="name-prompt">
             <label for="run-name">enter your name</label>
             <input
@@ -80,7 +84,8 @@
             <button class="primary" type="button" @click="retry">retry</button>
             <button type="button" @click="goMenu">menu</button>
             <button type="button" @click="openBoard('global')">leaderboard</button>
-            <button v-if="kind === 'cave'" type="button" @click="openCompare('global')">compare</button>
+            <button type="button" @click="openCompare('global')">compare</button>
+            <button v-if="kind === 'kerf'" type="button" @click="openAchievements">achievements</button>
           </div>
         </div>
       </section>
@@ -106,7 +111,7 @@
             >
               weekly
             </button>
-            <button v-if="kind === 'cave'" type="button" @click="openCompare(period)">compare</button>
+            <button type="button" @click="openCompare(period)">compare</button>
           </div>
           <p class="status">{{ boardStatus }}</p>
           <ol class="scores">
@@ -121,7 +126,7 @@
       <section class="screen overlay" :class="{ active: screen === 'compare' }">
         <div class="panel compare-panel">
           <div class="leaderboard-head">
-            <h2>all six</h2>
+            <h2>{{ compareTitle }}</h2>
             <button type="button" @click="closeCompare">x</button>
           </div>
           <div class="tabs">
@@ -157,6 +162,22 @@
         </div>
       </section>
 
+      <section class="screen overlay" :class="{ active: screen === 'achievements' }">
+        <div class="panel">
+          <div class="leaderboard-head">
+            <h2>achievements</h2>
+            <button type="button" @click="closeAchievements">x</button>
+          </div>
+          <p class="status">{{ achievementCount }} of {{ achievementList.length }}</p>
+          <ul class="achieve-list">
+            <li v-for="item in achievementList" :key="item.id" :class="{ got: item.got }">
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.text }}</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section class="screen overlay" :class="{ active: screen === 'name' }">
         <div class="panel small-panel">
           <h2>what should we call you?</h2>
@@ -181,7 +202,23 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import { racingPlayerName, setPlayerName } from "@/data/profile.js";
-import { CAVE_MODES, caveScoreGame, caveWalls, deathTitle, runMeta } from "@/games/run/logic.js";
+import {
+  CAVE_MODES,
+  ROOF_MODES,
+  kerfScoreGame,
+  kerfWalls,
+  deathTitle,
+  roofScoreGame,
+  runMeta,
+} from "@/games/run/logic.js";
+import {
+  CAVE_ACHIEVEMENTS,
+  emptyCaveAchievements,
+  grantCaveAchievements,
+  loadCaveAchievements,
+  rankOnBoard,
+  saveCaveAchievements,
+} from "@/games/run/achievements.js";
 import { createRunLoop } from "@/games/run/loop.js";
 import { ensureGameDb } from "@/games/ensureDb.js";
 import "@/games/run/style.css";
@@ -190,24 +227,38 @@ const props = defineProps({
   game: { type: String, required: true },
 });
 
-const kind = computed(() => (props.game === "roof" ? "roof" : "cave"));
+const kind = computed(() => (props.game === "roof" ? "roof" : "kerf"));
 const meta = computed(() => runMeta(kind.value));
-const caveModes = CAVE_MODES;
-const caveMode = ref("normal");
+const kerfMode = ref("normal");
+const roofMode = ref("endurance");
+const modes = computed(() => (kind.value === "roof" ? ROOF_MODES : CAVE_MODES));
+const selectedMode = computed(() => (kind.value === "roof" ? roofMode.value : kerfMode.value));
 const tagline = computed(() => {
-  if (kind.value !== "cave") return meta.value.tagline;
-  if (caveMode.value === "slow") return "same cave. the gap closes later.";
-  if (caveMode.value === "glide") return "the gap closes like normal. you fly slower.";
-  if (caveMode.value === "flip") return "hold to drop. let go to climb.";
-  if (caveMode.value === "narrow") return "the gap starts tight and stays there.";
-  if (caveMode.value === "random") return "a new cave every run. the gap still closes.";
+  if (kind.value === "roof") {
+    if (roofMode.value === "short") return "the roofs get shorter. the gaps get wider.";
+    return meta.value.tagline;
+  }
+  if (kerfMode.value === "slow") return "same kerf. the gap closes later.";
+  if (kerfMode.value === "glide") return "the gap closes like normal. you fly slower.";
+  if (kerfMode.value === "flip") return "hold to drop. let go to climb.";
+  if (kerfMode.value === "narrow") return "the gap starts tight and stays there.";
+  if (kerfMode.value === "random") return "a new kerf every run. the gap still closes.";
   return meta.value.tagline;
 });
+const compareTitle = computed(() => (kind.value === "roof" ? "both" : "all six"));
 const boardTitle = computed(() => {
-  if (kind.value !== "cave") return "leaderboard";
-  const label = CAVE_MODES.find((mode) => caveScoreGame(mode.id) === boardGame())?.label;
+  const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
+  const score = kind.value === "roof" ? roofScoreGame : kerfScoreGame;
+  const label = list.find((mode) => score(mode.id) === boardGame())?.label;
   return label ? `${label} leaderboard` : "leaderboard";
 });
+const achievementList = computed(() =>
+  CAVE_ACHIEVEMENTS.map((item) => ({
+    ...item,
+    got: achievementSave.value.ids.includes(item.id),
+  })),
+);
+const achievementCount = computed(() => achievementList.value.filter((item) => item.got).length);
 
 const screen = ref("menu");
 const paused = ref(false);
@@ -225,6 +276,9 @@ const boardFrom = ref("menu");
 const compareFrom = ref("menu");
 const compareStatus = ref("loading...");
 const compareCols = ref([]);
+const achievementSave = ref(emptyCaveAchievements());
+const achievementFrom = ref("menu");
+const freshAchievements = ref([]);
 const canvas = ref(null);
 const nameInput = ref(null);
 const menuNameInput = ref(null);
@@ -240,26 +294,36 @@ function format(value) {
   return Math.floor(Number(value) || 0).toLocaleString();
 }
 
+function storedBest(key) {
+  const current = Number(localStorage.getItem(key) || 0);
+  if (current) return current;
+  const older = key.replace("eireRunBest:kerf", "eireRunBest:cave");
+  if (older === key) return 0;
+  return Number(localStorage.getItem(older) || 0);
+}
+
 function refreshName() {
   playerName.value = racingPlayerName();
-  menuBest.value = Number(localStorage.getItem(bestKey()) || 0);
+  menuBest.value = storedBest(bestKey());
 }
 
 function bestKey() {
-  if (kind.value !== "cave") return "eireRunBest:roof";
-  if (caveMode.value === "normal") return "eireRunBest:cave";
-  return `eireRunBest:cave:${caveMode.value}`;
+  if (kind.value === "roof") {
+    return roofMode.value === "endurance" ? "eireRunBest:roof" : `eireRunBest:roof:${roofMode.value}`;
+  }
+  if (kerfMode.value === "normal") return "eireRunBest:kerf";
+  return `eireRunBest:kerf:${kerfMode.value}`;
 }
 
 function pickMode(mode) {
-  caveMode.value = mode;
+  if (kind.value === "roof") roofMode.value = mode;
+  else kerfMode.value = mode;
   refreshName();
 }
 
 function boardGame() {
-  if (kind.value !== "cave") return "roof";
   if (boardFrom.value === "over" && result.value?.game) return result.value.game;
-  return caveScoreGame(caveMode.value);
+  return kind.value === "roof" ? roofScoreGame(roofMode.value) : kerfScoreGame(kerfMode.value);
 }
 
 function playerKey(name) {
@@ -267,8 +331,12 @@ function playerKey(name) {
 }
 
 function localBest(modeId) {
-  const key = modeId === "normal" ? "eireRunBest:cave" : `eireRunBest:cave:${modeId}`;
-  return Number(localStorage.getItem(key) || 0);
+  if (kind.value === "roof") {
+    const key = modeId === "endurance" ? "eireRunBest:roof" : `eireRunBest:roof:${modeId}`;
+    return Number(localStorage.getItem(key) || 0);
+  }
+  const key = modeId === "normal" ? "eireRunBest:kerf" : `eireRunBest:kerf:${modeId}`;
+  return storedBest(key);
 }
 
 function markYourBest(list) {
@@ -293,7 +361,7 @@ function bind() {
       waiting.value = Boolean(state.waiting);
       hud.score = state.score;
       hud.extra =
-        kind.value === "roof" ? state.jumps : Math.round(caveWalls(state.distance, state).gap);
+        kind.value === "roof" ? state.jumps : Math.round(kerfWalls(state.distance, state).gap);
     },
     onEnd(run) {
       finish(run);
@@ -305,11 +373,11 @@ function start() {
   if (!loop) bind();
   sent = false;
   paused.value = false;
-  waiting.value = kind.value === "cave";
+  waiting.value = kind.value === "kerf";
   hud.score = 0;
   hud.extra = 0;
   screen.value = "play";
-  loop.start(caveMode.value);
+  loop.start(selectedMode.value);
   syncHold();
 }
 
@@ -326,7 +394,7 @@ function goMenu() {
 
 function finish(run) {
   paused.value = false;
-  const previous = Number(localStorage.getItem(bestKey()) || 0);
+  const previous = storedBest(bestKey());
   if (run.score > previous) {
     localStorage.setItem(bestKey(), String(run.score));
     bestNote.value = previous > 0 ? "new best" : "";
@@ -334,6 +402,7 @@ function finish(run) {
     bestNote.value = "";
   }
   result.value = { ...run, title: deathTitle(kind.value, run.reason) };
+  noteAchievements(run);
   askName.value = !hasStoredName();
   screen.value = "over";
   refreshName();
@@ -341,17 +410,52 @@ function finish(run) {
   else nextTick(() => nameInput.value?.focus());
 }
 
+function noteAchievements(run) {
+  if (kind.value !== "kerf") {
+    freshAchievements.value = [];
+    return;
+  }
+  const granted = grantCaveAchievements(achievementSave.value, run);
+  achievementSave.value = granted.save;
+  saveCaveAchievements(granted.save);
+  freshAchievements.value = granted.fresh;
+}
+
+function openAchievements() {
+  if (kind.value !== "kerf") return;
+  if (screen.value !== "achievements") {
+    achievementFrom.value = screen.value === "board" || screen.value === "compare" ? boardFrom.value : screen.value;
+  }
+  screen.value = "achievements";
+}
+
+function closeAchievements() {
+  screen.value = achievementFrom.value === "achievements" ? "menu" : achievementFrom.value;
+}
+
 async function submit(run) {
   if (sent) return;
   sent = true;
+  const game = run.game || (kind.value === "roof" ? roofScoreGame(roofMode.value) : kerfScoreGame(kerfMode.value));
+  const name = racingPlayerName();
   const response = await ensureGameDb().submitRunScore({
     ...run,
-    game: run.game || (kind.value === "cave" ? caveScoreGame(caveMode.value) : "roof"),
-    name: racingPlayerName(),
+    game,
+    name,
   });
-  if (!response.ok && ensureGameDb().ready()) {
-    console.warn("score submission failed:", response.error);
+  if (!response.ok) {
+    if (ensureGameDb().ready()) console.warn("score submission failed:", response.error);
+    return;
   }
+  if (kind.value !== "kerf") return;
+  const board = await ensureGameDb().getRunScores(game, "global");
+  if (!board.ok) return;
+  const rank = rankOnBoard(board.rows, run.score);
+  if (!rank) return;
+  const granted = grantCaveAchievements(achievementSave.value, { ranked: true, rank });
+  achievementSave.value = granted.save;
+  saveCaveAchievements(granted.save);
+  if (granted.fresh.length) freshAchievements.value = [...freshAchievements.value, ...granted.fresh];
 }
 
 function saveScore() {
@@ -400,8 +504,8 @@ async function openBoard(nextPeriod) {
 
 function boardError(error) {
   const text = String(error || "database error");
-  if (/run_scores|schema cache|relation|check constraint|cave-slow|cave-glide|cave-flip|cave-narrow|cave-random/i.test(text)) {
-    return `${text}. run src/games/run/supabase.sql again so each cave mode can save.`;
+  if (/run_scores|schema cache|relation|check constraint|kerf-slow|kerf-glide|kerf-flip|kerf-narrow|kerf-random|roof-short/i.test(text)) {
+    return `${text}. run src/games/run/supabase.sql again so each mode can save.`;
   }
   return `database error: ${text}`;
 }
@@ -412,7 +516,6 @@ function closeBoard() {
 }
 
 async function openCompare(nextPeriod) {
-  if (kind.value !== "cave") return;
   if (screen.value !== "compare") {
     compareFrom.value = screen.value === "board" ? boardFrom.value : screen.value;
   }
@@ -421,8 +524,10 @@ async function openCompare(nextPeriod) {
   compareStatus.value = "loading...";
   refreshName();
   const ticket = ++boardTicket;
+  const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
+  const scoreOf = kind.value === "roof" ? roofScoreGame : kerfScoreGame;
   const responses = await Promise.all(
-    CAVE_MODES.map((mode) => ensureGameDb().getRunScores(caveScoreGame(mode.id), nextPeriod)),
+    list.map((mode) => ensureGameDb().getRunScores(scoreOf(mode.id), nextPeriod)),
   );
   if (ticket !== boardTicket || screen.value !== "compare") return;
 
@@ -435,7 +540,7 @@ async function openCompare(nextPeriod) {
     compareStatus.value = `${nextPeriod} top 50. your best is marked.`;
   }
 
-  compareCols.value = CAVE_MODES.map((mode, index) => {
+  compareCols.value = list.map((mode, index) => {
     const response = responses[index];
     const list = markYourBest(response.ok ? response.rows : []);
     const listed = list.find((row) => row.you);
@@ -467,6 +572,7 @@ function onKeyDown(event) {
     if (screen.value === "play") goMenu();
     else if (screen.value === "board") closeBoard();
     else if (screen.value === "compare") closeCompare();
+    else if (screen.value === "achievements") closeAchievements();
     else if (screen.value === "name") screen.value = "menu";
     else if (screen.value === "over") goMenu();
     return;
@@ -478,7 +584,7 @@ function onKeyDown(event) {
   ) {
     event.preventDefault();
     if (event.repeat) return;
-    if (kind.value === "cave") heldKeys.add(event.code);
+    if (kind.value === "kerf") heldKeys.add(event.code);
     start();
     return;
   }
@@ -547,6 +653,7 @@ watch(kind, () => {
 
 onMounted(() => {
   document.body.classList.add("run-page");
+  achievementSave.value = loadCaveAchievements();
   refreshName();
   bind();
   window.addEventListener("keydown", onKeyDown);

@@ -27,26 +27,26 @@ export const ROOF = {
 };
 
 export const RUNS = {
-  cave: {
-    title: "cave flyer",
+  kerf: {
+    title: "kerf",
     tagline: "hold to climb. let go to drop. the rock closes in.",
     hint: "hold space, or press and hold on the screen. p pauses. esc leaves.",
-    aria: "cave flyer",
+    aria: "kerf",
     extra: "gap",
     other: { to: "/games/roof", label: "roof run" },
   },
   roof: {
     title: "roof run",
-    tagline: "the roofs get shorter. jump the gaps.",
+    tagline: "the roofs stay this size. jump the gaps. see how long you last.",
     hint: "space, click, or tap to jump. p pauses. esc leaves.",
     aria: "roof run",
     extra: "jumps",
-    other: { to: "/games/cave", label: "cave flyer" },
+    other: { to: "/games/kerf", label: "kerf" },
   },
 };
 
 export function runMeta(kind) {
-  return RUNS[kind] || RUNS.cave;
+  return RUNS[kind] || RUNS.kerf;
 }
 
 export function deathTitle(kind, reason) {
@@ -80,26 +80,26 @@ const CAVE_PACE = {
 };
 
 const CAVE_SCORE_GAME = {
-  slow: "cave-slow",
-  glide: "cave-glide",
-  flip: "cave-flip",
-  narrow: "cave-narrow",
-  random: "cave-random",
+  slow: "kerf-slow",
+  glide: "kerf-glide",
+  flip: "kerf-flip",
+  narrow: "kerf-narrow",
+  random: "kerf-random",
 };
 
-export function caveMode(mode) {
+export function kerfMode(mode) {
   return CAVE_MODES.some((item) => item.id === mode) ? mode : "normal";
 }
 
-export function caveScoreGame(mode) {
-  return CAVE_SCORE_GAME[caveMode(mode)] || "cave";
+export function kerfScoreGame(mode) {
+  return CAVE_SCORE_GAME[kerfMode(mode)] || "kerf";
 }
 
-function cavePace(mode) {
+function kerfPace(mode) {
   return CAVE_PACE[mode] || 1;
 }
 
-function caveGap(distance, mode) {
+function kerfGap(distance, mode) {
   if (mode === "narrow") return 168;
   const shrink = mode === "slow" ? 0.011 : 0.028;
   return Math.max(118, 500 - distance * shrink);
@@ -134,7 +134,7 @@ function fillCaveKnots(state) {
   while (last.d < state.distance + 1600) {
     const span = 210 + state.rng() * 170;
     const d = last.d + span;
-    const gap = caveGap(d, "random");
+    const gap = kerfGap(d, "random");
     const margin = 32;
     const minCenter = margin + gap / 2;
     const maxCenter = RUN_H - margin - gap / 2;
@@ -152,31 +152,31 @@ function fillCaveKnots(state) {
   }
 }
 
-export function caveWalls(distance, cave) {
-  const mode = caveMode(cave?.mode);
-  const gap = caveGap(distance, mode);
+export function kerfWalls(distance, kerf) {
+  const mode = kerfMode(kerf?.mode);
+  const gap = kerfGap(distance, mode);
   const margin = 32;
   const minCenter = margin + gap / 2;
   const maxCenter = RUN_H - margin - gap / 2;
-  const raw = mode === "random" ? centerAt(cave?.knots, distance) : sineCenter(distance, gap);
+  const raw = mode === "random" ? centerAt(kerf?.knots, distance) : sineCenter(distance, gap);
   const center = Math.max(minCenter, Math.min(maxCenter, raw));
   return { top: center - gap / 2, bottom: center + gap / 2, gap };
 }
 
-export function caveHits(y, distance, cave) {
+export function kerfHits(y, distance, kerf) {
   const r = CAVE.radius;
   for (const ahead of [-r, 0, r]) {
-    const wall = caveWalls(distance + ahead, cave);
+    const wall = kerfWalls(distance + ahead, kerf);
     if (y - r < wall.top || y + r > wall.bottom) return true;
   }
   return false;
 }
 
 export function createCave(mode = "normal", seed = 1) {
-  const safe = caveMode(mode);
-  const pace = cavePace(safe);
+  const safe = kerfMode(mode);
+  const pace = kerfPace(safe);
   const state = {
-    kind: "cave",
+    kind: "kerf",
     mode: safe,
     alive: true,
     reason: "",
@@ -191,20 +191,47 @@ export function createCave(mode = "normal", seed = 1) {
     seed: seed >>> 0,
     rng: null,
     knots: null,
+    gap: 0,
+    clearance: null,
+    flips: 0,
+    thrusted: false,
+    coasted: false,
+    thrusting: false,
+    thrustKnown: false,
+    edge: "",
   };
   if (safe === "random") {
     state.rng = mulberry32(seed);
     state.knots = [{ d: 0, center: RUN_H / 2 }];
     fillCaveKnots(state);
   }
-  const wall = caveWalls(0, state);
+  const wall = kerfWalls(0, state);
   state.y = (wall.top + wall.bottom) / 2;
   return state;
 }
 
+function hitEdge(state) {
+  const r = CAVE.radius;
+  let ceiling = false;
+  let floor = false;
+  for (const ahead of [-r, 0, r]) {
+    const wall = kerfWalls(state.distance + ahead, state);
+    if (state.y - r < wall.top) ceiling = true;
+    if (state.y + r > wall.bottom) floor = true;
+  }
+  if (ceiling && !floor) return "ceiling";
+  if (floor && !ceiling) return "floor";
+  return "both";
+}
+
 function stepCaveOnce(state, input, dt) {
-  const pace = cavePace(state.mode);
+  const pace = kerfPace(state.mode);
   const climbing = state.mode === "flip" ? !input.hold : input.hold;
+  if (state.thrustKnown && climbing !== state.thrusting) state.flips += 1;
+  state.thrusting = climbing;
+  state.thrustKnown = true;
+  if (climbing) state.thrusted = true;
+  else state.coasted = true;
   const thrust = climbing ? CAVE.thrust * pace : 0;
   state.vy += (CAVE.gravity * pace - thrust) * dt;
   state.vy = Math.max(CAVE.maxRise * pace, Math.min(CAVE.maxFall * pace, state.vy));
@@ -215,9 +242,18 @@ function stepCaveOnce(state, input, dt) {
   state.distance += state.speed * dt;
   state.elapsed += dt;
   if (state.mode === "random") fillCaveKnots(state);
-  if (caveHits(state.y, state.distance, state)) {
+  const wall = kerfWalls(state.distance, state);
+  state.gap = wall.gap;
+  const above = state.y - CAVE.radius - wall.top;
+  const below = wall.bottom - (state.y + CAVE.radius);
+  if (above >= 0 && below >= 0) {
+    const room = Math.min(above, below);
+    if (state.clearance == null || room < state.clearance) state.clearance = room;
+  }
+  if (kerfHits(state.y, state.distance, state)) {
     state.alive = false;
     state.reason = "rock";
+    state.edge = hitEdge(state);
   }
 }
 
@@ -246,15 +282,37 @@ function mulberry32(seed) {
   };
 }
 
-function nextRoof(last, rng) {
+export const ROOF_MODES = [
+  { id: "endurance", label: "endurance" },
+  { id: "short", label: "short" },
+];
+
+const ROOF_SCORE_GAME = {
+  short: "roof-short",
+};
+
+export function roofMode(mode) {
+  return ROOF_MODES.some((item) => item.id === mode) ? mode : "endurance";
+}
+
+export function roofScoreGame(mode) {
+  return ROOF_SCORE_GAME[roofMode(mode)] || "roof";
+}
+
+function nextRoof(last, rng, mode) {
   const along = Math.max(0, last.x);
-  const t = Math.min(1, along / 8000);
+  const short = mode === "short";
+  const t = Math.min(1, along / (short ? 12000 : 8000));
   const roll = rng();
   const gapJitter = rng();
   const widthJitter = rng();
   const stepJitter = rng();
-  const gap = Math.max(40, Math.min(78, 46 + t * 24 + (gapJitter - 0.62) * (10 + t * 14)));
-  const width = Math.max(180, Math.min(340, 300 - t * 80 + (widthJitter - 0.4) * (28 + t * 36)));
+  const gap = short
+    ? Math.max(40, Math.min(172, 46 + t * 112 + (gapJitter - 0.62) * (10 + t * 16)))
+    : Math.max(40, Math.min(78, 46 + t * 24 + (gapJitter - 0.62) * (10 + t * 14)));
+  const width = short
+    ? Math.max(96, Math.min(340, 300 - t * 190 + (widthJitter - 0.4) * (28 + t * 8)))
+    : Math.max(180, Math.min(340, 300 - t * 80 + (widthJitter - 0.4) * (28 + t * 36)));
   const step = 8 + t * 16;
   let dy;
   if (roll < 0.62) dy = (stepJitter - 0.5) * step * 0.5;
@@ -270,7 +328,7 @@ function nextRoof(last, rng) {
 function fillRoofs(state) {
   let last = state.platforms[state.platforms.length - 1];
   while (last.x + last.w < state.x + 1200) {
-    const next = nextRoof(last, state.rng);
+    const next = nextRoof(last, state.rng, state.mode);
     state.platforms.push(next);
     last = next;
   }
@@ -280,9 +338,11 @@ function fillRoofs(state) {
   }
 }
 
-export function createRoof(seed = 1) {
+export function createRoof(seed = 1, mode = "endurance") {
+  const safe = roofMode(mode);
   const state = {
     kind: "roof",
+    mode: safe,
     alive: true,
     reason: "",
     seed: seed >>> 0,

@@ -12,10 +12,19 @@ function quizMode(mode) {
   return QUIZ_MODE_VALUES.includes(mode) ? mode : "countries";
 }
 
-const RUN_GAMES = new Set(["roof", "cave", "cave-slow", "cave-glide", "cave-flip", "cave-narrow", "cave-random"]);
+const RUN_GAMES = new Set([
+  "roof",
+  "roof-short",
+  "kerf",
+  "kerf-slow",
+  "kerf-glide",
+  "kerf-flip",
+  "kerf-narrow",
+  "kerf-random",
+]);
 
 function runGame(game) {
-  return RUN_GAMES.has(game) ? game : "cave";
+  return RUN_GAMES.has(game) ? game : "kerf";
 }
 
 function weekStartIso() {

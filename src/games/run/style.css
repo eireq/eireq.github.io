@@ -383,6 +383,14 @@ body.run-page {
   overflow-x: auto;
 }
 
+.run-game[data-kind="roof"] .compare-panel {
+  width: min(640px, 96vw);
+}
+
+.run-game[data-kind="roof"] .compare-grid {
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+}
+
 .run-game .compare-col {
   min-width: 140px;
 }
@@ -412,6 +420,40 @@ body.run-page {
 .run-game .scores li.you .score-number,
 .run-game .scores li.you::marker {
   color: #111;
+}
+
+.run-game .fresh-list,
+.run-game .achieve-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.run-game .fresh-list li,
+.run-game .achieve-list li {
+  font-size: 8px;
+  line-height: 1.7;
+}
+
+.run-game .fresh-list li {
+  color: var(--yellow);
+  margin-bottom: 8px;
+}
+
+.run-game .achieve-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #333;
+}
+
+.run-game .achieve-list li.got strong {
+  color: var(--yellow);
+}
+
+.run-game .achieve-list li:not(.got) {
+  opacity: 0.55;
 }
 
 @media (max-width: 560px) {
