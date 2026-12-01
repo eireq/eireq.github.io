@@ -137,7 +137,7 @@ test("a place on the global board earns the matching marks", () => {
   const placed = grantCaveAchievements(emptyCaveAchievements(), { ranked: true, rank: 8 });
   assert.deepEqual(
     placed.fresh.map((item) => item.id),
-    ["top50", "top10"],
+    ["top50", "top25", "top10"],
   );
   assert.equal(placed.save.runs, 0);
   assert.equal(placed.save.total, 0);
@@ -145,7 +145,7 @@ test("a place on the global board earns the matching marks", () => {
   const won = grantCaveAchievements(placed.save, { ranked: true, rank: 1 });
   assert.deepEqual(
     won.fresh.map((item) => item.id),
-    ["top3", "first"],
+    ["top5", "top3", "first"],
   );
   const again = grantCaveAchievements(won.save, { ranked: true, rank: 1 });
   assert.deepEqual(again.fresh, []);
@@ -153,10 +153,34 @@ test("a place on the global board earns the matching marks", () => {
 
 test("every achievement has a name and a line", () => {
   const ids = new Set();
+  assert.ok(CAVE_ACHIEVEMENTS.length >= 50);
   for (const item of CAVE_ACHIEVEMENTS) {
     assert.equal(ids.has(item.id), false);
     ids.add(item.id);
     assert.ok(item.name);
     assert.ok(item.text.endsWith("."));
   }
+});
+
+test("extra marks unlock from the same run stats", () => {
+  const shallow = grantCaveAchievements(emptyCaveAchievements(), run({ score: 20 }));
+  assert.ok(shallow.save.ids.includes("shallow"));
+
+  const steady = grantCaveAchievements(emptyCaveAchievements(), run({ score: 1000, flips: 0 }));
+  assert.ok(steady.save.ids.includes("steady"));
+
+  const roomy = grantCaveAchievements(emptyCaveAchievements(), run({ score: 2000, clearance: 30 }));
+  assert.ok(roomy.save.ids.includes("roomy"));
+
+  const rising = grantCaveAchievements(
+    emptyCaveAchievements(),
+    run({ score: 400, thrusted: true, coasted: false, edge: "floor" }),
+  );
+  assert.ok(rising.save.ids.includes("rising"));
+
+  let save = emptyCaveAchievements();
+  for (let i = 0; i < 10; i += 1) {
+    save = grantCaveAchievements(save, run({ score: 10 })).save;
+  }
+  assert.ok(save.ids.includes("again"));
 });
