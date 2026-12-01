@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-01",
     items: [
       {
+        label: "daily pi",
+        to: "/tools/pi",
+        text: "a calendar of recent days. one miss pauses the streak instead of wiping it.",
+      },
+      {
         label: "periodic table",
         to: "/tools/periodic",
         text: "118 elements. search them, filter by group, and read the details.",

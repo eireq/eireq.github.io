@@ -8,8 +8,10 @@ import {
   gradeAnswer,
   lessonPlan,
   loadPiProgress,
+  piCalendar,
   prefixCuts,
   savePiProgress,
+  shiftDateKey,
   submitPiAnswer,
   visibleStreak,
 } from "./piDaily.js";
@@ -135,7 +137,7 @@ test("a gap before the next win starts the streak over", () => {
   assert.equal(progress.streak, 1);
 });
 
-test("three misses fail the day without teaching the digits", () => {
+test("three misses fail the day without teaching the digits or clearing the streak", () => {
   reset();
   let progress = freshQuiz({ lastWin: YESTERDAY, streak: 2 });
   for (let i = 0; i < ATTEMPTS - 1; i += 1) {
@@ -147,8 +149,29 @@ test("three misses fail the day without teaching the digits", () => {
   progress = submitPiAnswer(progress, TODAY, "999");
   assert.equal(progress.status, "failed");
   assert.equal(progress.mastered, 0);
-  assert.equal(progress.streak, 0);
-  assert.equal(progress.lastWin, null);
+  assert.equal(progress.streak, 2);
+  assert.equal(progress.lastWin, YESTERDAY);
+  assert.equal(progress.days[TODAY], "missed");
+  assert.equal(visibleStreak(progress, TODAY), 2);
+});
+
+test("one missed day still continues the streak, a second miss starts it over", () => {
+  reset();
+  const answer = lessonPlan(0, TODAY).steps[0].answer;
+  const madeUp = submitPiAnswer(
+    freshQuiz({ lastWin: shiftDateKey(TODAY, -2), streak: 4 }),
+    TODAY,
+    answer,
+  );
+  assert.equal(madeUp.streak, 5);
+  assert.equal(madeUp.days[TODAY], "done");
+
+  const resetRun = submitPiAnswer(
+    freshQuiz({ lastWin: shiftDateKey(TODAY, -3), streak: 4 }),
+    TODAY,
+    answer,
+  );
+  assert.equal(resetRun.streak, 1);
 });
 
 test("a new utc day keeps what you know and opens the next lesson", () => {
@@ -171,13 +194,52 @@ test("a new utc day keeps what you know and opens the next lesson", () => {
   assert.equal(today.step, 0);
   assert.equal(today.gained, 0);
   assert.equal(visibleStreak(today, TODAY), 2);
+  assert.equal(today.days[YESTERDAY], "done");
 
   const cold = {
     ...today,
     lastWin: "2026-10-01",
     streak: 8,
+    days: {},
+    trackedFrom: TODAY,
   };
   assert.equal(visibleStreak(cold, TODAY), 0);
+});
+
+test("a skipped day shows on the calendar and leaves the streak to make up", () => {
+  reset();
+  savePiProgress({
+    mastered: 6,
+    streak: 2,
+    lastWin: "2026-10-25",
+    dateKey: "2026-10-25",
+    status: "done",
+    step: 2,
+    misses: 0,
+    gained: 3,
+    log: [0, 1],
+  });
+  const today = loadPiProgress(TODAY);
+  assert.equal(today.days["2026-10-25"], "done");
+  assert.equal(today.days["2026-10-26"], "missed");
+  assert.equal(visibleStreak(today, TODAY), 2);
+
+  const cells = piCalendar(today, TODAY);
+  assert.equal(cells.length, 35);
+  assert.equal(cells[0].date < cells[34].date, true);
+  assert.equal(new Date(`${cells[0].date}T12:00:00Z`).getUTCDay(), 1);
+  const missed = cells.find((cell) => cell.date === "2026-10-26");
+  const open = cells.find((cell) => cell.date === TODAY);
+  assert.equal(missed.state, "missed");
+  assert.equal(open.state, "open");
+
+  const failed = {
+    ...today,
+    status: "failed",
+    days: { ...today.days, [TODAY]: "missed" },
+  };
+  assert.equal(visibleStreak(failed, TODAY), 0);
+  assert.equal(piCalendar(failed, TODAY).find((cell) => cell.date === TODAY).state, "missed");
 });
 
 test("study has to start before an answer counts", () => {

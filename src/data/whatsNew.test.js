@@ -4,6 +4,7 @@ import { formatWhatsNewDate, whatsNew } from "./whatsNew.js";
 
 const PAGES = new Set([
   "/tools/periodic",
+  "/tools/pi",
   "/games/kerf",
   "/games/roof",
   "/games/onion",

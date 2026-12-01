@@ -39,14 +39,18 @@ export const pages = [
     fallback: `
       <h1>hey. im eire.</h1>
       <p>board games, daily pi, a private earth, and a flag pile that somehow stayed online. eire (eireq) is from Slovakia.</p>
+      <p>today: the flag of the week, the daily flag or daily pi, one game for this utc day, and what just shipped.</p>
       <nav>
         <a href="/me">about me</a>
         <a href="/flagdb">flag database</a>
+        <a href="/flagdb/weeks">flag of the week</a>
+        <a href="/games/daily">daily flag</a>
+        <a href="/tools/pi">daily pi</a>
+        <a href="/whats-new">what's new</a>
         <a href="/games/go">go</a>
         <a href="/games/otrio">Otrio</a>
         <a href="/games/hexo">HeXO</a>
         <a href="/games/hexchess">hex chess</a>
-        <a href="/tools/pi">daily pi</a>
         <a href="/jworld">jWorld</a>
         <a href="/games">games</a>
         <a href="/contact">contact</a>
@@ -192,8 +196,8 @@ export const pages = [
     path: "/tools/pi",
     title: "daily pi — eire",
     description:
-      "One pi lesson per UTC day. Learn a few more digits, then take the quiz. Progress stays in this browser.",
-    fallback: `<h1>daily pi.</h1><p>one lesson per utc day. study a few new digits, then take the quiz.</p>`,
+      "One pi lesson per UTC day. Learn a few more digits, then take the quiz. One miss does not clear the streak. Progress stays in this browser.",
+    fallback: `<h1>daily pi.</h1><p>one lesson per utc day. study a few new digits, then take the quiz. one miss does not clear the streak.</p>`,
   },
   {
     path: "/tools/periodic",

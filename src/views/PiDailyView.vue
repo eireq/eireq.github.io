@@ -7,6 +7,7 @@
       · {{ t("pi.streak") }}: <strong>{{ streak }}</strong>
       · {{ t("pi.known") }}: <strong>{{ progress.mastered }}</strong>
     </p>
+    <p v-if="streakNote" class="note">{{ streakNote }}</p>
 
     <template v-if="hold || progress.status === 'quiz'">
       <div v-if="displayLesson.steps.length > 1" class="pips" aria-hidden="true">
@@ -134,6 +135,29 @@
         </button>
       </div>
     </template>
+
+    <section class="calendar" :aria-label="t('pi.calendar')">
+      <p class="eyebrow">{{ t("pi.calendar") }}</p>
+      <p class="rule">{{ t("pi.rule") }}</p>
+      <div class="cal-weekdays" aria-hidden="true">
+        <span v-for="(name, index) in weekdayLabels" :key="index">{{ name }}</span>
+      </div>
+      <div class="cal-grid">
+        <span
+          v-for="cell in calendar"
+          :key="cell.date"
+          class="cal-day"
+          :class="cell.state"
+          :aria-hidden="cell.state === 'future' ? 'true' : undefined"
+          :aria-label="cell.state === 'future' ? undefined : `${cell.date} ${dayLabel(cell.state)}`"
+        >{{ cell.day }}</span>
+      </div>
+      <p class="legend">
+        <span><i class="swatch done" /> {{ t("pi.dayDone") }}</span>
+        <span><i class="swatch missed" /> {{ t("pi.dayMissed") }}</span>
+        <span><i class="swatch open" /> {{ t("pi.dayOpen") }}</span>
+      </p>
+    </section>
   </main>
 </template>
 
@@ -146,9 +170,11 @@ import {
   ATTEMPTS,
   beginPiQuiz,
   gradeAnswer,
+  dayGap,
   lessonPlan,
   loadPiProgress,
   msUntilUtcMidnight,
+  piCalendar,
   sharePiText,
   submitPiAnswer,
   visibleStreak,
@@ -184,6 +210,32 @@ const questionIndex = computed(() =>
   hold.value ? frozenIndex.value : progress.value.step,
 );
 const streak = computed(() => visibleStreak(progress.value, dateKey.value));
+const calendar = computed(() => piCalendar(progress.value, dateKey.value));
+const weekdayLabels = computed(() => t("pi.weekdays").split(/\s+/).filter(Boolean));
+
+const streakNote = computed(() => {
+  const gap = progress.value.lastWin ? dayGap(progress.value.lastWin, dateKey.value) : null;
+  if (progress.value.status === "failed") {
+    if (streak.value > 0) return t("pi.missKept");
+    if (gap != null && gap >= 2) return t("pi.missReset");
+    return "";
+  }
+  if (
+    streak.value > 0 &&
+    progress.value.status !== "done" &&
+    gap === 2
+  ) {
+    return t("pi.makeup");
+  }
+  return "";
+});
+
+function dayLabel(state) {
+  if (state === "done") return t("pi.dayDone");
+  if (state === "missed") return t("pi.dayMissed");
+  if (state === "open") return t("pi.dayOpen");
+  return t("pi.dayNone");
+}
 
 const studyStep = computed(
   () => lesson.value.steps[progress.value.step] || lesson.value.steps[0] || null,
@@ -553,6 +605,99 @@ h1 {
 .meta strong {
   color: #fff;
   font-weight: 600;
+}
+
+.note,
+.rule {
+  color: #aaa;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  max-width: 640px;
+}
+
+.calendar {
+  margin-top: 36px;
+}
+
+.cal-weekdays,
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cal-weekdays {
+  margin-bottom: 6px;
+  color: #666;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.cal-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 1px solid #222;
+  color: #444;
+  font-size: 13px;
+}
+
+.cal-day.done {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+}
+
+.cal-day.missed {
+  border-color: #e29b9b;
+  color: #e29b9b;
+}
+
+.cal-day.open {
+  border-color: #fff;
+  color: #fff;
+}
+
+.cal-day.future {
+  border-color: transparent;
+  color: #333;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 12px 0 0;
+  color: #888;
+  font-size: 14px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #333;
+}
+
+.swatch.done {
+  background: #fff;
+  border-color: #fff;
+}
+
+.swatch.missed {
+  border-color: #e29b9b;
+}
+
+.swatch.open {
+  border-color: #fff;
 }
 
 .card {
