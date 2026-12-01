@@ -237,6 +237,9 @@ export function createUI() {
   refreshName();
   window.audio.menu();
 
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("go") === "1") startGame();
+
   const ui = {
     show,
     gameOver,

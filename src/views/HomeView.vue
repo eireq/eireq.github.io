@@ -10,6 +10,9 @@
         <RouterLink class="button" to="/games/hexo">{{
           t("home.hexoCta")
         }}</RouterLink>
+        <button class="button button--ghost" type="button" @click="feelChaotic">
+          {{ t("home.chaoticCta") }}
+        </button>
         <RouterLink class="button button--ghost" to="/me">{{
           t("home.about")
         }}</RouterLink>
@@ -69,12 +72,15 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
+import { pickChaoticDestination } from "@/data/chaoticDestinations.js";
 import { flagSlug, loadFlags } from "@/data/flags.js";
 import { cachedFlagImageUrl } from "@/data/flagImageCache.js";
 import { pickFlagOfTheWeek } from "@/data/flagOfTheWeek.js";
 import { useI18n } from "../i18n.js";
 
 const { t } = useI18n();
+const router = useRouter();
 
 const flags = ref([]);
 const weekly = ref(null);
@@ -146,6 +152,10 @@ function flagRoute(flag) {
     params: { flagId: flagSlug(flag) },
   };
 }
+
+function feelChaotic() {
+  router.push(pickChaoticDestination());
+}
 </script>
 
 <style scoped>
@@ -196,12 +206,16 @@ h1 {
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 12px 18px;
   border: 1px solid #fff;
+  border-radius: 0;
   background: #fff;
   color: #000;
   text-decoration: none;
+  font: inherit;
   font-size: 15px;
+  cursor: pointer;
 }
 
 .button--ghost {

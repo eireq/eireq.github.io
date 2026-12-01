@@ -160,6 +160,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import { copyShareCard } from "../data/shareCard.js";
 import { getPlayerName, setPlayerName } from "../data/profile.js";
 import { ensureGameDb } from "../games/ensureDb.js";
@@ -175,6 +176,8 @@ import {
 } from "../games/onion/logic.js";
 import { playerCount, ranked, standings, titleFor } from "../games/onion/ranks.js";
 import { fromRemote } from "../games/onion/storage.js";
+
+const route = useRoute();
 
 const screen = ref("ready");
 const name = ref(getPlayerName());
@@ -538,6 +541,7 @@ function rowRank(index) {
 onMounted(() => {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  if (route.query.go === "1") start();
 });
 
 onBeforeUnmount(() => {

@@ -30,6 +30,7 @@ export const siteSlk = {
     contact: "kontakt ->",
     flagDbCta: "databáza vlajok ->",
     hexoCta: "hexo ->",
+    chaoticCta: "mám chuť na chaos ->",
     whatTitle: "čo sa tu dá robiť",
     whatIntro: "tri cesty dnu. niečo na každý deň, dlhá hra, alebo niečo na prechádzanie.",
     groupQuick: "rýchle a denné",

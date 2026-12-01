@@ -32,6 +32,7 @@ export const siteKgn = {
     contact: "Qum ->",
     flagDbCta: "joqwI'mey De' ->",
     hexoCta: "hexo ->",
+    chaoticCta: "chaotic vIneH ->",
     whatTitle: "nuq DaH?",
     whatIntro: "wej mIw tu'lu'. jaj Quj, tIq Quj, pagh nej.",
     groupQuick: "nom 'ej jaj Qujmey",

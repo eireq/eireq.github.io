@@ -282,6 +282,7 @@ onMounted(async () => {
   ready.value = true;
   const count = Number(route.query.n);
   if (amountOptions.value.includes(count)) flagCount.value = count;
+  if (route.query.go === "1") await startQuiz();
 });
 
 onUnmounted(() => {

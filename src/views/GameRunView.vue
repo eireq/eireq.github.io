@@ -205,12 +205,15 @@
 
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { racingPlayerName, setPlayerName } from "@/data/profile.js";
 import {
   CAVE_MODES,
   ROOF_MODES,
+  kerfMode as normalizeKerfMode,
   kerfScoreGame,
   kerfWalls,
+  roofMode as normalizeRoofMode,
   roofScoreGame,
 } from "@/games/run/logic.js";
 import {
@@ -231,6 +234,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const route = useRoute();
 
 const kind = computed(() => (props.game === "roof" ? "roof" : "kerf"));
 const meta = computed(() => {
@@ -700,14 +704,29 @@ watch(kind, () => {
   paused.value = false;
   screen.value = "menu";
   refreshName();
-  nextTick(bind);
+  nextTick(() => {
+    bind();
+    applyLaunchQuery();
+  });
 });
+
+function applyLaunchQuery() {
+  const asked = typeof route.query.mode === "string" ? route.query.mode : "";
+  if (kind.value === "roof") {
+    if (asked) roofMode.value = normalizeRoofMode(asked);
+  } else if (asked) {
+    kerfMode.value = normalizeKerfMode(asked);
+  }
+  refreshName();
+  if (route.query.go === "1") nextTick(start);
+}
 
 onMounted(() => {
   document.body.classList.add("run-page");
   achievementSave.value = loadCaveAchievements();
   refreshName();
   bind();
+  applyLaunchQuery();
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerdown", onPointerDown);
