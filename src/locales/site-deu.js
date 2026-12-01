@@ -1,4 +1,7 @@
+import { periodicDeu } from "./periodic-i18n.js";
+
 export const siteDeu = {
+  periodic: periodicDeu,
   flagDb: {
     title: "Flaggendatenbank",
     records: "Einträge",

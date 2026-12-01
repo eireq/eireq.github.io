@@ -17,17 +17,19 @@
             </button>
           </div>
           <div class="menu-buttons">
-            <button class="primary" type="button" @click="start">start</button>
-            <button type="button" @click="openBoard('global')">leaderboard</button>
-            <button type="button" @click="openCompare('global')">compare</button>
-            <button v-if="kind === 'kerf'" type="button" @click="openAchievements">achievements</button>
-            <button type="button" @click="openName">set name</button>
+            <button class="primary" type="button" @click="start">{{ t("run.start") }}</button>
+            <button type="button" @click="openBoard('global')">{{ t("run.leaderboard") }}</button>
+            <button type="button" @click="openCompare('global')">{{ t("run.compare") }}</button>
+            <button v-if="kind === 'kerf'" type="button" @click="openAchievements">
+              {{ t("run.achievements") }}
+            </button>
+            <button type="button" @click="openName">{{ t("run.setName") }}</button>
           </div>
           <p class="hint">{{ meta.hint }}</p>
-          <p class="saved-name">player: {{ playerName }}</p>
-          <p v-if="menuBest" class="saved-name">best: {{ format(menuBest) }}</p>
+          <p class="saved-name">{{ t("run.player") }}: {{ playerName }}</p>
+          <p v-if="menuBest" class="saved-name">{{ t("run.best") }}: {{ format(menuBest) }}</p>
           <p class="hint">
-            <router-link to="/games">← games</router-link>
+            <router-link to="/games">{{ t("run.backGames") }}</router-link>
             ·
             <router-link :to="meta.other.to">{{ meta.other.label }}</router-link>
           </p>
@@ -43,13 +45,13 @@
             :aria-label="meta.aria"
           ></canvas>
           <div class="hud">
-            <div><span>score</span><strong>{{ format(hud.score) }}</strong></div>
+            <div><span>{{ t("run.score") }}</span><strong>{{ format(hud.score) }}</strong></div>
             <div><span>{{ meta.extra }}</span><strong>{{ format(hud.extra) }}</strong></div>
           </div>
-          <button class="quit-btn" type="button" @click="goMenu">menu</button>
-          <div class="pause-hint">p = pause · esc = menu</div>
-          <div v-if="paused" class="paused">paused</div>
-          <div v-else-if="waiting" class="paused wait-hint">hold</div>
+          <button class="quit-btn" type="button" @click="goMenu">{{ t("run.menu") }}</button>
+          <div class="pause-hint">{{ t("run.pauseHint") }}</div>
+          <div v-if="paused" class="paused">{{ t("run.paused") }}</div>
+          <div v-else-if="waiting" class="paused wait-hint">{{ t("run.hold") }}</div>
         </div>
       </section>
 
@@ -57,10 +59,10 @@
         <div v-if="result" class="panel">
           <h2>{{ result.title }}</h2>
           <div class="results">
-            <div><span>score</span><strong>{{ format(result.score) }}</strong></div>
-            <div><span>time</span><strong>{{ result.time.toFixed(1) }}s</strong></div>
+            <div><span>{{ t("run.score") }}</span><strong>{{ format(result.score) }}</strong></div>
+            <div><span>{{ t("run.time") }}</span><strong>{{ result.time.toFixed(1) }}s</strong></div>
             <div v-if="kind === 'roof'">
-              <span>jumps</span><strong>{{ result.jumps }}</strong>
+              <span>{{ t("run.jumps") }}</span><strong>{{ result.jumps }}</strong>
             </div>
           </div>
           <p v-if="bestNote" class="best-note">{{ bestNote }}</p>
@@ -68,24 +70,26 @@
             <li v-for="item in freshAchievements" :key="item.id">{{ item.name }} — {{ item.text }}</li>
           </ul>
           <div v-if="askName" class="name-prompt">
-            <label for="run-name">enter your name</label>
+            <label for="run-name">{{ t("run.enterName") }}</label>
             <input
               id="run-name"
               ref="nameInput"
               v-model="nameDraft"
               maxlength="16"
               autocomplete="nickname"
-              placeholder="a guy"
+              :placeholder="t('run.namePlaceholder')"
               @keydown.enter.prevent="saveScore"
             />
-            <button class="primary" type="button" @click="saveScore">save score</button>
+            <button class="primary" type="button" @click="saveScore">{{ t("run.saveScore") }}</button>
           </div>
           <div class="menu-buttons">
-            <button class="primary" type="button" @click="retry">retry</button>
-            <button type="button" @click="goMenu">menu</button>
-            <button type="button" @click="openBoard('global')">leaderboard</button>
-            <button type="button" @click="openCompare('global')">compare</button>
-            <button v-if="kind === 'kerf'" type="button" @click="openAchievements">achievements</button>
+            <button class="primary" type="button" @click="retry">{{ t("run.retry") }}</button>
+            <button type="button" @click="goMenu">{{ t("run.menu") }}</button>
+            <button type="button" @click="openBoard('global')">{{ t("run.leaderboard") }}</button>
+            <button type="button" @click="openCompare('global')">{{ t("run.compare") }}</button>
+            <button v-if="kind === 'kerf'" type="button" @click="openAchievements">
+              {{ t("run.achievements") }}
+            </button>
           </div>
         </div>
       </section>
@@ -102,21 +106,21 @@
               :class="{ active: period === 'global' }"
               @click="openBoard('global')"
             >
-              global
+              {{ t("run.global") }}
             </button>
             <button
               type="button"
               :class="{ active: period === 'weekly' }"
               @click="openBoard('weekly')"
             >
-              weekly
+              {{ t("run.weekly") }}
             </button>
-            <button type="button" @click="openCompare(period)">compare</button>
+            <button type="button" @click="openCompare(period)">{{ t("run.compare") }}</button>
           </div>
           <p class="status">{{ boardStatus }}</p>
           <ol class="scores">
             <li v-for="row in rows" :key="row.id">
-              <span class="score-name">{{ row.name || "a guy" }}</span>
+              <span class="score-name">{{ row.name || t("run.namePlaceholder") }}</span>
               <span class="score-number">{{ format(row.score) }}</span>
             </li>
           </ol>
@@ -135,28 +139,28 @@
               :class="{ active: period === 'global' }"
               @click="openCompare('global')"
             >
-              global
+              {{ t("run.global") }}
             </button>
             <button
               type="button"
               :class="{ active: period === 'weekly' }"
               @click="openCompare('weekly')"
             >
-              weekly
+              {{ t("run.weekly") }}
             </button>
           </div>
           <p class="status">{{ compareStatus }}</p>
           <div class="compare-grid">
             <section v-for="col in compareCols" :key="col.id" class="compare-col">
               <h3>{{ col.label }}</h3>
-              <p class="you-line">you {{ col.you ? format(col.you) : "—" }}</p>
+              <p class="you-line">{{ t("run.you") }} {{ col.you ? format(col.you) : "—" }}</p>
               <ol class="scores">
                 <li v-for="row in col.rows" :key="row.id" :class="{ you: row.you }">
-                  <span class="score-name">{{ row.name || "a guy" }}</span>
+                  <span class="score-name">{{ row.name || t("run.namePlaceholder") }}</span>
                   <span class="score-number">{{ format(row.score) }}</span>
                 </li>
               </ol>
-              <p v-if="!col.rows.length" class="status">none yet</p>
+              <p v-if="!col.rows.length" class="status">{{ t("run.noneYet") }}</p>
             </section>
           </div>
         </div>
@@ -165,10 +169,10 @@
       <section class="screen overlay" :class="{ active: screen === 'achievements' }">
         <div class="panel">
           <div class="leaderboard-head">
-            <h2>achievements</h2>
+            <h2>{{ t("run.achievements") }}</h2>
             <button type="button" @click="closeAchievements">x</button>
           </div>
-          <p class="status">{{ achievementCount }} of {{ achievementList.length }}</p>
+          <p class="status">{{ achievementCount }} {{ t("run.of") }} {{ achievementList.length }}</p>
           <ul class="achieve-list">
             <li v-for="item in achievementList" :key="item.id" :class="{ got: item.got }">
               <strong>{{ item.name }}</strong>
@@ -180,18 +184,18 @@
 
       <section class="screen overlay" :class="{ active: screen === 'name' }">
         <div class="panel small-panel">
-          <h2>what should we call you?</h2>
+          <h2>{{ t("run.namePrompt") }}</h2>
           <input
             ref="menuNameInput"
             v-model="nameDraft"
             maxlength="16"
             autocomplete="nickname"
-            placeholder="a guy"
+            :placeholder="t('run.namePlaceholder')"
             @keydown.enter.prevent="saveMenuName"
           />
           <div class="menu-buttons">
-            <button class="primary" type="button" @click="saveMenuName">save</button>
-            <button type="button" @click="screen = 'menu'">cancel</button>
+            <button class="primary" type="button" @click="saveMenuName">{{ t("run.save") }}</button>
+            <button type="button" @click="screen = 'menu'">{{ t("run.cancel") }}</button>
           </div>
         </div>
       </section>
@@ -207,9 +211,7 @@ import {
   ROOF_MODES,
   kerfScoreGame,
   kerfWalls,
-  deathTitle,
   roofScoreGame,
-  runMeta,
 } from "@/games/run/logic.js";
 import {
   CAVE_ACHIEVEMENTS,
@@ -221,40 +223,71 @@ import {
 } from "@/games/run/achievements.js";
 import { createRunLoop } from "@/games/run/loop.js";
 import { ensureGameDb } from "@/games/ensureDb.js";
+import { useI18n } from "@/i18n.js";
 import "@/games/run/style.css";
 
 const props = defineProps({
   game: { type: String, required: true },
 });
 
+const { t } = useI18n();
+
 const kind = computed(() => (props.game === "roof" ? "roof" : "kerf"));
-const meta = computed(() => runMeta(kind.value));
+const meta = computed(() => {
+  const key = kind.value === "roof" ? "roof" : "kerf";
+  return {
+    title: t(`run.${key}.title`),
+    tagline: t(`run.${key}.tagline`),
+    hint: t(`run.${key}.hint`),
+    aria: t(`run.${key}.aria`),
+    extra: kind.value === "roof" ? t("run.jumps") : t("run.gap"),
+    other: {
+      to: kind.value === "roof" ? "/games/kerf" : "/games/roof",
+      label: t(`run.${key}.other`),
+    },
+  };
+});
 const kerfMode = ref("normal");
 const roofMode = ref("endurance");
-const modes = computed(() => (kind.value === "roof" ? ROOF_MODES : CAVE_MODES));
+const modes = computed(() => {
+  const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
+  return list.map((mode) => ({
+    ...mode,
+    label: t(`run.modes.${mode.id}`),
+  }));
+});
 const selectedMode = computed(() => (kind.value === "roof" ? roofMode.value : kerfMode.value));
 const tagline = computed(() => {
   if (kind.value === "roof") {
-    if (roofMode.value === "short") return "the roofs get shorter. the gaps get wider.";
+    if (roofMode.value === "short") return t("run.tags.short");
     return meta.value.tagline;
   }
-  if (kerfMode.value === "slow") return "same kerf. the gap closes later.";
-  if (kerfMode.value === "glide") return "the gap closes like normal. you fly slower.";
-  if (kerfMode.value === "flip") return "hold to drop. let go to climb.";
-  if (kerfMode.value === "narrow") return "the gap starts tight and stays there.";
-  if (kerfMode.value === "random") return "a new kerf every run. the gap still closes.";
+  if (kerfMode.value === "slow") return t("run.tags.slow");
+  if (kerfMode.value === "glide") return t("run.tags.glide");
+  if (kerfMode.value === "flip") return t("run.tags.flip");
+  if (kerfMode.value === "narrow") return t("run.tags.narrow");
+  if (kerfMode.value === "random") return t("run.tags.random");
   return meta.value.tagline;
 });
-const compareTitle = computed(() => (kind.value === "roof" ? "both" : "all six"));
+const compareTitle = computed(() =>
+  kind.value === "roof" ? t("run.both") : t("run.allSix"),
+);
 const boardTitle = computed(() => {
   const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
   const score = kind.value === "roof" ? roofScoreGame : kerfScoreGame;
-  const label = list.find((mode) => score(mode.id) === boardGame())?.label;
-  return label ? `${label} leaderboard` : "leaderboard";
+  const mode = list.find((item) => score(item.id) === boardGame());
+  if (!mode) return t("run.leaderboard");
+  return `${t(`run.modes.${mode.id}`)} ${t("run.leaderboardFor")}`;
 });
+function achCopy(id, field, fallback) {
+  const value = t(`run.ach.${id}.${field}`);
+  return value === `run.ach.${id}.${field}` ? fallback : value;
+}
 const achievementList = computed(() =>
   CAVE_ACHIEVEMENTS.map((item) => ({
     ...item,
+    name: achCopy(item.id, "name", item.name),
+    text: achCopy(item.id, "text", item.text),
     got: achievementSave.value.ids.includes(item.id),
   })),
 );
@@ -397,11 +430,17 @@ function finish(run) {
   const previous = storedBest(bestKey());
   if (run.score > previous) {
     localStorage.setItem(bestKey(), String(run.score));
-    bestNote.value = previous > 0 ? "new best" : "";
+    bestNote.value = previous > 0 ? t("run.newBest") : "";
   } else {
     bestNote.value = "";
   }
-  result.value = { ...run, title: deathTitle(kind.value, run.reason) };
+  const death =
+    kind.value === "roof"
+      ? run.reason === "wall"
+        ? t("run.roof.deathWall")
+        : t("run.roof.deathMiss")
+      : t("run.kerf.death");
+  result.value = { ...run, title: death };
   noteAchievements(run);
   askName.value = !hasStoredName();
   screen.value = "over";
@@ -418,7 +457,11 @@ function noteAchievements(run) {
   const granted = grantCaveAchievements(achievementSave.value, run);
   achievementSave.value = granted.save;
   saveCaveAchievements(granted.save);
-  freshAchievements.value = granted.fresh;
+  freshAchievements.value = granted.fresh.map((item) => ({
+    ...item,
+    name: achCopy(item.id, "name", item.name),
+    text: achCopy(item.id, "text", item.text),
+  }));
 }
 
 function openAchievements() {
@@ -455,7 +498,14 @@ async function submit(run) {
   const granted = grantCaveAchievements(achievementSave.value, { ranked: true, rank });
   achievementSave.value = granted.save;
   saveCaveAchievements(granted.save);
-  if (granted.fresh.length) freshAchievements.value = [...freshAchievements.value, ...granted.fresh];
+  if (granted.fresh.length) {
+    const localized = granted.fresh.map((item) => ({
+      ...item,
+      name: achCopy(item.id, "name", item.name),
+      text: achCopy(item.id, "text", item.text),
+    }));
+    freshAchievements.value = [...freshAchievements.value, ...localized];
+  }
 }
 
 function saveScore() {
@@ -483,7 +533,7 @@ async function openBoard(nextPeriod) {
   }
   period.value = nextPeriod;
   screen.value = "board";
-  boardStatus.value = "loading...";
+  boardStatus.value = t("run.loading");
   rows.value = [];
   const ticket = ++boardTicket;
   const response = await ensureGameDb().getRunScores(boardGame(), nextPeriod);
@@ -492,22 +542,23 @@ async function openBoard(nextPeriod) {
   if (!response.ok) {
     boardStatus.value = ensureGameDb().ready()
       ? boardError(response.error)
-      : "supabase is not configured. set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.";
+      : t("run.supabaseMissing");
     return;
   }
 
   rows.value = response.rows;
+  const periodLabel = nextPeriod === "weekly" ? t("run.weekly") : t("run.global");
   boardStatus.value = response.rows.length
-    ? `${nextPeriod} top 50`
-    : "no scores yet. civilization awaits.";
+    ? `${periodLabel} ${t("run.top50")}`
+    : t("run.noScores");
 }
 
 function boardError(error) {
-  const text = String(error || "database error");
+  const text = String(error || t("run.dbError"));
   if (/run_scores|schema cache|relation|check constraint|kerf-slow|kerf-glide|kerf-flip|kerf-narrow|kerf-random|roof-short/i.test(text)) {
-    return `${text}. run src/games/run/supabase.sql again so each mode can save.`;
+    return `${text}. ${t("run.schemaHint")}`;
   }
-  return `database error: ${text}`;
+  return `${t("run.dbError")}: ${text}`;
 }
 
 function closeBoard() {
@@ -521,7 +572,7 @@ async function openCompare(nextPeriod) {
   }
   period.value = nextPeriod;
   screen.value = "compare";
-  compareStatus.value = "loading...";
+  compareStatus.value = t("run.loading");
   refreshName();
   const ticket = ++boardTicket;
   const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
@@ -532,23 +583,24 @@ async function openCompare(nextPeriod) {
   if (ticket !== boardTicket || screen.value !== "compare") return;
 
   const failed = responses.find((response) => !response.ok);
+  const periodLabel = nextPeriod === "weekly" ? t("run.weekly") : t("run.global");
   if (failed) {
     compareStatus.value = ensureGameDb().ready()
       ? boardError(failed.error)
-      : "supabase is not configured. set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.";
+      : t("run.supabaseMissing");
   } else {
-    compareStatus.value = `${nextPeriod} top 50. your best is marked.`;
+    compareStatus.value = `${periodLabel} ${t("run.top50")}.`;
   }
 
   compareCols.value = list.map((mode, index) => {
     const response = responses[index];
-    const list = markYourBest(response.ok ? response.rows : []);
-    const listed = list.find((row) => row.you);
+    const ranked = markYourBest(response.ok ? response.rows : []);
+    const listed = ranked.find((row) => row.you);
     const saved = nextPeriod === "global" ? localBest(mode.id) : 0;
     return {
       id: mode.id,
-      label: mode.label,
-      rows: list,
+      label: t(`run.modes.${mode.id}`),
+      rows: ranked,
       you: Math.max(listed ? listed.score : 0, saved),
     };
   });

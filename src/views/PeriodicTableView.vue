@@ -131,12 +131,12 @@
       </div>
       <div class="detail-body">
         <h2>
-          {{ selected.name }}
+          {{ elementName(selected) }}
           <svg
             v-if="selectedRadioactive"
             class="rad rad-lg"
             viewBox="0 0 24 24"
-            aria-label="radioactive"
+            :aria-label="t('periodic.radioactive')"
           >
             <circle cx="12" cy="12" r="2.15" />
             <path d="M12 2.1c3.7 0 6.8 2 8.3 5.1l-3.6 2.1A5.5 5.5 0 0 0 12 7.1V2.1z" />
@@ -278,6 +278,12 @@ function templateRows(source) {
   return rows.join(" ");
 }
 
+function elementName(element) {
+  const key = `periodic.names.${element.symbol}`;
+  const value = t(key);
+  return value === key ? element.name : value;
+}
+
 function catLabel(id) {
   const key = `periodic.cat.${id}`;
   const value = t(key);
@@ -302,7 +308,9 @@ function matches(element) {
   const q = query.value.trim().toLowerCase();
   if (!q) return true;
   if (/^\d+$/.test(q)) return String(element.z).startsWith(q);
+  const local = elementName(element).toLowerCase();
   return (
+    local.includes(q) ||
     element.name.toLowerCase().includes(q) ||
     element.symbol.toLowerCase().includes(q)
   );

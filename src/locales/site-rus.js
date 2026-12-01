@@ -1,4 +1,7 @@
+import { periodicRus } from "./periodic-i18n.js";
+
 export const siteRus = {
+  periodic: periodicRus,
   flagDb: {
     title: "база флагов",
     records: "записей",

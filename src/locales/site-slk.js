@@ -1,4 +1,7 @@
+import { periodicSlk } from "./periodic-i18n.js";
+
 export const siteSlk = {
+  periodic: periodicSlk,
   nav: {
     about: "o mne",
     randomCountry: "náhodná krajina",
@@ -104,7 +107,7 @@ export const siteSlk = {
     dum: "dum languag",
     dumText: "nauč sa päťsto slov, päť sŕdc na lekciu.",
     periodic: "periodická sústava",
-    periodicText: "prvky po anglicky, farby podľa skupín.",
+    periodicText: "prvky so slovenskými názvami, farby podľa skupín.",
   },
   lingo: {
     title: "lingo.",

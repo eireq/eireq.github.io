@@ -9,7 +9,7 @@
     }"
     :style="{ background: cat.color, color: cat.ink }"
     :aria-pressed="selected ? 'true' : 'false'"
-    :aria-label="`${element.name}, ${element.z}`"
+    :aria-label="`${displayName}, ${element.z}`"
     @click="$emit('select')"
     @keydown="onKey"
   >
@@ -24,7 +24,7 @@
       />
     </span>
     <span class="symbol">{{ element.symbol }}</span>
-    <span class="name">{{ element.name }}</span>
+    <span class="name">{{ displayName }}</span>
     <span class="massline">
       <span class="mass">{{ element.mass }}</span>
       <svg
@@ -53,6 +53,7 @@
 <script setup>
 import { computed } from "vue";
 import { categoryOf, isRadioactive } from "../data/elements.js";
+import { useI18n } from "../i18n.js";
 
 const props = defineProps({
   element: { type: Object, required: true },
@@ -62,9 +63,15 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["select", "move"]);
+const { t } = useI18n();
 
 const cat = computed(() => categoryOf(props.element));
 const radioactive = computed(() => isRadioactive(props.element));
+const displayName = computed(() => {
+  const key = `periodic.names.${props.element.symbol}`;
+  const value = t(key);
+  return value === key ? props.element.name : value;
+});
 
 function onKey(event) {
   if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;

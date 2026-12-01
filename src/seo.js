@@ -198,7 +198,7 @@ export const pages = [
     title: "periodic table — eire",
     description:
       "Periodic table of the elements in English. Alkali metals, halogens, noble gases, lanthanides, and the rest, coloured by group.",
-    fallback: `<h1>periodic table.</h1><p>the elements, in english. alkali metals, halogens, noble gases, lanthanides, and the rest.</p>`,
+    fallback: `<h1>periodic table.</h1><p>the elements by group colour. alkali metals, halogens, noble gases, lanthanides, and the rest.</p>`,
   },
   {
     path: "/flagdb/weeks",
