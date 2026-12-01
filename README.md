@@ -57,7 +57,7 @@ everything flag-related reads `src/assets/master_flags.json`: 1,755 records of c
 
 ## daily pi
 
-`/tools/pi`. one lesson per utc day, saved as `eireDailyPi`. learn a few new digits, then take the quiz. batches start at 3 digits and grow as you go, up to the 1,000 digits stored here. every question gets three tries. burn all three and the streak resets and those digits don't count. once you know everything, it's recall only. results can be copied as text or as an image.
+`/tools/pi`. one lesson per utc day, saved as `eireDailyPi`. learn a few new digits, then take the quiz. batches start at 3 digits and grow as you go, up to the 1,000 digits stored here. every question gets three tries. burn all three and those digits don't count, but that miss does not wipe the streak: skip a utc day or fail the quiz, and the next lesson still continues it. two misses in a row start it over. the page shows the recent days as done, missed, or still open. once you know everything, it's recall only. results can be copied as text or as an image.
 
 ## games
 
