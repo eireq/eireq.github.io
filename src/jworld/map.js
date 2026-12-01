@@ -21,6 +21,11 @@ import {
   loadWorldShapes,
   refineHit,
 } from "./worldShapes.js";
+import {
+  pointerIsCoarse,
+  resolveTouchDrawEnd,
+  vertexSize,
+} from "./touchDraw.js";
 
 export { normalizeGeometry };
 
@@ -393,14 +398,81 @@ export function createJworldMap(container, options = {}) {
     activeTool = null;
   }
 
-  const vertexIcon = (isFirst) =>
-    L.divIcon({
+  const coarsePointer = pointerIsCoarse();
+  // "off" browses, "draw" places corners and holds the map, "pan" moves it
+  let touchGesture = "off";
+
+  if (coarsePointer) map.getContainer()?.classList.add("jworld-touch");
+
+  function onLockedTouchMove(event) {
+    if (touchGesture !== "draw") return;
+    if (event.touches && event.touches.length > 1) return;
+    event.preventDefault();
+  }
+
+  map.getContainer()?.addEventListener("touchmove", onLockedTouchMove, {
+    passive: false,
+    capture: true,
+  });
+
+  function applyTouchGesture() {
+    const container = map.getContainer();
+    const lock = touchGesture === "draw";
+    if (lock) {
+      if (map.dragging?.enabled()) map.dragging.disable();
+      container?.classList.add("jworld-draw-lock");
+    } else {
+      if (map.dragging && !map.dragging.enabled()) map.dragging.enable();
+      container?.classList.remove("jworld-draw-lock");
+    }
+  }
+
+  function setTouchGesture(mode) {
+    touchGesture = mode === "draw" || mode === "pan" ? mode : "off";
+    applyTouchGesture();
+  }
+
+  function armTouchDraw() {
+    if (!coarsePointer) return;
+    setTouchGesture("draw");
+  }
+
+  const vertexIcon = (isFirst) => {
+    const size = vertexSize(isFirst, coarsePointer);
+    const anchor = size / 2;
+    return L.divIcon({
       className: isFirst
         ? "leaflet-div-icon leaflet-editing-icon jworld-first-vertex"
         : "leaflet-div-icon leaflet-editing-icon",
-      iconSize: isFirst ? [14, 14] : [10, 10],
-      iconAnchor: isFirst ? [7, 7] : [5, 5],
+      iconSize: [size, size],
+      iconAnchor: [anchor, anchor],
     });
+  };
+
+  // leaflet-draw's own touch close is 10px. replace it so the first vertex
+  // is a real fingertip target, and so pan mode drops nothing.
+  function installTouchDrawEnd(drawer) {
+    if (!coarsePointer) return;
+    drawer._endPoint = function (clientX, clientY, event) {
+      if (this._mouseDownOrigin && event?.latlng) {
+        const dragDistancePx = L.point(clientX, clientY).distanceTo(
+          this._mouseDownOrigin,
+        );
+        const finishDistancePx = this._calculateFinishDistance(event.latlng);
+        const action = resolveTouchDrawEnd({
+          gesture: touchGesture,
+          markerCount: this._markers?.length || 0,
+          finishDistancePx,
+          dragDistancePx,
+          pixelRatio: window.devicePixelRatio || 1,
+        });
+        if (action === "close") this._finishShape();
+        else if (action === "vertex") this.addVertex(event.latlng);
+        this._enableNewMarkers();
+      }
+      this._mouseDownOrigin = null;
+    };
+  }
 
   // make the first draw/edit vertex obvious (the one you click to close)
   function highlightFirstVertex() {
@@ -414,8 +486,11 @@ export function createJworldMap(container, options = {}) {
         marker.setZIndexOffset?.(1000);
         const el = marker.getElement?.() || marker._icon;
         if (el) {
-          el.title = "start point, click here to close the shape";
-          el.setAttribute("aria-label", "start point, click here to close the shape");
+          const closeHint = coarsePointer
+            ? "start point, tap here to close the shape"
+            : "start point, click here to close the shape";
+          el.title = closeHint;
+          el.setAttribute("aria-label", closeHint);
         }
       }
     });
@@ -726,6 +801,7 @@ export function createJworldMap(container, options = {}) {
     map.on(L.Draw.Event.DRAWVERTEX, () => {
       // defer so leaflet-draw finishes adding the marker first
       requestAnimationFrame(highlightFirstVertex);
+      options.onDrawProgress?.(activeTool?._markers?.length || 0);
     });
   }
 
@@ -738,6 +814,7 @@ export function createJworldMap(container, options = {}) {
       drawControl = null;
     }
     drawLayer.clearLayers();
+    setTouchGesture("off");
   }
 
   function beginNewCountry() {
@@ -749,8 +826,10 @@ export function createJworldMap(container, options = {}) {
       icon: vertexIcon(false),
       touchIcon: vertexIcon(false),
     });
+    installTouchDrawEnd(drawer);
     drawer.enable();
     activeTool = drawer;
+    armTouchDraw();
     return drawer;
   }
 
@@ -901,6 +980,7 @@ export function createJworldMap(container, options = {}) {
       setTimeout(highlightEditFirstVertices, 200);
     });
 
+    armTouchDraw();
     return drawLayer;
   }
 
@@ -946,12 +1026,16 @@ export function createJworldMap(container, options = {}) {
     stopActiveTool();
     endSnapToShape();
     drawLayer.clearLayers();
+    setTouchGesture("off");
+    options.onDrawProgress?.(0);
   }
 
   function destroy() {
     stopActiveTool();
     endSnapToShape();
     cancelPlaceCapital();
+    map.getContainer()?.removeEventListener("touchmove", onLockedTouchMove, true);
+    setTouchGesture("off");
     capitals.destroy();
     map.off();
     map.remove();
@@ -988,6 +1072,7 @@ export function createJworldMap(container, options = {}) {
     cancelPlaceCapital,
     showCapital,
     clearDraw,
+    setTouchGesture,
     refreshFlagFills,
     invalidateSize: () => map.invalidateSize(),
     destroy,

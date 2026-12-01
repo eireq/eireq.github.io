@@ -85,9 +85,23 @@
     </div>
 
     <div v-else class="jworld-shell">
-      <aside class="jworld-sidebar">
+      <aside
+        class="jworld-sidebar"
+        :class="{ 'is-open': listOpen }"
+        :inert="narrowLayout && !listOpen"
+      >
         <header>
-          <h1>{{ worldName }}</h1>
+          <div class="jworld-sidebar-title">
+            <h1>{{ worldName }}</h1>
+            <button
+              v-if="narrowLayout"
+              class="jw-btn jw-btn--ghost jw-btn--small"
+              type="button"
+              @click="listOpen = false"
+            >
+              Close
+            </button>
+          </div>
           <p>
             Playing as {{ session.displayName
             }}{{ session.isAdmin ? " · admin" : "" }}
@@ -134,7 +148,7 @@
             }}
           </button>
           <p class="jw-beta-note">
-            snap grabs the whole real country, so click inside its outline. the coastlines are simplified, so drag the handles around before you save.
+            snap grabs the whole real country, so click inside its outline. the coastlines are simplified, so drag the handles around before you save. on a phone, draw keeps the map still and pan moves it.
           </p>
           <button class="jw-btn jw-btn--ghost" type="button" @click="leave">
             Sign out
@@ -216,8 +230,83 @@
         </p>
       </aside>
 
+      <button
+        v-if="narrowLayout && listOpen"
+        class="jworld-sheet-backdrop"
+        type="button"
+        aria-label="Close country list"
+        @click="listOpen = false"
+      />
+
       <div class="jworld-map-wrap">
         <div ref="mapEl" class="jworld-map" />
+        <div
+          v-if="narrowLayout || touchSession"
+          class="jworld-touch-bar"
+        >
+          <button
+            v-if="narrowLayout"
+            class="jw-btn jw-btn--ghost jw-btn--small"
+            type="button"
+            :aria-expanded="listOpen"
+            @click="listOpen = !listOpen"
+          >
+            Countries
+          </button>
+          <button
+            v-if="narrowLayout && !touchSession"
+            class="jw-btn jw-btn--small"
+            type="button"
+            @click="startCreate"
+          >
+            Create country
+          </button>
+          <button
+            v-if="narrowLayout && !touchSession"
+            class="jw-btn jw-btn--ghost jw-btn--small"
+            type="button"
+            @click="snapLoading || snapActive ? cancelSnap() : startSnapCreate()"
+          >
+            {{
+              snapLoading
+                ? "Cancel loading…"
+                : snapActive
+                  ? "Cancel snap"
+                  : "Snap to shape"
+            }}
+          </button>
+          <div
+            v-if="touchSession"
+            class="jworld-gesture"
+            role="group"
+            aria-label="Draw or pan"
+          >
+            <button
+              type="button"
+              :class="{ 'is-active': gesture === 'draw' }"
+              :aria-pressed="gesture === 'draw'"
+              @click="setGesture('draw')"
+            >
+              Draw
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-active': gesture === 'pan' }"
+              :aria-pressed="gesture === 'pan'"
+              @click="setGesture('pan')"
+            >
+              Pan
+            </button>
+          </div>
+          <button
+            v-if="polygonActive && drawPointCount >= 3"
+            class="jw-btn jw-btn--small"
+            type="button"
+            @click="closeShape"
+          >
+            Close shape
+          </button>
+        </div>
         <div class="jworld-map-banner">
           <div v-if="remoteNotice" class="jworld-remote-notice">
             <span>{{ remoteNotice }}</span>
@@ -527,6 +616,13 @@ const editBaselineUpdatedAt = ref(null);
 const territoryPrompt = ref(null);
 const territoryNameDraft = ref("");
 const placingCapital = ref(false);
+const coarsePointer = ref(false);
+const narrowLayout = ref(false);
+const listOpen = ref(false);
+const touchSession = ref(false);
+const polygonActive = ref(false);
+const gesture = ref("off");
+const drawPointCount = ref(0);
 let placingCountryId = null;
 let territoryNameWait = null;
 let pollTimer = null;
@@ -659,6 +755,7 @@ async function savePassword() {
 async function leave() {
   bootToken += 1;
   stopPolling();
+  endTouchDraw();
   const token = session.value?.token;
   clearSession();
   session.value = null;
@@ -796,7 +893,11 @@ async function bootMap() {
       selectedId.value = country.id;
       banner.value = `${country.official_name} · ${country.owner_display_name}`;
     },
+    onDrawProgress: (count) => {
+      drawPointCount.value = count;
+    },
     onDrawCreated: (geometry) => {
+      endTouchDraw();
       if (addingTerritory.value && editingCountryId.value) {
         commitAddedTerritory(geometry);
         return;
@@ -869,8 +970,54 @@ function cancelSnap() {
   banner.value = "snap cancelled.";
 }
 
+function focusMapForDraw() {
+  if (narrowLayout.value) listOpen.value = false;
+}
+
+function beginTouchDraw(message) {
+  focusMapForDraw();
+  if (!coarsePointer.value) return false;
+  touchSession.value = true;
+  gesture.value = "draw";
+  drawPointCount.value = 0;
+  mapApi?.setTouchGesture?.("draw");
+  if (message) banner.value = message;
+  return true;
+}
+
+function endTouchDraw() {
+  touchSession.value = false;
+  polygonActive.value = false;
+  gesture.value = "off";
+  drawPointCount.value = 0;
+  mapApi?.setTouchGesture?.("off");
+}
+
+function setGesture(mode) {
+  if (!touchSession.value) return;
+  gesture.value = mode === "pan" ? "pan" : "draw";
+  mapApi?.setTouchGesture?.(gesture.value);
+  if (gesture.value === "pan") {
+    banner.value = "pan and pinch to move. switch back to draw to keep going.";
+    return;
+  }
+  banner.value = polygonActive.value
+    ? "tap to drop points. the big yellow and red point closes the country."
+    : "drag the corners. draw keeps the map still.";
+}
+
+function closeShape() {
+  if (!polygonActive.value || drawPointCount.value < 3) return;
+  try {
+    activeDrawer?.completeShape?.();
+  } catch {
+    /* the drawer already closed */
+  }
+}
+
 function cancelDrawing() {
   stopPlacingCapital();
+  endTouchDraw();
   toolActive.value = false;
   snapLoading.value = false;
   snapActive.value = false;
@@ -900,7 +1047,12 @@ function startCreate() {
   mapApi?.endSnapToShape?.();
   banner.value =
     "click to drop points. the yellow/red one is the start, click it again to close the shape.";
+  focusMapForDraw();
   activeDrawer = mapApi?.beginNewCountry() || null;
+  polygonActive.value = Boolean(activeDrawer);
+  beginTouchDraw(
+    "tap to drop points. draw keeps the map still. the big yellow and red point closes the country.",
+  );
 }
 
 function snapGuard() {
@@ -929,6 +1081,8 @@ async function startSnapCreate() {
   showSavePanel.value = false;
   snapLoading.value = true;
   snapActive.value = false;
+  endTouchDraw();
+  focusMapForDraw();
   banner.value = "loading real-world outlines…";
 
   try {
@@ -991,10 +1145,13 @@ async function editBorders(country) {
   draftGeometry.value = full.geometry;
   pendingFlag.value = null;
   showSavePanel.value = false;
+  polygonActive.value = false;
   banner.value =
     "drag the corners to reshape. the yellow/red point is where the ring starts. hit Save borders when you're done.";
+  focusMapForDraw();
   mapApi?.loadCountryIntoDraw(full);
   mapApi?.focusCountry(full);
+  beginTouchDraw("drag the corners. draw keeps the map still, pan moves it.");
 }
 
 function revertBorders() {
@@ -1025,7 +1182,12 @@ function addTerritory(country) {
   mapApi?.endSnapToShape?.();
   banner.value =
     "draw the extra territory. click the yellow/red start point to close it and it saves.";
+  focusMapForDraw();
   activeDrawer = mapApi?.beginAddTerritory() || null;
+  polygonActive.value = Boolean(activeDrawer);
+  beginTouchDraw(
+    "tap the extra land. the big yellow and red point closes it.",
+  );
 }
 
 async function snapTerritory(country) {
@@ -1040,6 +1202,8 @@ async function snapTerritory(country) {
   showSavePanel.value = false;
   snapLoading.value = true;
   snapActive.value = false;
+  endTouchDraw();
+  focusMapForDraw();
   banner.value = "loading real-world outlines…";
 
   try {
@@ -1102,6 +1266,7 @@ async function commitAddedTerritory(newPolygon, territoryName = "") {
     placeName = await askTerritoryName(country.official_name);
     if (placeName == null) {
       addingTerritory.value = false;
+      endTouchDraw();
       banner.value = "territory cancelled.";
       mapApi?.clearDraw();
       return;
@@ -1458,6 +1623,7 @@ async function saveCountry(payload, formGeometry = null) {
     }
 
     pendingFlag.value = null;
+    endTouchDraw();
     toolActive.value = false;
     draftGeometry.value = null;
     editingCountryId.value = null;
@@ -1478,11 +1644,36 @@ watch(selectedId, (id) => {
   mapApi?.setSelected(id);
 });
 
+watch(session, (value) => {
+  document.documentElement.classList.toggle("jworld-screen", Boolean(value));
+}, { immediate: true });
+
+watch(narrowLayout, () => {
+  nextTick(() => mapApi?.invalidateSize());
+});
+
+const layoutQueries = [];
+
+function readLayout() {
+  coarsePointer.value = window.matchMedia("(pointer: coarse)").matches;
+  narrowLayout.value = window.matchMedia("(max-width: 860px)").matches;
+}
+
 onMounted(async () => {
+  readLayout();
+  for (const query of ["(pointer: coarse)", "(max-width: 860px)"]) {
+    const media = window.matchMedia(query);
+    media.addEventListener("change", readLayout);
+    layoutQueries.push(media);
+  }
   if (session.value) await bootMap();
 });
 
 onBeforeUnmount(() => {
+  for (const query of layoutQueries) {
+    query.removeEventListener("change", readLayout);
+  }
+  document.documentElement.classList.remove("jworld-screen");
   cancelTerritoryName();
   teardownMap();
 });

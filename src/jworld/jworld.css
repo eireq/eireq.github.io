@@ -131,6 +131,13 @@
   border-bottom: 1px solid var(--jw-border);
 }
 
+.jworld-sidebar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .jworld-sidebar header h1 {
   margin: 0;
   font-size: 1.45rem;
@@ -373,6 +380,83 @@
   box-shadow: none !important;
   animation: none !important;
   z-index: 1000 !important;
+}
+
+/* fingertip-sized claim target. the ring is the spot that closes the country. */
+.jworld-map.jworld-touch .jworld-first-vertex {
+  width: 44px !important;
+  height: 44px !important;
+  margin-left: -22px !important;
+  margin-top: -22px !important;
+  border-width: 4px !important;
+}
+
+.jworld-map.jworld-touch .leaflet-editing-icon:not(.jworld-first-vertex) {
+  width: 28px !important;
+  height: 28px !important;
+  margin-left: -14px !important;
+  margin-top: -14px !important;
+}
+
+/* draw mode: the browser must not pan the page under the finger */
+.jworld-map.jworld-draw-lock {
+  touch-action: none !important;
+}
+
+.jworld-map.jworld-touch .leaflet-draw {
+  display: none;
+}
+
+.jworld-touch-bar {
+  position: absolute;
+  z-index: 640;
+  top: 12px;
+  left: 52px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.jworld-touch-bar > * {
+  pointer-events: auto;
+}
+
+.jworld-gesture {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--jw-border);
+  border-radius: 999px;
+  background: rgba(18, 24, 33, 0.96);
+}
+
+.jworld-gesture button {
+  border: 0;
+  background: transparent;
+  color: var(--jw-text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jworld-gesture button.is-active {
+  background: var(--jw-accent);
+  color: #1a1408;
+}
+
+.jworld-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 750;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
 }
 
 .jworld-map-banner {
@@ -889,15 +973,56 @@
 
 @media (max-width: 860px) {
   .jworld-shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    height: 100dvh;
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    touch-action: none;
+  }
+
+  .jworld-map-wrap {
+    position: absolute;
+    inset: 0;
   }
 
   .jworld-sidebar {
-    max-height: 38vh;
-    border-right: 0;
-    border-bottom: 1px solid var(--jw-border);
+    position: absolute;
+    z-index: 800;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(340px, 88vw);
+    max-height: none;
+    transform: translateX(-105%);
+    transition: transform 0.18s ease;
+    border-right: 1px solid var(--jw-border);
+    border-bottom: 0;
+  }
+
+  .jworld-sidebar.is-open {
+    transform: none;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .jworld-sidebar,
+  .jworld-create-panel,
+  .jworld-modal {
+    touch-action: pan-y;
+  }
+
+  .jworld-touch-bar {
+    top: calc(10px + env(safe-area-inset-top));
+    left: calc(52px + env(safe-area-inset-left));
+    right: calc(10px + env(safe-area-inset-right));
+  }
+
+  .jworld-map-banner {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .jworld-touch-bar .jw-btn {
+    min-height: 44px;
   }
 
   .jworld-country-inner {

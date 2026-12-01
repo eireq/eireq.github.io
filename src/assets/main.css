@@ -18,6 +18,13 @@ html.game-screen body {
   overflow: hidden;
 }
 
+html.jworld-screen,
+html.jworld-screen body {
+  overflow: hidden;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
 .site {
   min-height: 100vh;
   display: flex;
