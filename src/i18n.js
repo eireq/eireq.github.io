@@ -113,7 +113,8 @@ const messages = {
         "a collection of games i've made. mostly small projects, experiments, and things i thought would be funny to make.",
       random: "random game",
       onion: "onion",
-      onionText: "type onion for 15 seconds. one mistake and you leave the onion board.",
+      onionText:
+        "type onion for 15 seconds. one shared daily run each utc day, or practice anytime.",
       racing: "racing",
       racingText: "lane changing game. with leaderboards!!",
       kerf: "kerf",
@@ -1200,7 +1201,8 @@ const messages = {
       intro:
         "eine Sammlung von Spielen, die ich erstellt habe. meistens kleine Projekte, Experimente und Dinge, die lustig schienen.",
       onion: "onion",
-      onionText: "15 sekunden lang onion tippen. ein fehler, und du landest auf der fehlerliste.",
+      onionText:
+        "15 sekunden onion tippen. ein gemeinsamer tageslauf pro utc-tag, oder jederzeit üben.",
       racing: "racing",
       racingText: "spiel zum Spurwechseln, mit Bestenlisten!!",
       kerf: "kerf",
@@ -1971,7 +1973,8 @@ messages.rus = mergeMessages(messages.eng, {
     intro:
       "коллекция игр, которые я создал. в основном небольшие проекты, эксперименты и забавные идеи.",
     onion: "onion",
-    onionText: "печатай onion 15 секунд. одна ошибка — и ты в таблице ошибок.",
+    onionText:
+      "печатай onion 15 секунд. один общий забег в день по utc — или тренируйся когда угодно.",
     racing: "гонки",
     racingText: "игра со сменой полос. с таблицей лидеров!!",
     kerf: "kerf",

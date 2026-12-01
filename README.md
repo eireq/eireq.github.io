@@ -13,6 +13,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/` | home. three ways in (quick and daily, deep games, explore) and the flag of the week |
 | `/me` | about me |
 | `/games` | all the games, plus a random game button if you can't decide |
+| `/games/onion` | onion typing sprint, with a shared daily run |
 | `/games/racing` | lane runner |
 | `/games/kerf` | kerf |
 | `/games/roof` | roof run |
@@ -59,6 +60,10 @@ everything flag-related reads `src/assets/master_flags.json`: 1,755 records of c
 `/tools/pi`. one lesson per utc day, saved as `eireDailyPi`. learn a few new digits, then take the quiz. batches start at 3 digits and grow as you go, up to the 1,000 digits stored here. every question gets three tries. burn all three and the streak resets and those digits don't count. once you know everything, it's recall only. results can be copied as text or as an image.
 
 ## games
+
+### onion
+
+`/games/onion`. type the word onion (and the space) for 15 seconds. a clean run goes on the onion board; any wrong letter sends that run to the mistake board. there is one shared daily attempt per utc day, saved as `eireDailyOnion` on the device — a clean daily keeps the streak, a miss resets it. practice is unlimited and still counts for the boards. scripts and paste stay off both boards.
 
 ### lane runner
 
@@ -252,6 +257,7 @@ src/
   views/                  one file per page
   components/             header and footer
   data/                   flags, daily flag, flag of the week, daily pi, tier list, jPol, lingo, share cards
+  games/onion/            onion logic, fairness, ranks, daily streak (`eireDailyOnion`)
   assets/master_flags.json
   assets/flag_index.json  the slim copy for the database list
   games/fullscreen.js     the full screen button

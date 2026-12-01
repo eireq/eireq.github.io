@@ -3,12 +3,50 @@
     <section v-if="screen === 'ready'" class="ready">
       <h1>onion.</h1>
       <p class="intro">
-        type the word onion for 15 seconds. a clean run goes on the onion board.
-        one wrong letter, and that run goes on the mistake board instead.
-        yes, this IS a copy / inspiration of 6-7.com ... havent changed design much yet
+        a 15-second typing sprint. keep writing the word onion, with a space between each one.
+        everyone gets the same daily run each utc day — one attempt, then you come back tomorrow.
       </p>
+      <div class="how">
+        <h2>how a run works</h2>
+        <ul>
+          <li>the clock starts on your first key. type <code>onion</code>, then a space, and keep going.</li>
+          <li>lowercase only. the space counts. backspace undoes a letter.</li>
+          <li>zero mistakes lands on the onion board. one wrong letter sends that run to the mistake board.</li>
+          <li>scripts and paste get voided and stay off both boards.</li>
+        </ul>
+      </div>
+      <p class="meta">
+        {{ dateKey }} · streak: <strong>{{ streak }}</strong>
+      </p>
+      <div v-if="daily.done" class="daily-lock">
+        <p class="eyebrow">today's daily</p>
+        <p class="daily-score">{{ daily.wpm }} <span>wpm</span></p>
+        <p class="daily-line">
+          {{ daily.clean ? "clean" : "missed" }} · {{ daily.title }} ·
+          {{ onionLabel(daily.onions) }} · {{ daily.board }} board
+        </p>
+        <div class="ready-actions">
+          <button class="ghost" type="button" @click="shareDaily">{{ shareNote || "share daily" }}</button>
+          <button class="ghost" type="button" @click="shareDailyCard">{{ cardNote || "copy card" }}</button>
+        </div>
+      </div>
       <div class="ready-actions">
-        <button class="primary" type="button" @click="start">start</button>
+        <button
+          v-if="!daily.done"
+          class="primary"
+          type="button"
+          @click="start('daily')"
+        >
+          play daily
+        </button>
+        <button
+          class="ghost"
+          :class="{ primary: daily.done }"
+          type="button"
+          @click="start('practice')"
+        >
+          practice
+        </button>
         <button class="ghost" type="button" @click="openBoard('onion')">onion board</button>
         <button class="ghost" type="button" @click="openBoard('mistake')">mistake board</button>
       </div>
@@ -22,7 +60,10 @@
           @blur="saveName"
         />
       </label>
-      <p class="hint">lowercase. the space counts. backspace can undo a letter. scripts stay off the boards.</p>
+      <p class="hint">
+        daily: one shared attempt per utc day. a clean run keeps the streak; a miss resets it.
+        practice is unlimited and still counts for the boards.
+      </p>
       <p class="back"><router-link to="/games">← games</router-link></p>
     </section>
 
@@ -89,7 +130,13 @@
         </div>
       </template>
       <p v-else class="blocked">
-        {{ result.blocked ? "a script typed this. it stays off both boards." : savedNote }}
+        {{
+          result.blocked
+            ? mode === "daily"
+              ? "a script typed this. the daily is still open."
+              : "a script typed this. it stays off both boards."
+            : savedNote
+        }}
       </p>
 
       <div class="slip">
@@ -117,12 +164,35 @@
       </div>
 
       <div class="actions">
-        <button type="button" @click="shareScore">{{ shareNote || "share score" }}</button>
+        <button
+          v-if="mode === 'daily' && !result.blocked"
+          type="button"
+          @click="shareDaily"
+        >
+          {{ shareNote || "share daily" }}
+        </button>
+        <button
+          v-else
+          type="button"
+          @click="shareScore"
+        >
+          {{ shareNote || "share score" }}
+        </button>
         <button type="button" @click="openBoard(result.board)">leaderboard</button>
-        <button class="again" type="button" @click="start">play again</button>
+        <button class="again" type="button" @click="start(againMode)">
+          {{ againLabel }}
+        </button>
       </div>
-      <p v-if="savedNote && place" class="saved">{{ savedNote }}</p>
-      <p class="back"><router-link to="/games">← games</router-link></p>
+      <p v-if="mode === 'daily' && !result.blocked" class="saved">
+        {{ result.mistakes === 0 ? "daily locked in. streak stays alive." : "daily missed. streak resets." }}
+        <template v-if="savedNote"> {{ savedNote }}</template>
+      </p>
+      <p v-else-if="savedNote" class="saved">{{ savedNote }}</p>
+      <p class="back">
+        <button class="textish inline" type="button" @click="backToReady">← onion</button>
+        ·
+        <router-link to="/games">games</router-link>
+      </p>
     </section>
 
     <section v-else-if="screen === 'board'" class="board">
@@ -161,9 +231,16 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
+import { utcDateKey } from "../data/flags.js";
 import { copyShareCard } from "../data/shareCard.js";
 import { getPlayerName, setPlayerName } from "../data/profile.js";
 import { ensureGameDb } from "../games/ensureDb.js";
+import {
+  loadOnionDaily,
+  onionDailyShareText,
+  recordOnionDaily,
+  visibleStreak,
+} from "../games/onion/daily.js";
 import { createTrace, pushDown, pushHold } from "../games/onion/fair.js";
 import {
   CYCLE,
@@ -180,23 +257,28 @@ import { fromRemote } from "../games/onion/storage.js";
 const route = useRoute();
 
 const screen = ref("ready");
+const mode = ref(null);
 const name = ref(getPlayerName());
 const run = ref(createRun());
 const result = ref(null);
 const place = ref(null);
 const savedNote = ref("");
 const shareNote = ref("");
+const cardNote = ref("");
 const focused = ref(false);
 const boardName = ref("onion");
 const boardStatus = ref("");
 const rows = ref([]);
 const mineId = ref("");
+const dateKey = ref(utcDateKey());
+const daily = ref(loadOnionDaily(dateKey.value));
 
 const catcher = ref(null);
 const prompt = ref(null);
 const caretEl = ref(null);
 
 let timer = 0;
+let dayTimer = 0;
 let locking = false;
 let alive = true;
 let typedFromKey = false;
@@ -217,9 +299,29 @@ const title = computed(() => titleFor(result.value?.wpm || 0));
 const players = computed(() => playerCount(place.value?.total || 0));
 const shownSlips = computed(() => (result.value?.slips || []).slice(0, 8));
 const extraSlips = computed(() => Math.max(0, (result.value?.slips.length || 0) - 8));
+const streak = computed(() => visibleStreak(daily.value, dateKey.value));
+const againMode = computed(() => {
+  if (mode.value === "daily" && result.value && !result.value.blocked && daily.value.done) {
+    return "practice";
+  }
+  if (mode.value === "daily") return "daily";
+  return "practice";
+});
+const againLabel = computed(() => {
+  if (againMode.value === "daily") return "try daily again";
+  if (mode.value === "daily") return "practice";
+  return "play again";
+});
 
 function saveName() {
   name.value = setPlayerName(name.value);
+}
+
+function syncDay() {
+  const nextKey = utcDateKey();
+  if (nextKey === dateKey.value && daily.value.dateKey === nextKey) return;
+  dateKey.value = nextKey;
+  daily.value = loadOnionDaily(nextKey);
 }
 
 function onionLabel(count) {
@@ -293,13 +395,19 @@ function voidScript() {
   complete();
 }
 
-function start() {
+function start(nextMode = "practice") {
+  syncDay();
+  const which = nextMode === "daily" ? "daily" : "practice";
+  if (which === "daily" && daily.value.done) return;
+
   saveName();
   clearInterval(timer);
   locking = false;
+  mode.value = which;
   result.value = null;
   place.value = null;
   shareNote.value = "";
+  cardNote.value = "";
   savedNote.value = "";
   trace = createTrace();
   hiddenKeys = 0;
@@ -318,6 +426,20 @@ function start() {
 
 function giveUp() {
   clearInterval(timer);
+  mode.value = null;
+  screen.value = "ready";
+}
+
+function backToReady() {
+  clearInterval(timer);
+  locking = false;
+  mode.value = null;
+  result.value = null;
+  place.value = null;
+  shareNote.value = "";
+  cardNote.value = "";
+  savedNote.value = "";
+  syncDay();
   screen.value = "ready";
 }
 
@@ -330,22 +452,33 @@ async function complete() {
   summary.blocked = trace.voided === "script";
   result.value = summary;
 
+  if (mode.value === "daily" && !summary.blocked) {
+    syncDay();
+    daily.value = recordOnionDaily({
+      dateKey: dateKey.value,
+      summary,
+    });
+  }
+
   if (summary.blocked) {
     place.value = null;
-    savedNote.value = "";
+    savedNote.value =
+      mode.value === "daily"
+        ? "scripts don't count. the daily is still open."
+        : "";
     mineId.value = "";
     screen.value = "result";
     return;
   }
 
-  const name = getPlayerName();
+  const player = getPlayerName();
   let savedOn = "the global board didn't save this run.";
   try {
     const db = ensureGameDb();
     if (!db?.ready?.()) {
       savedOn = "the global board isn't reachable.";
     } else {
-      const sent = await db.submitOnionScore({ ...summary, name });
+      const sent = await db.submitOnionScore({ ...summary, name: player });
       if (sent?.ok && sent.row) {
         const [remote, counts] = await Promise.all([
           db.getOnionScores(summary.board),
@@ -491,6 +624,59 @@ async function shareScore() {
   }, 1600);
 }
 
+async function shareDaily() {
+  syncDay();
+  if (!daily.value.done) return;
+  const text = onionDailyShareText({
+    dateKey: dateKey.value,
+    clean: daily.value.clean,
+    wpm: daily.value.wpm,
+    onions: daily.value.onions,
+    mistakes: daily.value.mistakes,
+    streak: streak.value,
+    title: daily.value.title,
+  });
+  try {
+    if (navigator.share) {
+      await navigator.share({ text });
+      return;
+    }
+  } catch {
+    // fall through to clipboard
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    shareNote.value = "copied";
+  } catch {
+    shareNote.value = "not copied";
+  }
+  window.setTimeout(() => {
+    shareNote.value = "";
+  }, 1600);
+}
+
+async function shareDailyCard() {
+  syncDay();
+  if (!daily.value.done) return;
+  try {
+    const status = await copyShareCard({
+      title: "daily onion",
+      lines: [
+        dateKey.value,
+        `${daily.value.wpm} wpm · ${daily.value.clean ? "clean" : "missed"}`,
+        daily.value.title || "",
+        `streak ${streak.value}`,
+      ],
+    });
+    cardNote.value = status === "saved" ? "saved" : "copied";
+  } catch {
+    cardNote.value = "not copied";
+  }
+  window.setTimeout(() => {
+    cardNote.value = "";
+  }, 1600);
+}
+
 async function openBoard(which) {
   boardName.value = which === "mistake" ? "mistake" : "onion";
   const previous = screen.value;
@@ -530,7 +716,12 @@ async function openBoard(which) {
 }
 
 function closeBoard() {
-  screen.value = result.value ? "result" : "ready";
+  if (result.value) {
+    screen.value = "result";
+    return;
+  }
+  syncDay();
+  screen.value = "ready";
 }
 
 function rowRank(index) {
@@ -538,17 +729,28 @@ function rowRank(index) {
   return rows.value.findIndex((row) => row.wpm === wpm) + 1;
 }
 
+function onVisible() {
+  if (document.visibilityState === "visible" && screen.value === "ready") syncDay();
+}
+
 onMounted(() => {
+  syncDay();
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
-  if (route.query.go === "1") start();
+  document.addEventListener("visibilitychange", onVisible);
+  dayTimer = window.setInterval(() => {
+    if (screen.value === "ready") syncDay();
+  }, 30000);
+  if (route.query.go === "1") start("practice");
 });
 
 onBeforeUnmount(() => {
   alive = false;
   clearInterval(timer);
+  window.clearInterval(dayTimer);
   window.removeEventListener("keydown", onKeyDown);
   window.removeEventListener("keyup", onKeyUp);
+  document.removeEventListener("visibilitychange", onVisible);
 });
 </script>
 
@@ -575,15 +777,92 @@ onBeforeUnmount(() => {
 .saved,
 .which,
 .of,
-.slip-line {
+.slip-line,
+.meta,
+.daily-line {
   color: #888;
 }
 
 .intro {
   max-width: 640px;
-  margin: 0 0 28px;
+  margin: 0 0 22px;
   font-size: 18px;
   line-height: 1.6;
+}
+
+.how {
+  max-width: 640px;
+  margin: 0 0 22px;
+  padding: 18px 0 0;
+  border-top: 1px solid #222;
+}
+
+.how h2,
+.daily-lock .eyebrow {
+  margin: 0 0 12px;
+  color: #8d8d8d;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.how ul {
+  margin: 0;
+  padding: 0 0 0 1.15em;
+  color: #bbb;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.how li + li {
+  margin-top: 8px;
+}
+
+.how code {
+  font-family: ui-monospace, Consolas, "Courier New", monospace;
+  color: #f5cf3d;
+}
+
+.meta {
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+
+.meta strong {
+  color: #fff;
+}
+
+.daily-lock {
+  max-width: 640px;
+  margin: 0 0 22px;
+  padding: 18px 0;
+  border-top: 1px solid #222;
+  border-bottom: 1px solid #222;
+}
+
+.daily-score {
+  margin: 0;
+  color: #f5cf3d;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: clamp(48px, 10vw, 72px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -2px;
+}
+
+.daily-score span {
+  color: #8d8d8d;
+  font-family: inherit;
+  font-size: 0.28em;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.daily-line {
+  margin: 10px 0 16px;
+  font-size: 15px;
 }
 
 .ready-actions,
@@ -592,6 +871,11 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.ready-actions .primary.ghost {
+  background: #fff;
+  color: #000;
 }
 
 .primary,
@@ -654,8 +938,15 @@ onBeforeUnmount(() => {
   font-size: 15px;
 }
 
-.back a {
+.back a,
+.back .inline {
   color: #fff;
+}
+
+.back .inline {
+  display: inline;
+  margin: 0;
+  padding: 0;
 }
 
 .play {

@@ -65,7 +65,7 @@ export const siteKgn = {
     random: "Quj bong",
     onion: "onion",
     onionText:
-      "15 lup onion yIghItlh. wa' QaghDaq, Qaghmey tetlhDaq bIjaH.",
+      "15 lup onion yIghItlh. utc jaj wa' Quj, pagh reH yIHaD.",
     racing: "qet",
     racingText: "chaw'mey choHmeH Quj. mI' tetlhmey tu'lu'!!",
     kerf: "kerf",
