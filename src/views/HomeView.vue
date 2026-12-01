@@ -19,14 +19,68 @@
       </div>
     </section>
 
+    <section class="today" aria-labelledby="today-title">
+      <h2 id="today-title">{{ t("home.todayTitle") }}</h2>
+      <div class="today-grid">
+        <article class="today-card today-card--flag">
+          <div class="today-card__copy">
+            <p class="kicker">{{ t("home.weekTitle") }}</p>
+            <p class="week-meta">
+              <span v-if="weekly">{{ weekly.weekKey }}</span>
+              <RouterLink to="/flagdb/weeks">{{ t("home.weekArchive") }}</RouterLink>
+            </p>
+            <h3 v-if="weekly">{{ weekly.name }}</h3>
+            <p v-if="weekly" class="week-blurb">{{ weekly.blurb }}</p>
+            <div v-if="weekly" class="hero-actions">
+              <RouterLink class="button" :to="flagRoute(weekly.flag)">{{
+                t("home.weekOpen")
+              }}</RouterLink>
+              <RouterLink
+                class="button button--ghost"
+                :to="{ path: '/compare', query: { a: weekly.name } }"
+                >{{ t("home.weekCompare") }}</RouterLink
+              >
+            </div>
+          </div>
+          <RouterLink
+            v-if="weekly"
+            class="flag-art"
+            :to="flagRoute(weekly.flag)"
+            :aria-label="weekly.name"
+          >
+            <img
+              v-if="weekImage"
+              :src="weekImage"
+              :alt="weekly.flag.name"
+            />
+          </RouterLink>
+        </article>
+
+        <RouterLink class="today-card" :to="dailyCard.to">
+          <p class="kicker">{{ t(dailyCard.kicker) }}</p>
+          <h3>{{ t(dailyCard.title) }}</h3>
+          <p>{{ t(dailyCard.text) }}</p>
+          <span class="go">{{ t("home.todayOpen") }}</span>
+        </RouterLink>
+
+        <RouterLink class="today-card" :to="gameDest">
+          <p class="kicker">{{ t("home.todayGame") }}</p>
+          <h3>{{ gameInfo.titleKey ? t(gameInfo.titleKey) : gameInfo.title }}</h3>
+          <p v-if="gameInfo.detail">{{ gameInfo.detail }}</p>
+          <span class="go">{{ t("home.todayPlay") }}</span>
+        </RouterLink>
+      </div>
+      <p v-if="news" class="today-news">
+        <span class="kicker">{{ t("home.todayNews") }}</span>
+        <RouterLink :to="news.to">{{ news.label }}</RouterLink>
+        <span>{{ news.text }}</span>
+        <RouterLink to="/whats-new">{{ t("home.todayNewsMore") }}</RouterLink>
+      </p>
+    </section>
+
     <section class="what-to-do" aria-labelledby="what-to-do-title">
       <h2 id="what-to-do-title">{{ t("home.whatTitle") }}</h2>
-      <p class="section-intro">
-        {{ t("home.whatIntro") }}
-        <RouterLink class="whats-new-link" to="/whats-new">{{
-          t("home.whatsNew")
-        }}</RouterLink>
-      </p>
+      <p class="section-intro">{{ t("home.whatIntro") }}</p>
       <div v-for="group in groups" :key="group.title" class="feature-group">
         <h3 class="group-title">{{ t(group.title) }}</h3>
         <div class="feature-grid">
@@ -43,35 +97,6 @@
         </div>
       </div>
     </section>
-
-    <section v-if="weekly" class="flag-week" aria-labelledby="flag-week-title">
-      <div class="flag-week__copy">
-        <h2 id="flag-week-title">{{ t("home.weekTitle") }}</h2>
-        <p class="week-meta">{{ weekly.weekKey }}</p>
-        <h3>{{ weekly.name }}</h3>
-        <p class="week-blurb">{{ weekly.blurb }}</p>
-        <div class="hero-actions">
-          <RouterLink class="button" :to="flagRoute(weekly.flag)">{{
-            t("home.weekOpen")
-          }}</RouterLink>
-          <RouterLink
-            class="button button--ghost"
-            :to="{ path: '/compare', query: { a: weekly.name } }"
-            >{{ t("home.weekCompare") }}</RouterLink
-          >
-          <RouterLink class="button button--ghost" to="/flagdb/weeks">{{
-            t("flagDb.weeksTitle")
-          }}</RouterLink>
-        </div>
-      </div>
-      <RouterLink class="flag-week__art" :to="flagRoute(weekly.flag)">
-        <img
-          v-if="weekImage"
-          :src="weekImage"
-          :alt="weekly.flag.name"
-        />
-      </RouterLink>
-    </section>
   </main>
 </template>
 
@@ -82,6 +107,12 @@ import { pickChaoticDestination } from "@/data/chaoticDestinations.js";
 import { flagSlug, loadFlags } from "@/data/flags.js";
 import { cachedFlagImageUrl } from "@/data/flagImageCache.js";
 import { pickFlagOfTheWeek } from "@/data/flagOfTheWeek.js";
+import {
+  describeTodayGame,
+  latestWhatsNew,
+  pickTodayDaily,
+  pickTodayGame,
+} from "@/data/todayStrip.js";
 import { useI18n } from "../i18n.js";
 
 const { t } = useI18n();
@@ -90,6 +121,23 @@ const router = useRouter();
 const flags = ref([]);
 const weekly = ref(null);
 const weekImage = ref("");
+const dailyCard =
+  pickTodayDaily() === "flag"
+    ? {
+        to: "/games/daily",
+        kicker: "games.dailyFlag",
+        title: "home.todayFlagTitle",
+        text: "home.todayFlagText",
+      }
+    : {
+        to: "/tools/pi",
+        kicker: "tools.pi",
+        title: "home.todayPiTitle",
+        text: "home.todayPiText",
+      };
+const gameDest = pickTodayGame();
+const gameInfo = describeTodayGame(gameDest);
+const news = latestWhatsNew();
 
 const fresh = new Set([
   "/games/onion",
@@ -231,7 +279,7 @@ h1 {
 }
 
 .what-to-do h2,
-.flag-week h2 {
+.today h2 {
   margin: 0 0 12px;
   font-size: clamp(28px, 5vw, 40px);
   letter-spacing: -1px;
@@ -242,14 +290,98 @@ h1 {
   max-width: 640px;
 }
 
-.whats-new-link {
-  margin-left: 10px;
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.8fr) minmax(220px, 0.8fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.today-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 180px;
+  padding: 24px;
+  border: 1px solid #222;
   color: #fff;
   text-decoration: none;
 }
 
-.whats-new-link:hover {
+a.today-card:hover {
+  border-color: #fff;
+}
+
+.today-card--flag {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(120px, 0.8fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.today-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-card h3 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: -1px;
+}
+
+.today-card p,
+.kicker {
+  margin: 0;
+}
+
+.kicker {
+  color: #888;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.go {
+  margin-top: auto;
+}
+
+.flag-art {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+}
+
+.flag-art img {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
+.week-meta a,
+.today-news a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.week-meta a:hover,
+.today-news a:hover {
   text-decoration: underline;
+}
+
+.week-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.today-news {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 16px 0 0;
+  color: #888;
+  line-height: 1.6;
 }
 
 .feature-group + .feature-group {
@@ -306,45 +438,8 @@ h1 {
   font-size: 15px;
 }
 
-.flag-week {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 28px;
-  align-items: center;
-  border-top: 1px solid #222;
-  padding-top: 48px;
-}
-
-.week-meta {
-  margin: 0 0 8px;
-  font-size: 13px;
-}
-
-.flag-week h3 {
-  margin: 0 0 14px;
-  font-size: clamp(28px, 5vw, 42px);
-  letter-spacing: -1px;
-}
-
 .week-blurb {
-  margin: 0 0 24px;
   font-size: 16px;
-  max-width: 560px;
-}
-
-.flag-week__art {
-  display: grid;
-  place-items: center;
-  min-height: 220px;
-  padding: 24px;
-  border: 1px solid #222;
-  background: #0d0d0d;
-}
-
-.flag-week__art img {
-  width: 100%;
-  max-height: 240px;
-  object-fit: contain;
 }
 
 @media (max-width: 800px) {
@@ -353,7 +448,8 @@ h1 {
     gap: 48px;
   }
 
-  .flag-week {
+  .today-grid,
+  .today-card--flag {
     grid-template-columns: 1fr;
   }
 
