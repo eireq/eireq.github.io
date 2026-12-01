@@ -14,6 +14,7 @@ const PAGES = new Set([
   "/games/connect",
   "/games/daily",
   "/compare",
+  "/saves",
 ]);
 
 test("what's new is a newest-first list of on-site pages", () => {

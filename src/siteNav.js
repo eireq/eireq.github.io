@@ -32,6 +32,7 @@ export const siteNav = [
       { label: "tools.randomCountry", to: "/rc" },
       { label: "tools.compare", to: "/compare" },
       { label: "tools.tierList", to: "/tiers" },
+      { label: "tools.saves", to: "/saves" },
     ],
   },
   { label: "home.featJworld", to: "/jworld" },

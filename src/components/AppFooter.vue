@@ -5,6 +5,8 @@
     <a href="mailto:eireball@proton.me">{{ t("footer.email") }}</a>.
     <br><br>
     <RouterLink to="/whats-new">{{ t("footer.whatsNew") }}</RouterLink>
+    <br>
+    <RouterLink to="/saves">{{ t("footer.saves") }}</RouterLink>
     <br><br>
     © 2026 eire
   </footer>

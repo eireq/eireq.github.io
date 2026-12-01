@@ -77,6 +77,12 @@ const router = createRouter({
       meta: { title: "what's new - eire" },
     },
     {
+      path: "/saves",
+      name: "saves",
+      component: () => import("../views/SavesView.vue"),
+      meta: { title: "your saves - eire" },
+    },
+    {
       path: "/rc",
       name: "random-country",
       component: () => import("../views/RandomCountryView.vue"),

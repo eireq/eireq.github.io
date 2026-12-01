@@ -52,6 +52,11 @@
         <p>{{ t("tools.tierListText") }}</p>
       </router-link>
 
+      <router-link class="tool" to="/saves">
+        <h2>{{ t("tools.saves") }}</h2>
+        <p>{{ t("tools.savesText") }}</p>
+      </router-link>
+
       <router-link class="tool" to="/games/flagquiz">
         <h2>{{ t("tools.flagQuiz") }}</h2>
         <p>{{ t("tools.flagQuizText") }}</p>

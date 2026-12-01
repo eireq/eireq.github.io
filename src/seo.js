@@ -298,6 +298,15 @@ export const pages = [
       <p><a href="mailto:eireball@proton.me">eireball@proton.me</a></p>`,
   },
   {
+    path: "/saves",
+    title: "your saves — eire",
+    description:
+      "Set the name every game uses, and download or restore Lingo, Dum, daily pi, tier lists, and the other progress kept in this browser.",
+    fallback: `
+      <h1>your saves.</h1>
+      <p>one name for every game. download the progress this browser keeps, or put a file back. nothing is uploaded.</p>`,
+  },
+  {
     path: "/whats-new",
     title: "what's new — eire",
     description:

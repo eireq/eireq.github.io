@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-01",
     items: [
       {
+        label: "your saves",
+        to: "/saves",
+        text: "one name for every game, and a file of the progress this browser keeps.",
+      },
+      {
         label: "daily pi",
         to: "/tools/pi",
         text: "a calendar of recent days. one miss pauses the streak instead of wiping it.",
