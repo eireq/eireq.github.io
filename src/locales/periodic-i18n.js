@@ -139,8 +139,8 @@ const ui = {
     },
   },
   kgn: {
-    title: "mI' nagh tetlh.",
-    intro: "nagh Holmey DIvI' Hol. ghom mid. nagh yIwIv.",
+    title: "mI' naghmey tetlh.",
+    intro: "nagh Holmey Hol tetlh tlhej. ghom nguvmey motlh. wa' yIwIv.",
     search: "pong, Degh, pagh mI'",
     hint: "nagh yIwIv.",
     none: "pagh tu'lu'.",
@@ -163,7 +163,7 @@ const ui = {
     gas: "SIP",
     unknown: "Sovbe'",
     solidHint: "ngogh Degh Hutlh",
-    unplaced: "vIH poH, ghom, pagh tetlh Hutlh.",
+    unplaced: "poH, ghom, pagh tetlh Hutlh.",
     cat: {
       hydrogen: "Hydrogen",
       alkali: "alkali naghmey",
