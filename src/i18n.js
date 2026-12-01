@@ -2,6 +2,7 @@ import { ref } from "vue";
 import { jpolDeu } from "./locales/jpol-deu.js";
 import { jpolRus } from "./locales/jpol-rus.js";
 import { jpolSlk } from "./locales/jpol-slk.js";
+import { boardsEng } from "./locales/boards-eng.js";
 import { siteDeu } from "./locales/site-deu.js";
 import { siteKgn } from "./locales/site-kgn.js";
 import { siteRus } from "./locales/site-rus.js";
@@ -53,7 +54,7 @@ const language = ref(
   languages.some((item) => item.code === savedLanguage) ? savedLanguage : "eng",
 );
 
-const messages = {
+export const messages = {
   eng: {
     nav: {
       about: "about me",
@@ -1429,6 +1430,7 @@ const messages = {
 };
 
 // Hand-written German packs for newer surfaces (flag db/detail, jPol, etc.).
+Object.assign(messages.eng, boardsEng);
 Object.assign(messages.deu, siteDeu, { jpol: jpolDeu });
 
 /**

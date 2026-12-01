@@ -4,9 +4,9 @@
       <header class="top">
         <div>
           <h1 @click="pokeBloom">HeXO</h1>
-          <p class="sub">open on {{ board.center }} · then two a turn · six in a line</p>
+          <p class="sub">{{ t("hexo.openOn") }} {{ board.center }} · {{ t("hexo.subTail") }}</p>
         </div>
-        <router-link class="back" to="/games">games</router-link>
+        <router-link class="back" to="/games">{{ t("nav.games") }}</router-link>
       </header>
 
       <p class="readout" :class="{ dim: readout === '–' }">{{ readout }}</p>
@@ -41,9 +41,9 @@
             <span>
               {{ side }}
               <small v-if="mode === 'practice'">{{
-                human === side ? "you" : "bot"
+                human === side ? t("play.you") : t("play.bot")
               }}</small>
-              <small v-else-if="mode === 'together' && seat === side">you</small>
+              <small v-else-if="mode === 'together' && seat === side">{{ t("play.you") }}</small>
             </span>
           </span>
           <strong v-if="clock">{{ formatClock(clock[side]) }}</strong>
@@ -56,18 +56,18 @@
         :aria-expanded="!folded"
         @click="folded = !folded"
       >
-        {{ folded ? "moves" : "hide" }}
+        {{ folded ? t("play.moves") : t("play.hide") }}
       </button>
 
       <div class="actions">
         <button type="button" @click="toggleSetup">
-          {{ showSetup ? "close" : "new" }}
+          {{ showSetup ? t("play.close") : t("play.new") }}
         </button>
         <button type="button" @click="toggleSettings">
-          {{ showSettings ? "close" : "settings" }}
+          {{ showSettings ? t("play.close") : t("play.settings") }}
         </button>
         <button type="button" @click="toggleRules">
-          {{ showRules ? "close" : "rules" }}
+          {{ showRules ? t("play.close") : t("play.rules") }}
         </button>
         <button
           v-if="mode !== 'together'"
@@ -75,17 +75,17 @@
           :disabled="!history.length || view !== history.length"
           @click="undo"
         >
-          undo
+          {{ t("play.undo") }}
         </button>
         <button v-if="!resultLine" type="button" :disabled="!canResign" @click="resign">
-          resign
+          {{ t("play.resign") }}
         </button>
         <button
           v-if="variant && position.phase === 'trim' && canPlay"
           type="button"
           @click="passTurn"
         >
-          done
+          {{ t("play.done") }}
         </button>
         <button
           v-if="canMine"
@@ -93,10 +93,10 @@
           :aria-pressed="mineArm"
           @click="armMine"
         >
-          mine
+          {{ t("hexo.rules.mine") }}
         </button>
         <button v-if="mode === 'together' && resultLine" type="button" @click="rematch">
-          rematch
+          {{ t("play.rematch") }}
         </button>
         <template v-if="mode === 'together' && rules.players > 2">
           <button
@@ -105,14 +105,14 @@
             type="button"
             @click="copyInvite(side)"
           >
-            {{ copiedSeat === side ? "copied" : "invite " + side }}
+            {{ copiedSeat === side ? t("play.copied") : t("play.invite") + " " + side }}
           </button>
         </template>
         <button v-else type="button" @click="copyLink">
-          {{ copied ? "copied" : mode === "together" ? "invite" : "copy link" }}
+          {{ copied ? t("play.copied") : mode === "together" ? t("play.invite") : t("play.copyLink") }}
         </button>
         <button type="button" :disabled="!scorePlain()" @click="copyScore">
-          {{ scoreCopied ? "copied" : "copy score" }}
+          {{ scoreCopied ? t("play.copied") : t("play.copyScore") }}
         </button>
       </div>
 
@@ -123,43 +123,43 @@
             :aria-pressed="guidesOn"
             @click="guidesOn = true"
           >
-            lines on
+            {{ t("play.linesOn") }}
           </button>
           <button
             type="button"
             :aria-pressed="!guidesOn"
             @click="guidesOn = false"
           >
-            lines off
+            {{ t("play.linesOff") }}
           </button>
         </div>
       </div>
 
       <div class="moves-head">
-        <span>moves</span>
+        <span>{{ t("play.moves") }}</span>
         <span class="steps">
           <button type="button" :disabled="view === 0" @click="step(-1)">
-            prev
+            {{ t("play.prev") }}
           </button>
           <button
             type="button"
             :disabled="view === history.length"
             @click="step(1)"
           >
-            next
+            {{ t("play.next") }}
           </button>
           <button
             v-if="view !== history.length"
             type="button"
             @click="view = history.length"
           >
-            latest
+            {{ t("play.latest") }}
           </button>
         </span>
       </div>
 
-      <p v-if="replayError" class="warn">that link isn't a valid game.</p>
-      <p v-else-if="!history.length && !resultLine" class="empty">no moves yet.</p>
+      <p v-if="replayError" class="warn">{{ t("play.badLink") }}</p>
+      <p v-else-if="!history.length && !resultLine" class="empty">{{ t("play.noMoves") }}</p>
       <ol v-else ref="listEl" class="moves">
         <li
           v-for="line in score"
@@ -193,8 +193,8 @@
           <input
             v-model="chatDraft"
             maxlength="160"
-            placeholder="chat"
-            aria-label="chat"
+            :placeholder="t('play.chat')"
+            :aria-label="t('play.chat')"
             autocomplete="off"
           />
         </form>
@@ -220,7 +220,7 @@
           :width="board.width"
           :height="board.height"
           role="img"
-          aria-label="HeXO board"
+          :aria-label="t('hexo.board')"
           @pointerover="onOver"
           @pointerleave="hoverKey = null"
         >
@@ -365,14 +365,14 @@
       </div>
 
       <div class="zoom">
-        <button type="button" @click="toggleFlip">flip</button>
-        <button type="button" aria-label="zoom out" @click="zoomBy(1 / 1.18)">
+        <button type="button" @click="toggleFlip">{{ t("play.flip") }}</button>
+        <button type="button" :aria-label="t('play.zoomOut')" @click="zoomBy(1 / 1.18)">
           −
         </button>
-        <button type="button" aria-label="zoom in" @click="zoomBy(1.18)">
+        <button type="button" :aria-label="t('play.zoomIn')" @click="zoomBy(1.18)">
           +
         </button>
-        <button type="button" aria-label="fit board" @click="fit">fit</button>
+        <button type="button" :aria-label="t('play.fit')" @click="fit">{{ t("play.fit") }}</button>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
       </div>
     </div>
@@ -381,10 +381,10 @@
       <div v-if="showSetup" class="setup-shade" @click.self="showSetup = false">
         <form class="setup-pop" @submit.prevent="startGame">
           <div class="pop-bar">
-            <span>new game</span>
-            <button type="button" @click="showSetup = false">close</button>
+            <span>{{ t("play.newGame") }}</span>
+            <button type="button" @click="showSetup = false">{{ t("play.close") }}</button>
           </div>
-          <p class="kicker">shapes</p>
+          <p class="kicker">{{ t("hexo.shapes") }}</p>
           <div class="choice" @mouseleave="variantHint = ''">
             <button
               v-for="grid in grids"
@@ -398,7 +398,7 @@
               {{ grid.label }}
             </button>
           </div>
-          <p class="kicker">players</p>
+          <p class="kicker">{{ t("play.players") }}</p>
           <div class="choice" @mouseleave="variantHint = ''">
             <button
               v-for="count in [2, 3, 4]"
@@ -409,10 +409,10 @@
               @focus="variantHint = playerNote(count)"
               @click="setPlayers(count)"
             >
-              {{ count }} players
+              {{ count }} {{ t("play.nPlayers") }}
             </button>
           </div>
-          <p class="kicker">buts</p>
+          <p class="kicker">{{ t("hexo.buts") }}</p>
           <div class="choice" @mouseleave="variantHint = ''">
             <button
               v-for="rule in ruleSwitches"
@@ -426,32 +426,32 @@
               {{ rule.label }}
             </button>
           </div>
-          <p class="hint">{{ variantHint || "hover a shape or a but." }}</p>
-          <p class="kicker">table</p>
+          <p class="hint">{{ variantHint || t("hexo.hoverHint") }}</p>
+          <p class="kicker">{{ t("play.table") }}</p>
           <div class="choice">
             <button
               type="button"
               :aria-pressed="draft.mode === 'hotseat'"
               @click="draft.mode = 'hotseat'"
             >
-              two players
+              {{ t("play.twoPlayers") }}
             </button>
             <button
               type="button"
               :aria-pressed="draft.mode === 'practice'"
               @click="draft.mode = 'practice'"
             >
-              practice
+              {{ t("play.practice") }}
             </button>
             <button
               type="button"
               :aria-pressed="draft.mode === 'together'"
               @click="draft.mode = 'together'"
             >
-              together
+              {{ t("play.together") }}
             </button>
           </div>
-          <p class="kicker">clocks</p>
+          <p class="kicker">{{ t("play.clocks") }}</p>
           <div class="choice">
             <button
               v-for="minutes in [0, 5, 10]"
@@ -460,31 +460,31 @@
               :aria-pressed="draft.minutes === minutes"
               @click="draft.minutes = minutes"
             >
-              {{ minutes === 0 ? "no clock" : minutes + " min" }}
+              {{ minutes === 0 ? t("play.noClock") : minutes + " " + t("play.min") }}
             </button>
           </div>
-          <p class="kicker">sizes</p>
+          <p class="kicker">{{ t("hexo.sizes") }}</p>
           <div class="choice">
             <button type="button" :aria-pressed="draft.size === 8" @click="draft.size = 8">
-              base 8
+              {{ t("hexo.base") }} 8
             </button>
             <button type="button" :aria-pressed="draft.size === 13" @click="draft.size = 13">
-              base 13
+              {{ t("hexo.base") }} 13
             </button>
           </div>
           <label v-if="draft.cap" class="room">
             <input v-model.number="draft.capN" type="number" min="1" max="40" />
-            <span>soft cap. over it, lift up to 2 older stones, or leave them.</span>
+            <span>{{ t("hexo.softCap") }}</span>
           </label>
           <label v-if="draft.mode === 'together'" class="room">
             <input
               v-model="draft.room"
               maxlength="24"
-              placeholder="room name"
+              :placeholder="t('hexo.roomName')"
               autocomplete="off"
               spellcheck="false"
             />
-            <span>the room keeps the game. blank makes a short code.</span>
+            <span>{{ t("hexo.roomHint") }}</span>
           </label>
           <div v-if="draft.mode === 'practice'" class="choice">
             <button
@@ -494,10 +494,10 @@
               :aria-pressed="draft.human === side"
               @click="draft.human = side"
             >
-              play {{ side }}
+              {{ t("play.playAs") }} {{ side }}
             </button>
           </div>
-          <button type="submit" class="start">start</button>
+          <button type="submit" class="start">{{ t("play.start") }}</button>
         </form>
       </div>
     </Teleport>
@@ -506,8 +506,8 @@
       <div v-if="showRules" class="setup-shade" @click.self="closeRules">
         <div class="setup-pop">
           <div class="pop-bar">
-            <span>rules</span>
-            <button type="button" @click="closeRules">close</button>
+            <span>{{ t("play.rules") }}</span>
+            <button type="button" @click="closeRules">{{ t("play.close") }}</button>
           </div>
           <HexoRules :brief="rulesBrief" :bloom="bloom" />
         </div>
@@ -548,6 +548,7 @@ import { useFullscreen } from "@/games/fullscreen.js";
 import FullscreenButton from "@/games/FullscreenButton.vue";
 import HexoRules from "@/games/hexo/HexoRules.vue";
 import { formatClock } from "@/games/clock.js";
+import { useI18n } from "@/i18n.js";
 import {
   SIDES,
   cleanRoom,
@@ -559,6 +560,7 @@ import {
 } from "@/games/hexo/saved.ts";
 
 const route = useRoute();
+const { t } = useI18n();
 
 function querySize() {
   return asSize(route.query.b);
@@ -783,41 +785,40 @@ const variantHint = ref("");
 const slideFrom = ref("");
 const mineArm = ref(false);
 
-const grids = [
-  { id: "hex", label: "hex", note: "hex tiles. six in a line." },
-  { id: "tri", label: "triangle", note: "place inside triangles. the other rules stay." },
-  { id: "sq", label: "square", note: "place inside squares. the other rules stay." },
-  { id: "oct", label: "octagon", note: "place inside octagons and the small diamonds." },
-  { id: "rad", label: "radial", note: "rings and spokes. six around a ring, or six out from the center." },
-  { id: "pen", label: "pentagon", note: "triangles in a pentagon. six in a straight line." },
-];
+const grids = computed(() =>
+  ["hex", "tri", "sq", "oct", "rad", "pen"].map((id) => ({
+    id,
+    label: t(`hexo.grids.${id}`),
+    note: t(`hexo.gridNotes.${id}`),
+  })),
+);
 
 function playerNote(count) {
-  if (count === 3) return "three players, X, O, and Y. same turns.";
-  if (count === 4) return "four players, X, O, Y, and Z. same turns.";
-  return "two players, X and O.";
+  if (count === 3) return t("hexo.note3");
+  if (count === 4) return t("hexo.note4");
+  return t("hexo.note2");
 }
 
 const ruleSwitches = computed(() => {
   const list = [
     {
       id: "duck",
-      label: "duck",
-      note: "after your stones, move the duck. no one plays on it.",
+      label: t("hexo.rules.duck"),
+      note: t("hexo.ruleNotes.duck"),
       on: draft.duck && !draft.king,
       toggle: () => setDuck(!draft.duck),
     },
     {
       id: "king",
-      label: "king duck",
-      note: "the ring around the duck is closed. stones there don't count.",
+      label: t("hexo.rules.king"),
+      note: t("hexo.ruleNotes.king"),
       on: draft.king,
       toggle: () => setKing(!draft.king),
     },
     {
       id: "egyptian",
-      label: "egyptian",
-      note: "soft cap. over it, lift up to 2 older stones, or leave them.",
+      label: t("hexo.rules.egyptian"),
+      note: t("hexo.ruleNotes.egyptian"),
       on: draft.cap,
       toggle: () => {
         draft.cap = !draft.cap;
@@ -825,8 +826,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "echo",
-      label: "echo",
-      note: "copies a stone onto its mirror after two full turns. a duck echo waits if the duck has already moved.",
+      label: t("hexo.rules.echo"),
+      note: t("hexo.ruleNotes.echo"),
       on: draft.echo,
       toggle: () => {
         draft.echo = !draft.echo;
@@ -834,8 +835,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "orbit",
-      label: "orbit",
-      note: "every stone turns one step around the center. the duck stays.",
+      label: t("hexo.rules.orbit"),
+      note: t("hexo.ruleNotes.orbit"),
       on: draft.orbit,
       toggle: () => {
         draft.orbit = !draft.orbit;
@@ -843,8 +844,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "meteor",
-      label: "meteor",
-      note: "every third turn, the farthest ring is cleared. a copy born that turn stays.",
+      label: t("hexo.rules.meteor"),
+      note: t("hexo.ruleNotes.meteor"),
       on: draft.meteor,
       toggle: () => {
         draft.meteor = !draft.meteor;
@@ -852,8 +853,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "raid",
-      label: "raid",
-      note: "after your stones, take one of theirs. it becomes yours.",
+      label: t("hexo.rules.raid"),
+      note: t("hexo.ruleNotes.raid"),
       on: draft.raid,
       toggle: () => {
         draft.raid = !draft.raid;
@@ -861,8 +862,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "slide",
-      label: "slide",
-      note: "the second action can move one of your stones to an empty neighbor.",
+      label: t("hexo.rules.slide"),
+      note: t("hexo.ruleNotes.slide"),
       on: draft.slide,
       toggle: () => {
         draft.slide = !draft.slide;
@@ -870,8 +871,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "frost",
-      label: "frost",
-      note: "a new stone doesn't count until the turn ends.",
+      label: t("hexo.rules.frost"),
+      note: t("hexo.ruleNotes.frost"),
       on: draft.frost,
       toggle: () => {
         draft.frost = !draft.frost;
@@ -879,8 +880,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "pair",
-      label: "pair",
-      note: "the two stones of a turn must touch.",
+      label: t("hexo.rules.pair"),
+      note: t("hexo.ruleNotes.pair"),
       on: draft.pair,
       toggle: () => {
         draft.pair = !draft.pair;
@@ -889,8 +890,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "scatter",
-      label: "scatter",
-      note: "the two stones of a turn must not touch.",
+      label: t("hexo.rules.scatter"),
+      note: t("hexo.ruleNotes.scatter"),
       on: draft.scatter,
       toggle: () => {
         draft.scatter = !draft.scatter;
@@ -899,8 +900,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "siege",
-      label: "siege",
-      note: "after the opening, play next to an enemy stone.",
+      label: t("hexo.rules.siege"),
+      note: t("hexo.ruleNotes.siege"),
       on: draft.siege,
       toggle: () => {
         draft.siege = !draft.siege;
@@ -908,8 +909,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "pendulum",
-      label: "pendulum",
-      note: "each full round, stones step one ring toward the center.",
+      label: t("hexo.rules.pendulum"),
+      note: t("hexo.ruleNotes.pendulum"),
       on: draft.pendulum,
       toggle: () => {
         draft.pendulum = !draft.pendulum;
@@ -917,8 +918,8 @@ const ruleSwitches = computed(() => {
     },
     {
       id: "mine",
-      label: "mine",
-      note: "the second action can be a mine. the next stone there is lost.",
+      label: t("hexo.rules.mine"),
+      note: t("hexo.ruleNotes.mine"),
       on: draft.mine,
       toggle: () => {
         draft.mine = !draft.mine;
@@ -928,8 +929,8 @@ const ruleSwitches = computed(() => {
   if (bloom.value || draft.rift) {
     list.push({
       id: "rift",
-      label: "rift bloom",
-      note: "shimmering cells move. a ghost grows on the mirror, then becomes a stone if two of yours touch it.",
+      label: t("hexo.rules.rift"),
+      note: t("hexo.ruleNotes.rift"),
       on: draft.rift,
       toggle: () => {
         draft.rift = !draft.rift;
@@ -1126,10 +1127,10 @@ const mateIndex = computed(() => {
 });
 
 const resultLine = computed(() => {
-  if (timeoutWinner.value) return `${timeoutWinner.value} wins · time`;
-  if (resigned.value) return `${nextSeat(resigned.value)} wins · resign`;
-  if (fullGame.value.winner === "draw") return "draw";
-  if (fullGame.value.winner) return `${fullGame.value.winner} wins`;
+  if (timeoutWinner.value) return `${timeoutWinner.value} ${t("play.winsTime")}`;
+  if (resigned.value) return `${nextSeat(resigned.value)} ${t("play.winsResign")}`;
+  if (fullGame.value.winner === "draw") return t("play.draw");
+  if (fullGame.value.winner) return `${fullGame.value.winner} ${t("play.wins")}`;
   return "";
 });
 
@@ -1187,9 +1188,9 @@ const winSegments = computed(() => {
 
 const outcome = computed(() => {
   if (view.value !== history.value.length) return null;
-  if (timeoutWinner.value) return `${timeoutWinner.value} wins · time`;
-  if (resigned.value) return `${nextSeat(resigned.value)} wins · resign`;
-  if (position.value.winner === "draw") return "draw";
+  if (timeoutWinner.value) return `${timeoutWinner.value} ${t("play.winsTime")}`;
+  if (resigned.value) return `${nextSeat(resigned.value)} ${t("play.winsResign")}`;
+  if (position.value.winner === "draw") return t("play.draw");
   if (position.value.winner) {
     const names = position.value.lines
       .map((line) => {
@@ -1199,14 +1200,14 @@ const outcome = computed(() => {
       })
       .join(", ");
     return names
-      ? `${position.value.winner} wins · ${names}`
-      : `${position.value.winner} wins`;
+      ? `${position.value.winner} ${t("play.wins")} · ${names}`
+      : `${position.value.winner} ${t("play.wins")}`;
   }
   return null;
 });
 
 function withCheck(text) {
-  return checkKeys.value.size ? `check · ${text}` : text;
+  return checkKeys.value.size ? `${t("play.check")} · ${text}` : text;
 }
 
 const statusText = computed(() => {
@@ -1216,31 +1217,33 @@ const statusText = computed(() => {
     view.value === history.value.length &&
     !showSetup.value
   ) {
-    if (!linkUp.value) return "connecting";
+    if (!linkUp.value) return t("play.connecting");
     if (!opponentHere.value) {
-      if (rules.value.players > 2) return peerKnown.value ? "away" : "waiting";
-      return peerKnown.value ? `${otherSeat.value} is away` : `waiting for ${otherSeat.value}`;
+      if (rules.value.players > 2) return peerKnown.value ? t("play.away") : t("play.waiting");
+      return peerKnown.value
+        ? `${otherSeat.value} ${t("play.isAway")}`
+        : `${t("play.waitingFor")} ${otherSeat.value}`;
     }
   }
   if (view.value < history.value.length) {
-    if (view.value === 0) return withCheck("start");
-    return withCheck(`after ${moveLabel(view.value)}`);
+    if (view.value === 0) return withCheck(t("play.opening"));
+    return withCheck(`${t("play.after")} ${moveLabel(view.value)}`);
   }
   if (variant.value) {
-    if (history.value.length === 0) return withCheck(`${turn.value} plays ${board.value.center}`);
-    if (position.value.phase === "duck") return `${turn.value} moves the duck`;
-    if (position.value.phase === "steal") return `${turn.value} takes one`;
-    if (position.value.phase === "trim") return `${turn.value} may lift ${position.value.removesLeft}`;
-    if (slideFrom.value) return `${turn.value} slides ${slideFrom.value}`;
-    if (mineArm.value) return `${turn.value} sets a mine`;
+    if (history.value.length === 0) return withCheck(`${turn.value} ${t("hexo.plays")} ${board.value.center}`);
+    if (position.value.phase === "duck") return `${turn.value} ${t("hexo.movesDuck")}`;
+    if (position.value.phase === "steal") return `${turn.value} ${t("hexo.takesOne")}`;
+    if (position.value.phase === "trim") return `${turn.value} ${t("hexo.mayLift")} ${position.value.removesLeft}`;
+    if (slideFrom.value) return `${turn.value} ${t("hexo.slides")} ${slideFrom.value}`;
+    if (mineArm.value) return `${turn.value} ${t("hexo.setsMine")}`;
     if (position.value.stonesLeft === 1 && position.value.placedTotal > 0) {
-      return withCheck(`${turn.value} · one more`);
+      return withCheck(`${turn.value} · ${t("play.oneMore")}`);
     }
-    return withCheck(`${turn.value} to move`);
+    return withCheck(`${turn.value} ${t("play.toMove")}`);
   }
-  if (history.value.length === 0) return withCheck(`X plays ${board.value.center}`);
-  if (stonesLeft(history.value.length) === 1) return withCheck(`${turn.value} · one more`);
-  return withCheck(`${turn.value} to move`);
+  if (history.value.length === 0) return withCheck(`X ${t("hexo.plays")} ${board.value.center}`);
+  if (stonesLeft(history.value.length) === 1) return withCheck(`${turn.value} · ${t("play.oneMore")}`);
+  return withCheck(`${turn.value} ${t("play.toMove")}`);
 });
 
 const readout = computed(() => {
@@ -1795,7 +1798,7 @@ async function copyText(text, which) {
       else copied.value = false;
     }, 1400);
   } catch {
-    window.prompt("copy this", text);
+    window.prompt(t("play.copyThis"), text);
   }
 }
 
@@ -1808,7 +1811,7 @@ async function copyInvite(forSeat) {
       if (copiedSeat.value === forSeat) copiedSeat.value = "";
     }, 1400);
   } catch {
-    window.prompt("copy this", inviteUrl(forSeat));
+    window.prompt(t("play.copyThis"), inviteUrl(forSeat));
   }
 }
 

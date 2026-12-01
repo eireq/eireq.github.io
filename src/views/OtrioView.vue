@@ -1,10 +1,8 @@
 <template>
   <main ref="shell" class="otrio" :class="{ screen: full.active, folded }">
-    <p class="back"><router-link to="/games">← games</router-link></p>
-    <h1>Otrio</h1>
-    <p class="intro">
-      tic-tac-toe with rings. two to four players, one screen.
-    </p>
+    <p class="back"><router-link to="/games">← {{ t("nav.games") }}</router-link></p>
+    <h1>{{ t("otrio.title") }}</h1>
+    <p class="intro">{{ t("otrio.intro") }}</p>
 
     <div class="column">
       <button
@@ -13,7 +11,7 @@
         :aria-expanded="!folded"
         @click="folded = !folded"
       >
-        {{ folded ? "setup" : "hide" }}
+        {{ folded ? t("play.setup") : t("play.hide") }}
       </button>
       <ol class="ways">
         <li>
@@ -24,7 +22,7 @@
               <circle class="hot-ring" cx="26" cy="26" r="18" />
             </g>
           </svg>
-          <span>three in a row, all the same size</span>
+          <span>{{ t("otrio.waySame") }}</span>
         </li>
         <li>
           <svg class="way" viewBox="0 0 156 52" aria-hidden="true">
@@ -44,7 +42,7 @@
               <circle class="hot-ring" cx="130" cy="26" r="18" />
             </g>
           </svg>
-          <span>three in a row, smallest to biggest</span>
+          <span>{{ t("otrio.wayOrder") }}</span>
         </li>
         <li>
           <svg class="way single" viewBox="0 0 52 52" aria-hidden="true">
@@ -52,23 +50,23 @@
             <circle class="hot-ring" cx="26" cy="26" r="11" />
             <circle class="hot-ring" cx="26" cy="26" r="5" />
           </svg>
-          <span>three stacked in one circle, biggest around smallest</span>
+          <span>{{ t("otrio.wayStack") }}</span>
         </li>
       </ol>
       <p class="fine">
-        rows, columns, and diagonals. smallest to biggest counts in either direction.
+        {{ t("otrio.fine") }}
       </p>
 
       <div class="controls">
         <div class="group">
-          <span>players</span>
-          <div class="choice" role="group" aria-label="players">
+          <span>{{ t("play.players") }}</span>
+          <div class="choice" role="group" :aria-label="t('otrio.playersAria')">
             <button
               v-for="count in [2, 3, 4]"
               :key="count"
               type="button"
               :aria-pressed="players === count"
-              :aria-label="`${count} players`"
+              :aria-label="`${count} ${t('play.nPlayers')}`"
               @click="setPlayers(count)"
             >
               {{ count }}
@@ -77,8 +75,8 @@
         </div>
 
         <div v-if="players === 3" class="group">
-          <span>sitting out</span>
-          <div class="choice" role="group" aria-label="color sitting out">
+          <span>{{ t("play.sittingOut") }}</span>
+          <div class="choice" role="group" :aria-label="t('otrio.sittingAria')">
             <button
               v-for="color in COLOR_IDS"
               :key="color"
@@ -87,14 +85,14 @@
               @click="setOut(color)"
             >
               <i class="dot" :style="dotStyle(color)" aria-hidden="true" />
-              {{ color }}
+              {{ colorName(color) }}
             </button>
           </div>
         </div>
 
         <div class="group">
-          <span>first</span>
-          <div class="choice" role="group" aria-label="who goes first">
+          <span>{{ t("otrio.first") }}</span>
+          <div class="choice" role="group" :aria-label="t('otrio.firstAria')">
             <button
               v-for="color in game.active"
               :key="color"
@@ -103,15 +101,15 @@
               @click="setStart(color)"
             >
               <i class="dot" :style="dotStyle(color)" aria-hidden="true" />
-              {{ color }}
+              {{ colorName(color) }}
             </button>
           </div>
         </div>
 
         <div class="choice actions">
-          <button type="button" class="solid" @click="restart">new game</button>
+          <button type="button" class="solid" @click="restart">{{ t("play.newGame") }}</button>
           <button type="button" :disabled="!game.history.length" @click="onUndo">
-            undo
+            {{ t("play.undo") }}
           </button>
           <FullscreenButton :active="full.active" @toggle="full.toggle" />
         </div>
@@ -129,7 +127,7 @@
         {{ statusText }}
       </p>
 
-      <section class="slab" aria-label="Otrio board">
+      <section class="slab" :aria-label="t('otrio.boardAria')">
         <div
           v-for="color in BAYS"
           :key="color"
@@ -138,12 +136,12 @@
           :style="{ '--edge': PALETTE[color].edge, '--ink': PALETTE[color].ink }"
         >
           <div class="bay-top">
-            <strong>{{ isOut(color) ? "out" : `player ${game.owners[color] + 1}` }}</strong>
-            <span v-if="isWon(color)" class="chip">won</span>
-            <span v-else-if="isLive(color)" class="chip">now</span>
+            <strong>{{ isOut(color) ? t("play.out") : `${t("play.player")} ${game.owners[color] + 1}` }}</strong>
+            <span v-if="isWon(color)" class="chip">{{ t("play.won") }}</span>
+            <span v-else-if="isLive(color)" class="chip">{{ t("play.now") }}</span>
           </div>
           <p class="left">
-            {{ color }} · {{ isOut(color) ? "sitting out" : `${remaining(color)} left` }}
+            {{ colorName(color) }} · {{ isOut(color) ? t("play.sittingOut") : `${remaining(color)} ${t("play.left")}` }}
           </p>
           <button
             v-for="size in [2, 1, 0]"
@@ -151,11 +149,11 @@
             type="button"
             class="pile"
             :aria-pressed="isArmed(color, size)"
-            :aria-label="`${SIZE_NAMES[size]} ${color}, ${game.stock[color][size]} left`"
+            :aria-label="`${sizeName(size)} ${colorName(color)}, ${game.stock[color][size]} ${t('play.left')}`"
             :disabled="!isLive(color) || game.stock[color][size] === 0"
             @click="arm(color, size)"
           >
-            <span class="size-name">{{ SIZE_NAMES[size] }}</span>
+            <span class="size-name">{{ sizeName(size) }}</span>
             <span class="icons">
               <svg
                 v-for="n in 3"
@@ -248,7 +246,7 @@
                       :class="{ disk: size === 0 }"
                       role="button"
                       tabindex="0"
-                      :aria-label="`place ${SIZE_NAMES[size]} ${game.turn} ring, row ${r + 1}, column ${c + 1}`"
+                      :aria-label="`${t('otrio.place')} ${sizeName(size)} ${colorName(game.turn)} ${t('otrio.ring')}, ${t('play.row')} ${r + 1}, ${t('play.column')} ${c + 1}`"
                       cx="50"
                       cy="50"
                       :r="HIT[size].r"
@@ -274,16 +272,25 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useFullscreen } from "@/games/fullscreen.js";
+import { useI18n } from "@/i18n.js";
 import FullscreenButton from "@/games/FullscreenButton.vue";
 import {
   COLOR_IDS,
-  SIZE_NAMES,
   canPlace,
   createMatch,
   place,
   undo,
-  winSummary,
 } from "@/games/otrio/logic.js";
+
+const { t } = useI18n();
+
+function colorName(color) {
+  return t(`otrio.colors.${color}`);
+}
+
+function sizeName(size) {
+  return t(["otrio.small", "otrio.medium", "otrio.large"][size]);
+}
 
 const folded = ref(true);
 
@@ -324,29 +331,24 @@ const armed = ref(null);
 const hover = ref(null);
 
 const blurb = computed(() => {
-  const shared =
-    " rings stay where they land. a color with nowhere to go is skipped.";
-  if (game.value.players === 2) {
-    return `two opposite colors each. tan with black, white with blue. one ring a turn, around the board, so you swap colors every time. a line has to be a single color.${shared}`;
-  }
-  if (game.value.players === 3) {
-    return `three players, one color each. the color sitting out is not in the game.${shared}`;
-  }
-  return `four players, one color each. one ring a turn, around the board.${shared}`;
+  const shared = ` ${t("otrio.shared")}`;
+  if (game.value.players === 2) return `${t("otrio.blurb2")}${shared}`;
+  if (game.value.players === 3) return `${t("otrio.blurb3")}${shared}`;
+  return `${t("otrio.blurb4")}${shared}`;
 });
 
 const statusText = computed(() => {
   const current = game.value;
   if (current.winner) {
-    return `${who(current.winner)} wins. ${winSummary(current.wins)}`;
+    return `${who(current.winner)} ${t("play.wins")}. ${localWinSummary(current.wins)}`;
   }
-  if (current.draw) return "draw. everybody wins this one.";
-  const name = `${current.turn}'s turn · player ${current.owners[current.turn] + 1}`;
+  if (current.draw) return t("otrio.drawLine");
+  const name = `${colorName(current.turn)} ${t("otrio.turn")} · ${t("play.player")} ${current.owners[current.turn] + 1}`;
   const skip = skipText(current.skipped);
   if (armed.value != null) {
-    return `${name}. place the ${SIZE_NAMES[armed.value]} ring.${skip}`;
+    return `${name}. ${t("otrio.placeRing")} ${sizeName(armed.value)} ${t("otrio.ring")}.${skip}`;
   }
-  return `${name}. click a ring on the board.${skip}`;
+  return `${name}. ${t("otrio.clickRing")}${skip}`;
 });
 
 const winKeys = computed(() => {
@@ -358,18 +360,32 @@ const winKeys = computed(() => {
 });
 
 function who(color) {
-  return `${color} · player ${game.value.owners[color] + 1}`;
+  return `${colorName(color)} · ${t("play.player")} ${game.value.owners[color] + 1}`;
 }
 
 function skipText(colors) {
   if (!colors.length) return "";
-  const names =
-    colors.length === 1
-      ? colors[0]
-      : colors.length === 2
-        ? `${colors[0]} and ${colors[1]}`
-        : `${colors.slice(0, -1).join(", ")}, and ${colors.at(-1)}`;
-  return ` ${names} had no move.`;
+  const names = colors.map(colorName);
+  const joined =
+    names.length === 1
+      ? names[0]
+      : names.length === 2
+        ? `${names[0]} ${t("otrio.and")} ${names[1]}`
+        : `${names.slice(0, -1).join(", ")} ${t("otrio.and")} ${names.at(-1)}`;
+  return ` ${joined} ${t("otrio.noMove")}`;
+}
+
+function localWinPhrase(win) {
+  if (win?.type === "same") return `${t("otrio.three")} ${sizeName(win.size)} ${t("otrio.inARow")}`;
+  if (win?.type === "order") return win.rising ? t("otrio.rising") : t("otrio.falling");
+  return t("otrio.stacked");
+}
+
+function localWinSummary(wins) {
+  const lines = (Array.isArray(wins) ? wins : []).map(localWinPhrase);
+  if (lines.length < 2) return lines[0] ? `${lines[0]}.` : "";
+  if (lines.length === 2) return `${lines[0]} ${t("otrio.and")} ${lines[1]}.`;
+  return `${lines.slice(0, -1).join(", ")} ${t("otrio.and")} ${lines.at(-1)}.`;
 }
 
 function dotStyle(color) {
@@ -399,7 +415,7 @@ function gameInProgress() {
 
 function confirmRestart() {
   if (!gameInProgress()) return true;
-  return confirm("throw away this game?");
+  return confirm(t("otrio.throwAway"));
 }
 
 function setPlayers(count) {
@@ -486,10 +502,12 @@ function isLast(r, c, size) {
 }
 
 function cellLabel(r, c, cell) {
-  const parts = SIZE_NAMES.map((name, size) =>
-    cell[size] ? `${name} ${cell[size]}` : `${name} empty`,
+  const parts = [0, 1, 2].map((size) =>
+    cell[size]
+      ? `${sizeName(size)} ${colorName(cell[size])}`
+      : `${sizeName(size)} ${t("play.empty")}`,
   );
-  return `row ${r + 1}, column ${c + 1}. ${parts.join(", ")}`;
+  return `${t("play.row")} ${r + 1}, ${t("play.column")} ${c + 1}. ${parts.join(", ")}`;
 }
 
 function clearHover(r, c, size) {

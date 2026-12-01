@@ -1,8 +1,8 @@
 <template>
   <main ref="shell" class="go" :class="{ screen: full.active, folded }">
-    <p class="back"><router-link to="/games">← games</router-link></p>
-    <h1>go</h1>
-    <p class="intro">baduk. two players, one screen. click a crossing to play.</p>
+    <p class="back"><router-link to="/games">← {{ t("nav.games") }}</router-link></p>
+    <h1>{{ t("go.title") }}</h1>
+    <p class="intro">{{ t("go.intro") }}</p>
 
     <div class="column">
       <button
@@ -11,12 +11,12 @@
         :aria-expanded="!folded"
         @click="folded = !folded"
       >
-        {{ folded ? "controls" : "hide" }}
+        {{ folded ? t("play.controls") : t("play.hide") }}
       </button>
       <div class="controls">
         <div class="group">
-          <span>board</span>
-          <div class="choice" role="group" aria-label="board size">
+          <span>{{ t("play.board") }}</span>
+          <div class="choice" role="group" :aria-label="t('go.boardSize')">
             <button
               v-for="size in SIZES"
               :key="size"
@@ -31,26 +31,26 @@
 
         <div class="choice actions">
           <button type="button" :class="{ solid: game.phase !== 'mark' }" @click="start()">
-            new game
+            {{ t("play.newGame") }}
           </button>
-          <button type="button" :disabled="!game.history.length" @click="onUndo">undo</button>
-          <button type="button" :disabled="game.phase !== 'play'" @click="onPass">pass</button>
+          <button type="button" :disabled="!game.history.length" @click="onUndo">{{ t("play.undo") }}</button>
+          <button type="button" :disabled="game.phase !== 'play'" @click="onPass">{{ t("play.pass") }}</button>
           <button v-if="game.phase === 'play'" type="button" @click="onResign">
-            {{ resignArmed ? "yes, resign" : "resign" }}
+            {{ resignArmed ? t("play.yesResign") : t("play.resign") }}
           </button>
           <button v-if="game.phase === 'mark'" type="button" class="solid" @click="onAccept">
-            accept score
+            {{ t("play.acceptScore") }}
           </button>
           <button v-if="game.phase === 'mark'" type="button" @click="onResume">
-            keep playing
+            {{ t("play.keepPlaying") }}
           </button>
           <FullscreenButton :active="full.active" @toggle="full.toggle" />
         </div>
       </div>
 
       <p class="taken">
-        <span><i class="stone-dot black" aria-hidden="true" /> {{ game.captures.black }} taken</span>
-        <span><i class="stone-dot white" aria-hidden="true" /> {{ game.captures.white }} taken</span>
+        <span><i class="stone-dot black" aria-hidden="true" /> {{ game.captures.black }} {{ t("play.taken") }}</span>
+        <span><i class="stone-dot white" aria-hidden="true" /> {{ game.captures.white }} {{ t("play.taken") }}</span>
       </p>
 
       <p class="status" :class="{ over: game.phase === 'done' }" aria-live="polite">
@@ -64,7 +64,7 @@
       <div v-if="game.score && !game.resigned" class="tally">
         <span><i class="stone-dot black" aria-hidden="true" /> {{ formatPoints(game.score.black) }}</span>
         <span><i class="stone-dot white" aria-hidden="true" /> {{ formatPoints(game.score.white) }}</span>
-        <span class="komi">white includes {{ formatPoints(game.komi) }} komi</span>
+        <span class="komi">{{ t("go.whiteIncludes") }} {{ formatPoints(game.komi) }} {{ t("go.komi") }}</span>
       </div>
 
       <div class="frame">
@@ -75,7 +75,7 @@
           :viewBox="`0 0 ${game.size + 1} ${game.size + 1}`"
           role="application"
           tabindex="0"
-          :aria-label="`go board. ${statusText}`"
+          :aria-label="`${t('go.board')}. ${statusText}`"
           @click="onBoardClick"
           @mousemove="onMove"
           @mouseleave="onLeave"
@@ -188,13 +188,7 @@
         </svg>
       </div>
 
-      <p class="blurb">
-        neighbors of the same color share liberties, the empty points beside a group.
-        no liberties, and the group comes off. suicide is illegal, and a move can't
-        restore an earlier board. pass twice, click groups you both count as dead,
-        then score stones plus empty points. white gets 7.5 komi. arrows and enter
-        work on the board, and a coordinate such as d4 plays that point.
-      </p>
+      <p class="blurb">{{ t("go.blurb") }}</p>
     </div>
   </main>
 </template>
@@ -202,6 +196,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useFullscreen } from "@/games/fullscreen.js";
+import { useI18n } from "@/i18n.js";
 import FullscreenButton from "@/games/FullscreenButton.vue";
 import {
   BLACK,
@@ -220,11 +215,7 @@ import {
   undo,
 } from "@/games/go/logic.js";
 
-const NOTES = {
-  suicide: "suicide. that group would have no liberties.",
-  ko: "ko. that restores an earlier position.",
-  occupied: "there's already a stone there.",
-};
+const { t } = useI18n();
 
 const folded = ref(true);
 const shell = ref(null);
@@ -249,26 +240,33 @@ const placeName = computed(() => {
   return `${columnLabel(point.col)}${game.value.size - point.row}`;
 });
 
+function sideName(color) {
+  if (color === "black" || color === BLACK) return t("play.black");
+  if (color === "white" || color === WHITE) return t("play.white");
+  return color;
+}
+
 const statusText = computed(() => {
   const current = game.value;
   if (current.resigned) {
-    return `${current.winner} wins. ${current.resigned} resigned.`;
+    return `${sideName(current.winner)} ${t("play.wins")}. ${sideName(current.resigned)} ${t("go.resigned")}`;
   }
   if (current.phase === "done" && current.score) {
     const black = formatPoints(current.score.black);
     const white = formatPoints(current.score.white);
-    if (current.winner === "draw") return `draw. black ${black}, white ${white}.`;
+    const tally = `${t("play.black")} ${black}, ${t("play.white")} ${white}.`;
+    if (current.winner === "draw") return `${t("play.draw")}. ${tally}`;
     const margin = formatPoints(Math.abs(current.score.black - current.score.white));
-    return `${current.winner} wins by ${margin}. black ${black}, white ${white}.`;
+    return `${sideName(current.winner)} ${t("go.winsBy")} ${margin}. ${tally}`;
   }
   if (current.phase === "mark" && current.score) {
     const black = formatPoints(current.score.black);
     const white = formatPoints(current.score.white);
-    return `both passed. black ${black}, white ${white}. click a group to mark it dead.`;
+    return `${t("go.bothPassed")} ${t("play.black")} ${black}, ${t("play.white")} ${white}. ${t("go.markDead")}`;
   }
   const where = placeName.value ? ` · ${placeName.value}` : "";
-  const passed = current.passes === 1 ? ". opponent passed" : "";
-  return `${current.turn} to play${where}${passed}`;
+  const passed = current.passes === 1 ? `. ${t("go.opponentPassed")}` : "";
+  return `${sideName(current.turn)} ${t("play.toPlay")}${where}${passed}`;
 });
 
 const stones = computed(() => {
@@ -386,7 +384,7 @@ function onPoint(point) {
   if (current.phase !== "play") return;
   const result = play(current, point.row, point.col);
   if (!result.ok) {
-    note.value = NOTES[result.reason] || "";
+    note.value = result.reason ? t(`go.notes.${result.reason}`) : "";
     resignArmed.value = false;
     return;
   }

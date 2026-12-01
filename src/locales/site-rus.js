@@ -1,4 +1,6 @@
+import { boardsRus } from "./boards-rus.js";
 import { periodicRus } from "./periodic-i18n.js";
+import { runRus } from "./run-i18n.js";
 
 export const siteRus = {
   periodic: periodicRus,
@@ -297,12 +299,14 @@ export const siteRus = {
       sentences: "порядок слов английский. окончание вроде going не меняет корень.",
       more: "seven это 67, nine это NEIN. can это kann, will это bud, must это mus.",
       kin: "существительное с большой буквы. boy это Boi, girl это Difca.",
-      bits: "very это welmi. too и also оба ja jyst ja.",
-      counting: "thirty это rit ten. dozen это tucet.",
+      bits: "very это welmi. too и also оба ja jyst ja. still это elton john, и stand тоже.",
+      counting: "thirty это rit ten. dozen это tucet. half это .5, его нажимают.",
       seasons: "hour это Godzina. noon это Obed. существительное с большой буквы.",
-      colors: "red это Rot. это свойства, они остаются как есть.",
+      colors: "red это Rot. это свойства, они остаются как есть. blue это целое предложение.",
       actions: "cook это wari. это глаголы, они с маленькой.",
       stuff: "существительное с большой буквы. foot это Choda. hand и arm оба Ruka.",
     },
   },
+  ...boardsRus,
+  run: runRus,
 };

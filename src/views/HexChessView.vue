@@ -3,10 +3,10 @@
     <aside class="panel">
       <header class="top">
         <div>
-          <h1>hex chess</h1>
-          <p class="sub">glinski · 91 cells · three bishops</p>
+          <h1>{{ t("hexchess.title") }}</h1>
+          <p class="sub">{{ t("hexchess.sub") }}</p>
         </div>
-        <router-link class="back" to="/games">games</router-link>
+        <router-link class="back" to="/games">{{ t("nav.games") }}</router-link>
       </header>
 
       <p class="readout" :class="{ dim: readout === '–' }">{{ readout }}</p>
@@ -24,8 +24,8 @@
               <path v-for="(d, index) in GLYPH.k" :key="index" :d="d" />
             </svg>
             <span>
-              {{ side === "w" ? "white" : "black" }}
-              <small v-if="mode === 'practice'">{{ human === side ? "you" : "bot" }}</small>
+              {{ side === "w" ? t("play.white") : t("play.black") }}
+              <small v-if="mode === 'practice'">{{ human === side ? t("play.you") : t("play.bot") }}</small>
             </span>
           </span>
         </div>
@@ -37,67 +37,46 @@
         :aria-expanded="!folded"
         @click="folded = !folded"
       >
-        {{ folded ? "moves" : "hide" }}
+        {{ folded ? t("play.moves") : t("play.hide") }}
       </button>
 
       <div class="actions">
-        <button type="button" @click="openSetup">new</button>
-        <button type="button" :disabled="!canUndo" @click="undo">undo</button>
-        <button type="button" :disabled="!canPlay" @click="resign">resign</button>
-        <button type="button" @click="flipped = !flipped">flip</button>
-        <button type="button" @click="toggleRules">{{ showRules ? "close" : "rules" }}</button>
+        <button type="button" @click="openSetup">{{ t("play.new") }}</button>
+        <button type="button" :disabled="!canUndo" @click="undo">{{ t("play.undo") }}</button>
+        <button type="button" :disabled="!canPlay" @click="resign">{{ t("play.resign") }}</button>
+        <button type="button" @click="flipped = !flipped">{{ t("play.flip") }}</button>
+        <button type="button" @click="toggleRules">{{ showRules ? t("play.close") : t("play.rules") }}</button>
         <button type="button" :disabled="!scorePlain()" @click="copyScore">
-          {{ scoreCopied ? "copied" : "copy moves" }}
+          {{ scoreCopied ? t("play.copied") : t("play.copyMoves") }}
         </button>
       </div>
 
       <div v-if="promo" class="promote">
-        <span>promote</span>
+        <span>{{ t("play.promote") }}</span>
         <button
           v-for="choice in promoteChoices"
           :key="choice.id"
           type="button"
           @click="choosePromo(choice.id)"
         >
-          {{ choice.label }}
+          {{ pieceName(choice.id) }}
         </button>
       </div>
 
       <div v-if="showRules" class="rules">
-        <p>
-          glinski's hexagonal chess. ninety-one cells. files a to l, with j skipped.
-          ranks 1 to 11. the center is f6. white sits at the bottom.
-        </p>
-        <p>
-          rooks slide through edges, six ways. bishops slide through corners and stay on one
-          colour. queens do both. kings step one cell in any of those twelve directions.
-          kings do not castle.
-        </p>
-        <p>knights jump two cells through edges, then one cell at a sixty-degree turn.</p>
-        <p>
-          pawns step straight ahead on their file. from a friendly pawn-start cell they may
-          step two, when both cells are empty. they capture one cell forward, sixty degrees
-          off the file, including en passant. a pawn that reaches the far end of a file
-          promotes.
-        </p>
-        <p>
-          checkmate wins. stalemate wins for the side that delivered it. three repeats,
-          fifty moves with no capture or pawn move, or king against a lone king or a king
-          and one minor piece, are draws.
-        </p>
-        <p>type a square, such as g1, to select it or play it. flip turns the board around.</p>
+        <p v-for="(line, index) in t('hexchess.rules')" :key="index">{{ line }}</p>
       </div>
 
       <div class="moves-head">
-        <span>moves</span>
+        <span>{{ t("play.moves") }}</span>
         <span class="steps">
-          <button type="button" :disabled="view === 0" @click="step(-1)">prev</button>
-          <button type="button" :disabled="atEnd" @click="step(1)">next</button>
-          <button v-if="!atEnd" type="button" @click="jumpEnd">latest</button>
+          <button type="button" :disabled="view === 0" @click="step(-1)">{{ t("play.prev") }}</button>
+          <button type="button" :disabled="atEnd" @click="step(1)">{{ t("play.next") }}</button>
+          <button v-if="!atEnd" type="button" @click="jumpEnd">{{ t("play.latest") }}</button>
         </span>
       </div>
 
-      <p v-if="!history.length" class="empty">no moves yet.</p>
+      <p v-if="!history.length" class="empty">{{ t("play.noMoves") }}</p>
       <ol v-else ref="listEl" class="moves">
         <li v-for="row in rows" :key="row.n">
           <span class="num">{{ row.n }}.</span>
@@ -141,7 +120,7 @@
           :width="boardBox.width"
           :height="boardBox.height"
           role="img"
-          aria-label="hexagonal chess board"
+          :aria-label="t('hexchess.board')"
           draggable="false"
           @click="onBoardClick"
           @pointerover="onOver"
@@ -212,9 +191,9 @@
       </div>
 
       <div class="zoom">
-        <button type="button" aria-label="zoom out" @click="zoomBy(1 / 1.18)">−</button>
-        <button type="button" aria-label="zoom in" @click="zoomBy(1.18)">+</button>
-        <button type="button" aria-label="fit board" @click="fit">fit</button>
+        <button type="button" :aria-label="t('play.zoomOut')" @click="zoomBy(1 / 1.18)">−</button>
+        <button type="button" :aria-label="t('play.zoomIn')" @click="zoomBy(1.18)">+</button>
+        <button type="button" :aria-label="t('play.fit')" @click="fit">{{ t("play.fit") }}</button>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
       </div>
     </div>
@@ -223,8 +202,8 @@
       <div v-if="showSetup" class="setup-shade" @click.self="showSetup = false">
         <form class="setup-pop" @submit.prevent="startGame">
           <div class="pop-bar">
-            <span>new game</span>
-            <button type="button" @click="showSetup = false">close</button>
+            <span>{{ t("play.newGame") }}</span>
+            <button type="button" @click="showSetup = false">{{ t("play.close") }}</button>
           </div>
           <div class="choice">
             <button
@@ -232,14 +211,14 @@
               :aria-pressed="draft.mode === 'hotseat'"
               @click="draft.mode = 'hotseat'"
             >
-              two players
+              {{ t("play.twoPlayers") }}
             </button>
             <button
               type="button"
               :aria-pressed="draft.mode === 'practice'"
               @click="draft.mode = 'practice'"
             >
-              practice
+              {{ t("play.practice") }}
             </button>
           </div>
           <div v-if="draft.mode === 'practice'" class="choice">
@@ -248,18 +227,18 @@
               :aria-pressed="draft.human === 'w'"
               @click="draft.human = 'w'"
             >
-              play white
+              {{ t("hexchess.playWhite") }}
             </button>
             <button
               type="button"
               :aria-pressed="draft.human === 'b'"
               @click="draft.human = 'b'"
             >
-              play black
+              {{ t("hexchess.playBlack") }}
             </button>
           </div>
-          <p class="hint">white moves first. in practice, the bot plays the other side.</p>
-          <button type="submit" class="start">start</button>
+          <p class="hint">{{ t("hexchess.hint") }}</p>
+          <button type="submit" class="start">{{ t("play.start") }}</button>
         </form>
       </div>
     </Teleport>
@@ -283,6 +262,7 @@ import {
   startPosition,
 } from "@/games/hexchess/logic.js";
 import { useFullscreen } from "@/games/fullscreen.js";
+import { useI18n } from "@/i18n.js";
 import FullscreenButton from "@/games/FullscreenButton.vue";
 
 const GLYPH = {
@@ -308,21 +288,14 @@ const GLYPH = {
   ],
 };
 
-const promoteChoices = [
-  { id: "q", label: "queen" },
-  { id: "r", label: "rook" },
-  { id: "b", label: "bishop" },
-  { id: "n", label: "knight" },
-];
+const promoteChoices = [{ id: "q" }, { id: "r" }, { id: "b" }, { id: "n" }];
+const PIECE_KEY = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
 
-const PIECE_NAME = {
-  k: "king",
-  q: "queen",
-  r: "rook",
-  b: "bishop",
-  n: "knight",
-  p: "pawn",
-};
+const { t } = useI18n();
+
+function pieceName(kind) {
+  return t(`play.${PIECE_KEY[kind] || "pawn"}`);
+}
 
 function replay(moves) {
   let pos = startPosition();
@@ -337,7 +310,7 @@ function replay(moves) {
 }
 
 function sideName(color) {
-  return color === "w" ? "white" : "black";
+  return color === "w" ? t("play.white") : t("play.black");
 }
 
 const history = ref([]);
@@ -462,26 +435,26 @@ const rows = computed(() => {
 
 const statusText = computed(() => {
   if (atEnd.value && resigned.value) {
-    return `${sideName(resigned.value === "w" ? "b" : "w")} wins · resign`;
+    return `${sideName(resigned.value === "w" ? "b" : "w")} ${t("play.winsResign")}`;
   }
   if (!atEnd.value) {
-    if (view.value === 0) return "start";
-    const base = `after ${history.value[view.value - 1].text}`;
-    if (analyzed.value.type === "mate") return `${sideName(analyzed.value.winner)} wins · checkmate`;
-    if (analyzed.value.check) return `${base} · check`;
+    if (view.value === 0) return t("play.opening");
+    const base = `${t("play.after")} ${history.value[view.value - 1].text}`;
+    if (analyzed.value.type === "mate") return `${sideName(analyzed.value.winner)} ${t("hexchess.winsMate")}`;
+    if (analyzed.value.check) return `${base} · ${t("play.check")}`;
     return base;
   }
   const kind = analyzed.value.type;
-  if (kind === "mate") return `${sideName(analyzed.value.winner)} wins · checkmate`;
-  if (kind === "stalemate") return `${sideName(analyzed.value.winner)} wins · stalemate`;
-  if (kind === "fifty") return "draw · fifty moves";
-  if (kind === "repeat") return "draw · repetition";
-  if (kind === "material") return "draw · material";
+  if (kind === "mate") return `${sideName(analyzed.value.winner)} ${t("hexchess.winsMate")}`;
+  if (kind === "stalemate") return `${sideName(analyzed.value.winner)} ${t("hexchess.winsStale")}`;
+  if (kind === "fifty") return `${t("play.draw")} · ${t("hexchess.fifty")}`;
+  if (kind === "repeat") return `${t("play.draw")} · ${t("hexchess.repetition")}`;
+  if (kind === "material") return `${t("play.draw")} · ${t("hexchess.material")}`;
   const who = sideName(shown.value.turn);
-  if (thinking.value) return `${who} is thinking`;
-  if (analyzed.value.check) return `${who} to move · check`;
-  if (promo.value) return `${who} promotes`;
-  return `${who} to move`;
+  if (thinking.value) return `${who} ${t("play.thinking")}`;
+  if (analyzed.value.check) return `${who} ${t("play.toMove")} · ${t("play.check")}`;
+  if (promo.value) return `${who} ${t("play.promotes")}`;
+  return `${who} ${t("play.toMove")}`;
 });
 
 const resultLine = computed(() => (over.value ? statusText.value : ""));
@@ -521,8 +494,8 @@ function cellClass(cell) {
 function cellLabel(cell) {
   const piece = shown.value.board[cell.index];
   if (!piece) return cell.key;
-  const side = piece.color === "w" ? "white" : "black";
-  return `${cell.key}, ${side} ${PIECE_NAME[piece.kind]}`;
+  const side = sideName(piece.color);
+  return `${cell.key}, ${side} ${pieceName(piece.kind)}`;
 }
 
 function pieceTransform(item) {
@@ -546,7 +519,7 @@ async function copyScore() {
       scoreCopied.value = false;
     }, 1400);
   } catch {
-    window.prompt("copy this", text);
+    window.prompt(t("play.copyThis"), text);
   }
 }
 

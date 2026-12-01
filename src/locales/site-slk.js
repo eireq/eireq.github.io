@@ -1,4 +1,6 @@
+import { boardsSlk } from "./boards-slk.js";
 import { periodicSlk } from "./periodic-i18n.js";
+import { runSlk } from "./run-i18n.js";
 
 export const siteSlk = {
   periodic: periodicSlk,
@@ -245,10 +247,10 @@ export const siteSlk = {
       sentences: "poradie slov ostáva anglické. koncovka ako going nemení základ.",
       more: "seven je 67 a nine je NEIN. can je kann, will je bud, must je mus.",
       kin: "podstatné meno sa píše s veľkým. boy je Boi. girl je Difca.",
-      bits: "very je welmi. too aj also sú ja jyst ja.",
-      counting: "thirty je rit ten. dozen je tucet.",
+      bits: "very je welmi. too aj also sú ja jyst ja. still je elton john, a stand tiež.",
+      counting: "thirty je rit ten. dozen je tucet. half je .5, na to sa ťuká.",
       seasons: "hour je Godzina. noon je Obed. podstatné meno sa píše s veľkým.",
-      colors: "red je Rot. to sú vlastnosti, ostávajú tak.",
+      colors: "red je Rot. to sú vlastnosti, ostávajú tak. blue je celá veta.",
       actions: "cook je wari. to sú slovesá, ostávajú malé.",
       stuff: "podstatné meno sa píše s veľkým. foot je Choda. hand aj arm sú Ruka.",
     },
@@ -644,4 +646,6 @@ export const siteSlk = {
     final:
       "ak sa chceš porozprávať o programovaní, vlajkách, hrách, hudbe, filmoch alebo doslova o čomkoľvek inom, kľudne ma kontaktuj.",
   },
+  ...boardsSlk,
+  run: runSlk,
 };

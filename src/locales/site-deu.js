@@ -1,4 +1,6 @@
+import { boardsDeu } from "./boards-deu.js";
 import { periodicDeu } from "./periodic-i18n.js";
+import { runDeu } from "./run-i18n.js";
 
 export const siteDeu = {
   periodic: periodicDeu,
@@ -297,12 +299,14 @@ export const siteDeu = {
       sentences: "die wortstellung bleibt englisch. endungen wie going nehmen trotzdem die grundform.",
       more: "sieben ist 67 und neun ist NEIN. can ist kann, will ist bud, must ist mus.",
       kin: "ein nomen fängt groß an. boy ist Boi. girl ist Difca.",
-      bits: "very ist welmi. too und also sind beide ja jyst ja.",
-      counting: "thirty ist rit ten. a dozen ist tucet.",
+      bits: "very ist welmi. too und also sind beide ja jyst ja. still ist elton john, stand auch.",
+      counting: "thirty ist rit ten. a dozen ist tucet. half ist .5, das tippst du an.",
       seasons: "hour ist Godzina. noon ist Obed. ein nomen fängt groß an.",
-      colors: "red ist Rot. das sind eigenschaften, sie bleiben so.",
+      colors: "red ist Rot. das sind eigenschaften, sie bleiben so. blue ist ein ganzer satz.",
       actions: "cook ist wari. das sind verben, sie bleiben klein.",
       stuff: "ein nomen fängt groß an. foot ist Choda. hand und arm sind beide Ruka.",
     },
   },
+  ...boardsDeu,
+  run: runDeu,
 };

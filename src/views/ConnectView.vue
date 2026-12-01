@@ -6,12 +6,12 @@
           <h1>{{ info.name }}</h1>
           <p class="sub">{{ info.blurb }}</p>
         </div>
-        <router-link class="back" to="/games">games</router-link>
+        <router-link class="back" to="/games">{{ t("nav.games") }}</router-link>
       </header>
 
       <p class="readout" :class="{ dim: readout === '–' }">{{ readout }}</p>
       <p class="status" :class="{ over: shown.result || flag }" aria-live="polite">{{ statusText }}</p>
-      <p v-if="badLink" class="warn">that link isn't a valid game.</p>
+      <p v-if="badLink" class="warn">{{ t("play.badLink") }}</p>
 
       <div class="plates">
         <div
@@ -29,7 +29,7 @@
           <span class="side">
             <i :class="color" />
             <span>
-              {{ color }}
+              {{ color === "red" ? t("play.red") : t("play.blue") }}
               <small>{{ seatLabel(color) }}</small>
             </span>
           </span>
@@ -46,28 +46,28 @@
         :aria-expanded="!folded"
         @click="folded = !folded"
       >
-        {{ folded ? "moves" : "hide" }}
+        {{ folded ? t("play.moves") : t("play.hide") }}
       </button>
 
       <div class="actions">
         <button type="button" @click="toggleSetup">
-          {{ showSetup ? "close" : "new" }}
+          {{ showSetup ? t("play.close") : t("play.new") }}
         </button>
         <button type="button" @click="toggleRules">
-          {{ showRules ? "close" : "rules" }}
+          {{ showRules ? t("play.close") : t("play.rules") }}
         </button>
-        <button type="button" :disabled="!canUndo" @click="undo">undo</button>
-        <button v-if="canSwap" type="button" @click="push({ t: 'swap' })">swap</button>
-        <button v-if="canPass" type="button" @click="push({ t: 'pass' })">pass</button>
-        <button v-if="canCount" type="button" @click="push({ t: 'count' })">score</button>
-        <button v-if="canDone" type="button" @click="commitTwixt">done</button>
-        <button v-if="canLinkAll" type="button" @click="linkAll">all links</button>
+        <button type="button" :disabled="!canUndo" @click="undo">{{ t("play.undo") }}</button>
+        <button v-if="canSwap" type="button" @click="push({ t: 'swap' })">{{ t("play.swap") }}</button>
+        <button v-if="canPass" type="button" @click="push({ t: 'pass' })">{{ t("play.pass") }}</button>
+        <button v-if="canCount" type="button" @click="push({ t: 'count' })">{{ t("play.score") }}</button>
+        <button v-if="canDone" type="button" @click="commitTwixt">{{ t("play.done") }}</button>
+        <button v-if="canLinkAll" type="button" @click="linkAll">{{ t("connect.allLinks") }}</button>
         <button v-if="!shown.result" type="button" :disabled="!canAct" @click="push({ t: 'resign' })">
-          resign
+          {{ t("play.resign") }}
         </button>
-        <button type="button" @click="copyLink">{{ copied ? "copied" : "copy link" }}</button>
+        <button type="button" @click="copyLink">{{ copied ? t("play.copied") : t("play.copyLink") }}</button>
         <button type="button" :disabled="!log.length" @click="copyScore">
-          {{ scoreCopied ? "copied" : "copy score" }}
+          {{ scoreCopied ? t("play.copied") : t("play.copyScore") }}
         </button>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
       </div>
@@ -81,26 +81,26 @@
           :aria-pressed="punctKind === kind.id && lift == null"
           @click="chooseKind(kind.id)"
         >
-          {{ kind.name }}<small v-if="kind.hint"> {{ kind.hint }}</small>
+          {{ t(`connect.kinds.${kind.id}`) }}<small v-if="kind.hint"> {{ t(`connect.hints.${kind.id}`) }}</small>
           <b>{{ shown.supply[shown.turn][kind.id] }}</b>
         </button>
-        <button type="button" @click="rotate(1)">rotate</button>
-        <button v-if="lift != null" type="button" @click="lift = null">drop</button>
+        <button type="button" @click="rotate(1)">{{ t("play.rotate") }}</button>
+        <button v-if="lift != null" type="button" @click="lift = null">{{ t("play.drop") }}</button>
       </div>
 
       <div class="moves-head">
-        <span>moves</span>
+        <span>{{ t("play.moves") }}</span>
         <span class="steps">
-          <button type="button" :disabled="cursor === 0" @click="step(-1)">prev</button>
-          <button type="button" :disabled="atEnd" @click="step(1)">next</button>
-          <button v-if="!atEnd" type="button" @click="cursor = moves.length">latest</button>
+          <button type="button" :disabled="cursor === 0" @click="step(-1)">{{ t("play.prev") }}</button>
+          <button type="button" :disabled="atEnd" @click="step(1)">{{ t("play.next") }}</button>
+          <button v-if="!atEnd" type="button" @click="cursor = moves.length">{{ t("play.latest") }}</button>
         </span>
       </div>
-      <p v-if="!log.length" class="empty">no moves yet.</p>
+      <p v-if="!log.length" class="empty">{{ t("play.noMoves") }}</p>
       <ol v-else ref="listEl" class="moves">
         <li v-for="(line, index) in log" :key="index" :class="{ on: cursor === index + 1 }">
           <button type="button" @click="cursor = index + 1">
-            <span v-if="line.color" class="who">{{ line.color }}</span>
+            <span v-if="line.color" class="who">{{ line.color === "red" ? t("play.red") : t("play.blue") }}</span>
             {{ line.label }}
             <span v-if="line.time" class="time">{{ line.time }}</span>
           </button>
@@ -270,8 +270,8 @@
         </g>
       </svg>
       <div class="zoom" @pointerdown.stop>
-        <button type="button" @click="flipped = !flipped">flip</button>
-        <button type="button" @click="cam = { x: 0, y: 0, z: 1 }">fit</button>
+        <button type="button" @click="flipped = !flipped">{{ t("play.flip") }}</button>
+        <button type="button" @click="cam = { x: 0, y: 0, z: 1 }">{{ t("play.fit") }}</button>
         <button type="button" @click="cam.z = Math.min(3.2, cam.z * 1.15)">+</button>
         <button type="button" @click="cam.z = Math.max(0.55, cam.z / 1.15)">−</button>
       </div>
@@ -281,10 +281,10 @@
       <div v-if="showSetup" class="setup-shade" @click.self="showSetup = false">
         <form class="setup-pop" @submit.prevent="start">
           <div class="pop-bar">
-            <span>new game</span>
-            <button type="button" @click="showSetup = false">close</button>
+            <span>{{ t("play.newGame") }}</span>
+            <button type="button" @click="showSetup = false">{{ t("play.close") }}</button>
           </div>
-          <p class="kicker">game</p>
+          <p class="kicker">{{ t("play.game") }}</p>
           <div class="choice">
             <button
               v-for="game in GAMES"
@@ -297,7 +297,7 @@
             </button>
           </div>
           <template v-if="formInfo.sizes.length > 1">
-            <p class="kicker">size</p>
+            <p class="kicker">{{ t("play.size") }}</p>
             <div class="choice">
               <button
                 v-for="size in formInfo.sizes"
@@ -306,46 +306,46 @@
                 :aria-pressed="form.size === size"
                 @click="form.size = size"
               >
-                {{ sizeLabel(form.game, size) }}
+                {{ sizeText(form.game, size) }}
               </button>
             </div>
           </template>
           <template v-if="form.game === 'punct'">
-            <p class="kicker">rules</p>
+            <p class="kicker">{{ t("play.rules") }}</p>
             <div class="choice">
               <button
                 type="button"
                 :aria-pressed="form.punctRules !== 'basic'"
                 @click="form.punctRules = 'standard'"
               >
-                standard
+                {{ t("play.standard") }}
               </button>
               <button
                 type="button"
                 :aria-pressed="form.punctRules === 'basic'"
                 @click="form.punctRules = 'basic'"
               >
-                basic
+                {{ t("play.basic") }}
               </button>
             </div>
           </template>
           <template v-if="formInfo.pie">
-            <p class="kicker">pie</p>
+            <p class="kicker">{{ t("play.pie") }}</p>
             <div class="choice">
-              <button type="button" :aria-pressed="form.pie" @click="form.pie = true">pie on</button>
-              <button type="button" :aria-pressed="!form.pie" @click="form.pie = false">pie off</button>
+              <button type="button" :aria-pressed="form.pie" @click="form.pie = true">{{ t("connect.pieOn") }}</button>
+              <button type="button" :aria-pressed="!form.pie" @click="form.pie = false">{{ t("connect.pieOff") }}</button>
             </div>
           </template>
-          <p class="kicker">table</p>
+          <p class="kicker">{{ t("play.table") }}</p>
           <div class="choice">
             <button type="button" :aria-pressed="form.mode === 'hotseat'" @click="form.mode = 'hotseat'">
-              hotseat
+              {{ t("play.hotseat") }}
             </button>
             <button type="button" :aria-pressed="form.mode === 'practice'" @click="form.mode = 'practice'">
-              practice
+              {{ t("play.practice") }}
             </button>
           </div>
-          <p class="kicker">clocks</p>
+          <p class="kicker">{{ t("play.clocks") }}</p>
           <div class="choice">
             <button
               v-for="minutes in [0, 5, 10]"
@@ -354,18 +354,18 @@
               :aria-pressed="form.minutes === minutes"
               @click="form.minutes = minutes"
             >
-              {{ minutes === 0 ? "no clock" : minutes + " min" }}
+              {{ minutes === 0 ? t("play.noClock") : minutes + " " + t("play.min") }}
             </button>
           </div>
           <div v-if="form.mode === 'practice'" class="choice">
             <button type="button" :aria-pressed="form.human === 'red'" @click="form.human = 'red'">
-              play red
+              {{ t("connect.playRed") }}
             </button>
             <button type="button" :aria-pressed="form.human === 'blue'" @click="form.human = 'blue'">
-              play blue
+              {{ t("connect.playBlue") }}
             </button>
           </div>
-          <button type="submit" class="start">start</button>
+          <button type="submit" class="start">{{ t("play.start") }}</button>
         </form>
       </div>
     </Teleport>
@@ -374,8 +374,8 @@
       <div v-if="showRules" class="setup-shade" @click.self="closeRules">
         <div class="setup-pop">
           <div class="pop-bar">
-            <span>rules</span>
-            <button type="button" @click="closeRules">close</button>
+            <span>{{ t("play.rules") }}</span>
+            <button type="button" @click="closeRules">{{ t("play.close") }}</button>
           </div>
           <ConnectRules :game="shown.game" />
         </div>
@@ -391,6 +391,7 @@ import { useFullscreen } from "@/games/fullscreen.js";
 import FullscreenButton from "@/games/FullscreenButton.vue";
 import ConnectRules from "@/games/connect/ConnectRules.vue";
 import { formatClock } from "@/games/clock.js";
+import { useI18n } from "@/i18n.js";
 import { chooseMove } from "@/games/connect/bot.js";
 import {
   GAMES,
@@ -415,6 +416,7 @@ import {
 } from "@/games/connect/logic.js";
 
 const route = useRoute();
+const { t } = useI18n();
 const shell = ref(null);
 const full = useFullscreen(shell);
 const svgEl = ref(null);
@@ -491,7 +493,10 @@ const cam = ref({ x: 0, y: 0, z: 1 });
 const shownPack = computed(() => replay(setup.value, moves.value.slice(0, cursor.value)));
 const shown = computed(() => shownPack.value.state);
 const atEnd = computed(() => cursor.value === moves.value.length);
-const info = computed(() => gameInfo(shown.value.game));
+const info = computed(() => {
+  const raw = gameInfo(shown.value.game);
+  return { ...raw, blurb: t(`connect.blurbs.${raw.id}`) };
+});
 const formInfo = computed(() => gameInfo(form.value.game));
 const board = computed(() => boardOf(shown.value.game, shown.value.size));
 const canAct = computed(
@@ -602,7 +607,7 @@ const log = computed(() => {
   let state = initialState(setup.value);
   return moves.value.map((move, index) => {
     const color = move.t === "swap" || move.t === "count" ? "" : state.turn;
-    const label = describeMove(state, move);
+    const label = moveText(state, move);
     const next = apply(state, move);
     if (next.ok) state = next.state;
     const time = moveTimes.value[index];
@@ -619,28 +624,30 @@ const readout = computed(() => {
   if (hover.value?.kind === "bridge") return board.value.bridges[hover.value.id]?.name || "–";
   const last = moves.value[cursor.value - 1];
   if (!last) return "–";
-  return describeMove(shown.value, last) || "–";
+  return moveText(shown.value, last) || "–";
 });
 
 const statusText = computed(() => {
   const state = shown.value;
-  if (!atEnd.value) return "looking back";
-  if (flag.value) return `${flag.value} wins · time`;
+  if (!atEnd.value) return t("play.lookingBack");
+  if (flag.value) return `${t(flag.value === "red" ? "play.red" : "play.blue")} ${t("play.winsTime")}`;
   if (state.result) {
     const score =
       state.result.red == null ? "" : ` · ${state.result.red}–${state.result.blue}`;
+    const winner = t(state.result.winner === "red" ? "play.red" : "play.blue");
     if (state.result.winner === "draw") {
-      return state.result.reason === "center" ? `draw${score}` : "draw";
+      return state.result.reason === "center" ? `${t("play.draw")}${score}` : t("play.draw");
     }
-    if (state.result.reason === "resign") return `${state.result.winner} wins · resignation`;
-    if (state.result.reason === "center") return `${state.result.winner} takes the center${score}`;
-    if (state.result.reason === "connect") return `${state.result.winner} connects`;
-    return `${state.result.winner} wins${score}`;
+    if (state.result.reason === "resign") return `${winner} ${t("connect.winsResign")}`;
+    if (state.result.reason === "center") return `${winner} ${t("connect.takesCenter")}${score}`;
+    if (state.result.reason === "connect") return `${winner} ${t("connect.connects")}`;
+    return `${winner} ${t("play.wins")}${score}`;
   }
-  if (state.pieOpen) return "blue may swap";
-  if (draftPeg.value != null) return "add links, then done";
-  if (lift.value != null) return "slide the punct, r rotates";
-  const who = botToMove(state) ? `${state.turn} is thinking` : `${state.turn} to move`;
+  if (state.pieOpen) return t("connect.maySwap");
+  if (draftPeg.value != null) return t("connect.addLinks");
+  if (lift.value != null) return t("connect.slidePunct");
+  const side = t(state.turn === "red" ? "play.red" : "play.blue");
+  const who = botToMove(state) ? `${side} ${t("play.thinking")}` : `${side} ${t("play.toMove")}`;
   return who;
 });
 
@@ -670,8 +677,29 @@ function shownClock(color) {
 
 function seatLabel(color) {
   const seat = shown.value.seats[color];
-  if (shown.value.mode === "practice") return seat === shown.value.humanSeat ? "you" : "bot";
-  return seat === "A" ? "first" : "second";
+  if (shown.value.mode === "practice") return seat === shown.value.humanSeat ? t("play.you") : t("play.bot");
+  return seat === "A" ? t("play.first") : t("play.second");
+}
+
+function sizeText(id, size) {
+  if (id === "sstar") return `${size} ${t("connect.rings")}`;
+  return sizeLabel(id, size);
+}
+
+function moveText(state, move) {
+  if (!move) return "";
+  if (move.t === "swap") return t("play.swap");
+  if (move.t === "pass") return t("play.pass");
+  if (move.t === "resign") return t("play.resign");
+  if (move.t === "count") return t("play.score");
+  const board = boardOf(state.game, state.size);
+  if (move.t === "place") {
+    return `${t(`connect.kinds.${move.kind}`)} ${board.cells[move.id]?.name || ""}`.trim();
+  }
+  if (move.t === "shift") {
+    return `${t("play.moveWord")} ${board.cells[move.to]?.name || ""}`.trim();
+  }
+  return describeMove(state, move);
 }
 
 function plateStat(color) {
