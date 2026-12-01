@@ -154,7 +154,9 @@ function flagRoute(flag) {
 }
 
 function feelChaotic() {
-  router.push(pickChaoticDestination());
+  // full load so a tab left open across a deploy still gets current chunks
+  const dest = pickChaoticDestination();
+  window.location.assign(router.resolve(dest).href);
 }
 </script>
 
