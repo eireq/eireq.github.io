@@ -10,7 +10,7 @@ export const siteKgn = {
     modes: "mIwmey.",
     games: "Qujmey",
     tools: "janmey",
-    art: "chenmoH",
+    art: "ta'mey",
     misc: "latlh",
     contact: "Qum",
     github: "github",
@@ -45,7 +45,7 @@ export const siteKgn = {
     featGoText: "baduk. naghmey yIjon. 9, 13 pagh 19.",
     featOtrio: "Otrio",
     featOtrioText:
-      "tic-tac-toe. wej Qeb tIn. cha' loS QujwI'pu'.",
+      "tic-tac-toe. wej Qebmey tIn. cha' loS QujwI'pu'.",
     featHexo: "HeXO",
     featHexoText: "jav tic-tac-toe. jIqIqqu'!",
     featHexchess: "hex Quj",
@@ -91,7 +91,7 @@ export const siteKgn = {
       "Glinski chess. 91 Dochmey, wej SuvwI'pu', Hut mavjop.",
     otrio: "Otrio",
     otrioText:
-      "tic-tac-toe. wej Qeb tIn. cha' loS QujwI'pu'.",
+      "tic-tac-toe. wej Qebmey tIn. cha' loS QujwI'pu'.",
     go: "go",
     goText:
       "baduk. naghmey yIjon. cha' QujwI'pu', wa' HaSta.",
@@ -364,7 +364,7 @@ export const siteKgn = {
   misc: {
     title: "latlh.",
     intro:
-      "Qujmey, janmey, chenmoH je Dalutbe'chugh, latlh mIwmey tetlh 'oH.",
+      "Qujmey, janmey, ta'mey je Dalutbe'chugh, latlh mIwmey tetlh 'oH.",
     jpol: "jPol",
     jpolText:
       "60 yu' qum qeq. compass yInoblaH.",
@@ -375,18 +375,18 @@ export const siteKgn = {
       "mach botmey GitHub mIwmeyvo'.",
   },
   art: {
-    title: "chenmoH.",
+    title: "ta'mey.",
     intro:
-      "vIta'ta'bogh chenmoH tetlh. De' ngughmey, joqwI'mey chenmoH je.",
-    digital: "De' chenmoH",
+      "vIta'ta'bogh ta'mey tetlh. De' ghItlhmey, joqwI'mey ta'mey je.",
+    digital: "De' ghItlhmey",
     digitalText:
-      "ghItlhmey, ngughmey, De' chenmoHmey je.",
-    flags: "joqwI'mey chenmoH",
+      "ghItlhmey, ngughmey, De' ta'mey je.",
+    flags: "joqwI'mey ta'mey",
     flagsText:
-      "ngeb joqwI'mey 'ej vexillology chenmoHmey.",
+      "ngeb joqwI'mey 'ej vexillology ta'mey.",
     more: "tugh latlh",
     moreText:
-      "chenmoH QaQ vIta'DI', naDev vIchel.",
+      "ta' QaQ vIta'DI', naDev vIchel.",
   },
   contact: {
     title: "Qum.",
@@ -397,10 +397,10 @@ export const siteKgn = {
     username: "pong Holmey law'Daq",
     send: "QIn yIngeH",
     name: "pong",
-    email: "HolQeD QIn",
+    email: "De'wI' QIn",
     message: "QIn",
-    openDraft: "HolQeD QIn ghItlh yIpoS",
-    status: "HolQeD jan QIn ghu' poSlu'nIS.",
+    openDraft: "De'wI' QIn ghItlh yIpoS",
+    status: "De'wI' jan QIn ghu' poSlu'nIS.",
   },
   randomCountry: {
     eyebrow: "Sep bong",
@@ -483,7 +483,7 @@ export const siteKgn = {
   footer: {
     contact: "Qum",
     text: "QumlaHchu'",
-    email: "HolQeD QIn",
+    email: "De'wI' QIn",
   },
   flagQuiz: {
     title: "joqwI'mey qeq.",
@@ -640,7 +640,7 @@ export const siteKgn = {
     interestsText:
       "jIcode, webmey vIchenmoH, Qujmey vIQuj, moviemey vIlegh, 'Internet vIbuS.",
     flagsText:
-      "hobby-vexillophile jIH. joqwI'mey chenmoH, qun, 'ay' je vImuSHa'.",
+      "hobby-vexillophile jIH. joqwI'mey ta'mey, qun, 'ay' je vImuSHa'.",
     movies: "moviemey tv je",
     moviesText:
       "america Qu' yIH moviemey vIparHa'. Naked Gun, Rush Hour, Hot Shots!, Jim Carrey je.",
