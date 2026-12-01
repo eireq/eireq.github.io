@@ -196,14 +196,14 @@ export const elements = [
   e(117, "Ts", "Tennessine", "[294]", "halogen", 7, 17, "unknown", "[Rn] 5f14 6d10 7s2 7p5"),
   e(118, "Og", "Oganesson", "[294]", "noble", 7, 18, "unknown", "[Rn] 5f14 6d10 7s2 7p6"),
   e(119, "Ft", "Fitlerium", [315], "alkali", 8, 1, ";)", "[Og] 8s1"),
-  e(120, "Bs", "Bratislavium", [300], "alkali", 8, 2, ";)", "[Og] 8s2"),
-  e(121, "Sy", "Synagogium", [320], "alkali", 8, 3, ";)", "[Og] 8s3"),
-  e(122, "Bx", "Botoxine", [321], "alkali", 8, 4, ";)", "[Og] 8s4"),
-  e(123, "Et", "Electrotungium", [325], "alkali", 8, 5, ";)", "[Og] 8s5"),
-  e(124, "Fi", "forgor sry", [330], "alkali", 8, 6, ";)", "[Og] 8s6"),
-  e(125, "Kd", "yep forgot", [332], "alkali", 8, 7, ";)", "[Og] 8s7"),
-  e(126, "Kh", "hmm", [334], "alkali", 8, 8, ";)", "[Og] 8s8"),
-  e(127, "Ubs", "Unbiseptium", [337], "alkali", 8, 9, ";)", "[Og] 8s9"),
+  e(120, "Bs", "Bratislavium", [300], "alkalineEarth", 8, 2, ";)", "[Og] 8s2"),
+  e(121, "Sy", "Synagogium", [320], "superactinide", 8, 3, ";)", "[Og] 8s2 5g1"),
+  e(122, "Bx", "Botoxine", [321], "superactinide", "synagogide", ";)", "[Og] 8s2 5g2"),
+  e(123, "Et", "Electrotungium", [325], "superactinide", "synagogide", ";)", "[Og] 8s2 5g3"),
+  e(124, "Fi", "forgor sry", [330], "superactinide", "synagogide", ";)", "[Og] 8s2 5g4"),
+  e(125, "Kd", "yep forgot", [332], "superactinide", "synagogide", ";)", "[Og] 8s2 5g5"),
+  e(126, "Kh", "hmm", [334], "superactinide", "synagogide", ";)", "[Og] 8s2 5g6"),
+  e(127, "Ubs", "Unbiseptium", [337], "superactinide", "synagogide", ";)", "[Og] 8s2 5g7"),
 ];
 
 export function categoryOf(element) {
