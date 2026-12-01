@@ -17,14 +17,26 @@
       class="nav-links"
       :class="{ 'nav-links--open': menuOpen }"
     >
-      <router-link to="/me" @click="closeMenu">{{ t("nav.about") }}</router-link>
-      <router-link to="/games" @click="closeMenu">{{ t("nav.games") }}</router-link>
-      <router-link to="/tools" @click="closeMenu">{{ t("nav.tools") }}</router-link>
-      <router-link to="/art" @click="closeMenu">{{ t("nav.art") }}</router-link>
-      <router-link to="/misc" @click="closeMenu">{{ t("nav.misc") }}</router-link>
-      <router-link to="/contact" @click="closeMenu">{{
-        t("nav.contact")
-      }}</router-link>
+      <template v-for="entry in siteNav" :key="entry.to">
+        <div v-if="entry.items" class="nav-group">
+          <router-link :to="entry.to" @click="closeMenu">{{
+            t(entry.label)
+          }}</router-link>
+          <div class="nav-sub">
+            <router-link
+              v-for="item in entry.items"
+              :key="item.to"
+              :to="item.to"
+              @click="closeMenu"
+            >
+              {{ t(item.label) }}
+            </router-link>
+          </div>
+        </div>
+        <router-link v-else :to="entry.to" @click="closeMenu">{{
+          t(entry.label)
+        }}</router-link>
+      </template>
     </div>
 
     <div class="socials">
@@ -69,6 +81,7 @@
 import { ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "../i18n.js";
+import { siteNav } from "../siteNav.js";
 
 const {
   language,
@@ -126,22 +139,79 @@ nav {
   cursor: pointer;
 }
 
+.nav-links,
+.socials {
+  flex-shrink: 0;
+}
+
 .nav-links {
   display: flex;
-  align-items: center;
+  align-self: stretch;
+  align-items: stretch;
   gap: 24px;
+}
+
+.nav-links > a,
+.nav-group {
+  display: flex;
+  align-items: center;
+}
+
+.nav-group {
+  position: relative;
 }
 
 .nav-links a {
   color: #aaa;
   text-decoration: none;
   font-size: 14px;
+  white-space: nowrap;
   transition: color 0.2s;
+}
+
+.nav-group > a::after {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 7px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #555;
 }
 
 .nav-links a:hover,
 .nav-links a.router-link-active {
   color: #fff;
+}
+
+.nav-sub {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  min-width: 210px;
+  max-height: calc(100dvh - 80px);
+  padding-top: 18px;
+  overflow-y: auto;
+  flex-direction: column;
+}
+
+.nav-group:hover .nav-sub,
+.nav-group:focus-within .nav-sub {
+  display: flex;
+}
+
+.nav-sub a {
+  padding: 10px 14px;
+  background: #000;
+  border: 1px solid #222;
+  border-bottom: none;
+  white-space: nowrap;
+}
+
+.nav-sub a:last-child {
+  border-bottom: 1px solid #222;
 }
 
 .socials {
@@ -154,6 +224,7 @@ nav {
   color: #aaa;
   text-decoration: none;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .socials a:hover {
@@ -179,9 +250,10 @@ nav {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   nav {
     flex-wrap: wrap;
+    align-items: center;
     padding: 14px 16px;
     gap: 12px;
   }
@@ -193,6 +265,7 @@ nav {
   .nav-links {
     display: none;
     order: 3;
+    align-self: auto;
     width: 100%;
     flex-direction: column;
     align-items: stretch;
@@ -202,11 +275,54 @@ nav {
 
   .nav-links--open {
     display: flex;
+    max-height: calc(100dvh - 168px);
+    overflow-y: auto;
   }
 
-  .nav-links a {
+  .nav-links > a,
+  .nav-group {
+    display: flex;
+  }
+
+  .nav-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nav-links > a,
+  .nav-group > a {
     padding: 14px 0;
     border-bottom: 1px solid #1a1a1a;
+  }
+
+  .nav-group > a::after {
+    content: none;
+  }
+
+  .nav-sub,
+  .nav-group:hover .nav-sub,
+  .nav-group:focus-within .nav-sub {
+    display: flex;
+    position: static;
+    min-width: 0;
+    max-height: none;
+    padding-top: 0;
+    overflow: visible;
+    background: transparent;
+    border: none;
+  }
+
+  .nav-sub a {
+    padding: 12px 0 12px 16px;
+    color: #888;
+    background: transparent;
+    white-space: normal;
+    border: none;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .nav-sub a.router-link-active {
+    color: #fff;
   }
 
   .socials {
