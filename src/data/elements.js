@@ -195,8 +195,15 @@ export const elements = [
   e(116, "Lv", "Livermorium", "[293]", "postTransition", 7, 16, "unknown", "[Rn] 5f14 6d10 7s2 7p4"),
   e(117, "Ts", "Tennessine", "[294]", "halogen", 7, 17, "unknown", "[Rn] 5f14 6d10 7s2 7p5"),
   e(118, "Og", "Oganesson", "[294]", "noble", 7, 18, "unknown", "[Rn] 5f14 6d10 7s2 7p6"),
-  // 119 goes here:
-  // e(119, "Uue", "Ununennium", "[315]", "alkali", 8, 1, "unknown"),
+  e(119, "Ft", "Fitlerium", [315], "alkali", 8, 1, ";)", "[Og] 8s1"),
+  e(120, "Bs", "Bratislavium", [300], "alkali", 8, 2, ";)", "[Og] 8s2"),
+  e(121, "Sy", "Synagogium", [320], "alkali", 8, 3, ";)", "[Og] 8s3"),
+  e(122, "Bx", "Botoxine", [321], "alkali", 8, 4, ";)", "[Og] 8s4"),
+  e(123, "Et", "Electrotungium", [325], "alkali", 8, 5, ";)", "[Og] 8s5"),
+  e(124, "Fi", "forgor sry", [330], "alkali", 8, 6, ";)", "[Og] 8s6"),
+  e(125, "Kd", "yep forgot", [332], "alkali", 8, 7, ";)", "[Og] 8s7"),
+  e(126, "Kh", "hmm", [334], "alkali", 8, 8, ";)", "[Og] 8s8"),
+  e(127, "Ubs", "Unbiseptium", [337], "alkali", 8, 9, ";)", "[Og] 8s9"),
 ];
 
 export function categoryOf(element) {
