@@ -1,0 +1,129 @@
+// Hand-written visitor changelog. Dates are the day the page showed up,
+// or the release day when an existing page gained something new.
+export const whatsNew = [
+  {
+    date: "2026-12-01",
+    items: [
+      {
+        label: "periodic table",
+        to: "/tools/periodic",
+        text: "118 elements. search them, filter by group, and read the details.",
+      },
+      {
+        label: "kerf",
+        to: "/games/kerf",
+        text: "cave flyer is kerf now, and it keeps achievements.",
+      },
+      {
+        label: "roof run",
+        to: "/games/roof",
+        text: "short mode: smaller roofs, wider gaps, its own leaderboard.",
+      },
+    ],
+  },
+  {
+    date: "2026-11-26",
+    items: [
+      {
+        label: "onion",
+        to: "/games/onion",
+        text: "type onion for 15 seconds. one shared daily run, or practice whenever.",
+      },
+    ],
+  },
+  {
+    date: "2026-11-20",
+    items: [
+      {
+        label: "roof run",
+        to: "/games/roof",
+        text: "sprint across rooftops and jump the gaps.",
+      },
+      {
+        label: "kerf",
+        to: "/games/kerf",
+        text: "hold to climb, let go to drop. this was still called cave flyer.",
+      },
+    ],
+  },
+  {
+    date: "2026-11-16",
+    items: [
+      {
+        label: "dum languag",
+        to: "/dum",
+        text: "lessons for a made-up language. hearts, streaks, and five hundred words.",
+      },
+      {
+        label: "lingo",
+        to: "/lingo",
+        text: "name five hundred words and translate with them.",
+      },
+    ],
+  },
+  {
+    date: "2026-11-01",
+    items: [
+      {
+        label: "country tier list",
+        to: "/tiers",
+        text: "drop in a png of a tier list instead of rebuilding every row.",
+      },
+    ],
+  },
+  {
+    date: "2026-10-29",
+    items: [
+      {
+        label: "country tier list",
+        to: "/tiers",
+        text: "rank country flags from S to F. drag, share, or download.",
+      },
+    ],
+  },
+  {
+    date: "2026-10-27",
+    items: [
+      {
+        label: "connect",
+        to: "/games/connect",
+        text: "bluD!NG, Hex, TwixT, and the other games where you join the edges.",
+      },
+    ],
+  },
+  {
+    date: "2026-10-06",
+    items: [
+      {
+        label: "daily flag",
+        to: "/games/daily",
+        text: "one flag from the database, shared for the utc day.",
+      },
+      {
+        label: "compare flags",
+        to: "/compare",
+        text: "two flags, their colors and ratios, and a similarity score.",
+      },
+    ],
+  },
+];
+
+const MONTHS = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+];
+
+export function formatWhatsNewDate(iso) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}

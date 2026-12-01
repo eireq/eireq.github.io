@@ -21,7 +21,12 @@
 
     <section class="what-to-do" aria-labelledby="what-to-do-title">
       <h2 id="what-to-do-title">{{ t("home.whatTitle") }}</h2>
-      <p class="section-intro">{{ t("home.whatIntro") }}</p>
+      <p class="section-intro">
+        {{ t("home.whatIntro") }}
+        <RouterLink class="whats-new-link" to="/whats-new">{{
+          t("home.whatsNew")
+        }}</RouterLink>
+      </p>
       <div v-for="group in groups" :key="group.title" class="feature-group">
         <h3 class="group-title">{{ t(group.title) }}</h3>
         <div class="feature-grid">
@@ -235,6 +240,16 @@ h1 {
 .section-intro {
   margin: 0 0 28px;
   max-width: 640px;
+}
+
+.whats-new-link {
+  margin-left: 10px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.whats-new-link:hover {
+  text-decoration: underline;
 }
 
 .feature-group + .feature-group {

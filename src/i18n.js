@@ -86,6 +86,7 @@ const messages = {
       chaoticCta: "i'm feeling chaotic ->",
       whatTitle: "what to do here",
       whatIntro: "yeah this is it",
+      whatsNew: "what's new ->",
       groupQuick: "quick and daily games",
       groupDeep: "deep board games like my goat hexo",
       groupExplore: "explore",
@@ -533,10 +534,15 @@ const messages = {
       card: "copy card",
       cardSaved: "saved",
     },
+    whatsNew: {
+      title: "what's new.",
+      intro: "recent additions. the date, what shipped, and a link.",
+    },
     footer: {
       contact: "contact",
       text: "you can contact me via",
       email: "email",
+      whatsNew: "what's new",
     },
     flagQuiz: {
       title: "flag quiz.",
@@ -903,7 +909,12 @@ const messages = {
         pr10: "Maintaining continuity with the past matters more than chasing social novelty.",
       },
     },
-    footer: { contact: "contact", text: "you can contact me via", email: "email" },
+    footer: {
+      contact: "contact",
+      text: "you can contact me via",
+      email: "email",
+      whatsNew: "what's new",
+    },
     run: {
       start: "start",
       leaderboard: "leaderboard",

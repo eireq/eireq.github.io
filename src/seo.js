@@ -1,3 +1,5 @@
+import { formatWhatsNewDate, whatsNew } from "./data/whatsNew.js";
+
 export const SITE = "https://eireq.github.io";
 
 const person = {
@@ -291,7 +293,26 @@ export const pages = [
       <p>want to talk about programming, flags, games, music, movies, or anything else? send a message.</p>
       <p><a href="mailto:eireball@proton.me">eireball@proton.me</a></p>`,
   },
+  {
+    path: "/whats-new",
+    title: "what's new — eire",
+    description:
+      "Recent additions on eire's site: games, tools, and experiments, with the date and a link to each page.",
+    fallback: whatsNewFallback(),
+  },
 ];
+
+function whatsNewFallback() {
+  const items = whatsNew
+    .flatMap((entry) =>
+      entry.items.map(
+        (item) =>
+          `<li>${escapeHtml(formatWhatsNewDate(entry.date))}: ${escapeHtml(item.text)} <a href="${escapeHtml(item.to)}">${escapeHtml(item.label)}</a></li>`,
+      ),
+    )
+    .join("");
+  return `<h1>what's new.</h1><p>recent additions. the date, what shipped, and a link.</p><ul>${items}</ul>`;
+}
 
 export function escapeHtml(value) {
   return String(value)
