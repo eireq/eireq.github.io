@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
 import { fallbackHtml, headTags, pages } from "./src/seo.js";
+import { offlineWorker } from "./src/pwa/emitWorker.js";
 
 const home = pages.find((page) => page.path === "/");
 
@@ -24,7 +25,11 @@ function seoShell() {
 }
 
 export default defineConfig({
-  plugins: [vue(), seoShell()],
+  plugins: [
+    vue(),
+    seoShell(),
+    offlineWorker(fileURLToPath(new URL("./src/pwa/sw.js", import.meta.url))),
+  ],
   base: "/",
   resolve: {
     alias: {
