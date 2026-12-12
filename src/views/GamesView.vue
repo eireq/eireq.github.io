@@ -41,6 +41,11 @@
         <p>{{ t("games.hexchessText") }}</p>
       </router-link>
 
+      <router-link class="game" to="/games/actuallyworstfish">
+        <h2>actuallyworstfish</h2>
+        <p>chess, played as badly as possible. challenge it or watch two bots.</p>
+      </router-link>
+
       <router-link class="game" to="/games/racing">
         <h2>{{ t("games.racing") }}</h2>
         <p>{{ t("games.racingText") }}</p>
@@ -87,6 +92,7 @@ const picks = [
   "/games/hexo",
   "/games/connect",
   "/games/hexchess",
+  "/games/actuallyworstfish",
   "/games/racing",
   "/games/kerf",
   "/games/roof",

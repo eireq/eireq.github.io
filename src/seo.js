@@ -159,6 +159,12 @@ export const pages = [
     fallback: `<h1>hex chess</h1><p>glinski hexagonal chess. 91 cells, three bishops, nine pawns.</p>`,
   },
   {
+    path: "/games/actuallyworstfish",
+    title: "actuallyworstfish - eire",
+    description: "A chess bot that deliberately searches for the worst move. Play it or watch two AWF bots play.",
+    fallback: `<h1>actuallyworstfish</h1><p>chess, played as badly as possible. play it or watch two bots.</p>`,
+  },
+  {
     path: "/tools",
     title: "tools — eire",
     description:

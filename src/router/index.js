@@ -196,6 +196,15 @@ const router = createRouter({
       },
     },
     {
+      path: "/games/actuallyworstfish",
+      name: "game-actuallyworstfish",
+      component: () => import("../views/ActuallyWorstfishView.vue"),
+      meta: {
+        title: "actuallyworstfish - eire",
+        hideChrome: true,
+      },
+    },
+    {
       path: "/games/onion",
       name: "game-onion",
       component: () => import("../views/OnionView.vue"),

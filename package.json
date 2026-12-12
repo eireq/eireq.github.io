@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
+    "chess.js": "^1.4.0",
     "leaflet": "^1.9.4",
     "leaflet-draw": "^1.0.4",
     "markdown-it": "^15.0.3",
