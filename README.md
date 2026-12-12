@@ -188,10 +188,11 @@ npm run build
 npm run preview
 ```
 
-tests use node's own runner:
+tests live in `tests/` and use node's built-in test runner. Use Node.js 20.10 or
+newer; the test imports use JSON import attributes:
 
 ```bash
-node --test --experimental-strip-types src/**/*.test.js
+npm test
 ```
 
 ### .env
