@@ -11,6 +11,15 @@ const router = createRouter({
       meta: { title: "eire" },
     },
     {
+      path: "/eirchess",
+      name: "eirchess",
+      component: () => import("../views/EirchessView.vue"),
+      meta: {
+        title: "eirchess — a grand silly fairy chess variant",
+        hideChrome: true,
+      },
+    },
+    {
       path: "/me",
       name: "about-me",
       component: () => import("../views/AboutMeView.vue"),

@@ -41,6 +41,11 @@
         <p>{{ t("games.hexchessText") }}</p>
       </router-link>
 
+      <router-link class="game" to="/eirchess">
+        <h2>eirchess</h2>
+        <p>play a 12 × 10 fairy chess variant with princes, catapults, immobilizers, coupons, and other silly business.</p>
+      </router-link>
+
       <router-link class="game" to="/games/actuallyworstfish">
         <h2>actuallyworstfish</h2>
         <p>chess, played as badly as possible. challenge it or watch two bots.</p>
@@ -92,6 +97,7 @@ const picks = [
   "/games/hexo",
   "/games/connect",
   "/games/hexchess",
+  "/eirchess",
   "/games/actuallyworstfish",
   "/games/racing",
   "/games/kerf",

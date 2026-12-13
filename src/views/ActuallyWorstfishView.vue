@@ -4,14 +4,14 @@
       <header class="top">
         <div>
           <h1>actuallyworstfish</h1>
-          <p class="sub">a chess bot with a talent for throwing.</p>
+          <p class="sub">a chess bot with a talent for spectacularly throwing.</p>
         </div>
-        <router-link class="back" to="/games">games</router-link>
+        <router-link class="back" to="/games">go back to games</router-link>
       </header>
 
-      <div class="mode-switch" aria-label="Game mode">
-        <button type="button" :aria-pressed="mode === 'play'" @click="setMode('play')">play AWF</button>
-        <button type="button" :aria-pressed="mode === 'watch'" @click="setMode('watch')">AWF vs AWF</button>
+      <div class="mode-switch" aria-label="game mode">
+        <button type="button" :aria-pressed="mode === 'play'" @click="setMode('play')">play awf</button>
+        <button type="button" :aria-pressed="mode === 'watch'" @click="setMode('watch')">awf vs awf</button>
       </div>
 
       <p class="status" :class="{ over: gameOver }" aria-live="polite">{{ statusText }}</p>
@@ -19,28 +19,28 @@
       <div class="players">
         <div class="player" :class="{ live: game.turn() === 'w' && !gameOver }">
           <span class="piece white">♔</span>
-          <span>White<small>{{ playerLabel('w') }}</small></span>
+          <span>white<small>{{ playerLabel('w') }}</small></span>
         </div>
         <div class="player" :class="{ live: game.turn() === 'b' && !gameOver }">
           <span class="piece black">♚</span>
-          <span>Black<small>{{ playerLabel('b') }}</small></span>
+          <span>black<small>{{ playerLabel('b') }}</small></span>
         </div>
       </div>
 
       <div v-if="mode === 'play'" class="setting-row">
-        <span>Play as</span>
+        <span>play as</span>
         <div class="choice">
-          <button type="button" :aria-pressed="humanColor === 'w'" @click="setHumanColor('w')">White</button>
-          <button type="button" :aria-pressed="humanColor === 'b'" @click="setHumanColor('b')">Black</button>
+          <button type="button" :aria-pressed="humanColor === 'w'" @click="setHumanColor('w')">white</button>
+          <button type="button" :aria-pressed="humanColor === 'b'" @click="setHumanColor('b')">black</button>
         </div>
       </div>
 
       <div v-if="mode === 'watch'" class="watch-controls">
         <button type="button" :disabled="gameOver" @click="togglePause">
-          {{ paused ? 'Resume' : 'Pause' }}
+          {{ paused ? 'resume' : 'pause' }}
         </button>
         <label>
-          Pace
+          pace
           <select v-model.number="pace">
             <option :value="1400">slow</option>
             <option :value="800">steady</option>
@@ -50,20 +50,20 @@
       </div>
 
       <div class="actions">
-        <button type="button" @click="newGame">New game</button>
-        <button type="button" :disabled="!canUndo" @click="undo">Undo</button>
-        <button type="button" @click="flipped = !flipped">Flip board</button>
+        <button type="button" @click="newGame">new game</button>
+        <button type="button" :disabled="!canUndo" @click="undo">undo</button>
+        <button type="button" @click="flipped = !flipped">flip board</button>
       </div>
 
-      <div v-if="pendingPromotion" class="promote" aria-label="Choose promotion piece">
-        <span>Promote to</span>
+      <div v-if="pendingPromotion" class="promote" aria-label="choose a promotion piece">
+        <span>promote to</span>
         <button v-for="kind in ['q', 'r', 'b', 'n']" :key="kind" type="button" @click="promote(kind)">
           {{ promotionGlyph(kind) }}
         </button>
       </div>
 
       <div class="moves-head">
-        <span>Moves</span>
+        <span>moves</span>
         <span class="move-count">{{ history.length }} ply</span>
       </div>
       <ol v-if="moveRows.length" class="moves">
@@ -74,12 +74,12 @@
         </li>
         <li v-if="gameOver" class="result">{{ resultText }}</li>
       </ol>
-      <p v-else class="empty">No moves yet.</p>
+      <p v-else class="empty">no moves yet. the board is suspiciously tidy.</p>
     </aside>
 
     <main class="board-area">
       <div class="board-frame">
-        <div class="board" role="grid" aria-label="Chess board">
+        <div class="board" role="grid" aria-label="chess board">
           <button
             v-for="square in squares"
             :key="square.name"
@@ -99,7 +99,7 @@
         </div>
       </div>
       <p class="board-note">
-        {{ thinking ? 'AWF is calculating a bad idea…' : mode === 'watch' && paused ? 'Game paused' : 'Click a piece, then a square.' }}
+        {{ thinking ? 'awf is calculating a bad idea…' : mode === 'watch' && paused ? 'game paused (for a tiny break)' : 'click a piece, then a square. what could go wrong.' }}
       </p>
     </main>
   </div>
@@ -165,22 +165,22 @@ const isHumanTurn = computed(() => mode.value === "play" && game.turn() === huma
 const canUndo = computed(() => mode.value === "play" && history.value.length > 0);
 const statusText = computed(() => {
   if (gameOver.value) return resultText.value;
-  if (thinking.value) return "AWF is choosing its worst move…";
-  if (mode.value === "watch") return paused.value ? "AWF vs AWF · paused" : `AWF vs AWF · ${game.turn() === "w" ? "White" : "Black"} to blunder`;
-  return isHumanTurn.value ? "Your turn" : "AWF is up next";
+  if (thinking.value) return "awf is choosing its worst move…";
+  if (mode.value === "watch") return paused.value ? "awf vs awf · taking a breather" : `awf vs awf · ${game.turn() === "w" ? "white" : "black"} to make a dodgy move`;
+  return isHumanTurn.value ? "your turn — be a menace" : "awf is up next";
 });
 const resultText = computed(() => {
-  if (game.isCheckmate()) return `${game.turn() === "w" ? "Black" : "White"} wins by checkmate`;
-  if (game.isStalemate()) return "Draw by stalemate";
-  if (game.isThreefoldRepetition()) return "Draw by repetition";
-  if (game.isInsufficientMaterial()) return "Draw by insufficient material";
-  if (game.isDraw()) return "Draw";
-  return "Game over";
+  if (game.isCheckmate()) return `${game.turn() === "w" ? "black" : "white"} wins by checkmate, gg`;
+  if (game.isStalemate()) return "draw by stalemate — nobody has the move juice";
+  if (game.isThreefoldRepetition()) return "draw by repetition — groundhog day but chess";
+  if (game.isInsufficientMaterial()) return "draw, because neither side brought enough stuff";
+  if (game.isDraw()) return "draw";
+  return "game over";
 });
 
 function playerLabel(color) {
-  if (mode.value === "watch") return "AWF";
-  return humanColor.value === color ? "You" : "AWF";
+  if (mode.value === "watch") return "awf";
+  return humanColor.value === color ? "you" : "awf";
 }
 
 function pieceGlyph(piece) {
@@ -205,7 +205,7 @@ function squareClasses(square) {
 }
 
 function squareLabel(square) {
-  const piece = square.piece ? `${square.piece.color === "w" ? "White" : "Black"} ${square.piece.type}` : "empty";
+  const piece = square.piece ? `${square.piece.color === "w" ? "white" : "black"} ${square.piece.type}` : "empty square";
   return `${square.name}, ${piece}`;
 }
 

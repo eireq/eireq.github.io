@@ -51,10 +51,22 @@ export const pages = [
         <a href="/games/otrio">Otrio</a>
         <a href="/games/hexo">HeXO</a>
         <a href="/games/hexchess">hex chess</a>
+        <a href="/eirchess">eirchess</a>
         <a href="/jworld">jWorld</a>
         <a href="/games">games</a>
         <a href="/contact">contact</a>
       </nav>`,
+  },
+  {
+    path: "/eirchess",
+    title: "eirchess — a grand silly fairy chess variant",
+    description:
+      "play eirchess, a 12×10 fairy chess variant with custom pieces, pawn zooms, coupon promotions, the immobilizer, and dual castling.",
+    fallback: `
+      <h1>eirchess</h1>
+      <p>play eirchess on a 12×10 board. pick a piece to see its legal moves, then pick a square. play with a mate or have a silly practice rival.</p>
+      <p>includes pawn zooms, en passant, coupon promotions, the immobilizer freeze rule, two kinds of castling, and a bunch of fairy pieces.</p>
+      <p><a href="/eirchess/eirchess_master_rulebook_v1_3.md">read the complete markdown rules</a> · <a href="/eirchess/eirchess_master_rulebook_v1_3.pdf">download the pdf rules</a></p>`,
   },
   {
     path: "/me",
@@ -73,7 +85,7 @@ export const pages = [
     path: "/games",
     title: "games — eire",
     description:
-      "Browser games by eire: Onion, Lane Runner, Kerf, Roof Run, a flag quiz, daily flag, HeXO, Otrio, Go, and hex chess.",
+      "Browser games by eire: Onion, Lane Runner, Kerf, Roof Run, a flag quiz, daily flag, HeXO, Otrio, Go, hex chess, and Eirchess.",
     fallback: `
       <h1>games.</h1>
       <p>a collection of games i've made. mostly small projects, experiments, and things i thought would be funny to make.</p>
@@ -161,8 +173,8 @@ export const pages = [
   {
     path: "/games/actuallyworstfish",
     title: "actuallyworstfish - eire",
-    description: "A chess bot that deliberately searches for the worst move. Play it or watch two AWF bots play.",
-    fallback: `<h1>actuallyworstfish</h1><p>chess, played as badly as possible. play it or watch two bots.</p>`,
+    description: "a chess bot that deliberately searches for the worst move. play it or watch two awf bots make suspicious decisions.",
+    fallback: `<h1>actuallyworstfish</h1><p>chess, played as badly as possible. play it or watch two bots cause chaos.</p>`,
   },
   {
     path: "/tools",

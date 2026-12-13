@@ -24,6 +24,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/games/otrio` | Otrio, ring tic-tac-toe for 2–4 players |
 | `/games/go` | go, two players on one screen |
 | `/games/hexchess` | hex chess on Gliński's 91-cell board |
+| `/eirchess` | Eirchess, playable 12×10 grand fairy chess |
 | `/kht` | KHT bracket. anyone can watch, only i can edit |
 | `/tools` | tools |
 | `/tools/pi` | daily pi, one digit lesson per utc day |
@@ -43,7 +44,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/contact` | contact, with an email draft |
 | `/modes` | goes to https://eireq.github.io/modes |
 
-lane runner, kerf, roof run, the flag quiz, HeXO, connect, hex chess, and jWorld hide the site header and footer. go, Otrio, HeXO, connect, and hex chess have a full screen button.
+lane runner, kerf, roof run, the flag quiz, HeXO, connect, hex chess, Eirchess, and jWorld hide the site header and footer. go, Otrio, HeXO, connect, hex chess, and Eirchess have a full screen button.
 
 ## flags
 
