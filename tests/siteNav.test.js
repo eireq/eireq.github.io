@@ -9,8 +9,46 @@ const ONE_TAP = [
   "/dum",
   "/jworld",
   "/tools/pi",
+  "/pumpernickel",
   "/flagdb",
   "/games/daily",
+];
+
+const PAGES = [
+  "/me",
+  "/games",
+  "/tools",
+  "/art",
+  "/misc",
+  "/contact",
+  "/jworld",
+  "/eirchess",
+  "/games/actuallyworstfish",
+  "/games/flagquiz",
+  "/games/hexo",
+  "/games/daily",
+  "/games/onion",
+  "/games/go",
+  "/games/otrio",
+  "/games/connect",
+  "/games/hexchess",
+  "/games/racing",
+  "/games/kerf",
+  "/games/roof",
+  "/kht",
+  "/flagdb",
+  "/flagdb/weeks",
+  "/lingo",
+  "/dum",
+  "/tools/pi",
+  "/tools/periodic",
+  "/rc",
+  "/compare",
+  "/tiers",
+  "/saves",
+  "/pumpernickel",
+  "/jpol",
+  "/whats-new",
 ];
 
 test("phone menu reaches the pages people open without another index", () => {
@@ -26,4 +64,18 @@ test("phone menu reaches the pages people open without another index", () => {
     siteNav.some((entry) => entry.items?.some((item) => item.items)),
     false,
   );
+});
+
+test("the header dropdown reaches every page", () => {
+  const paths = siteNavPaths();
+
+  for (const path of PAGES) {
+    assert.ok(paths.includes(path), path);
+  }
+
+  const hrefs = siteNav.flatMap((entry) =>
+    (entry.items || []).map((item) => item.href).filter(Boolean),
+  );
+  assert.ok(hrefs.includes("https://eireq.github.io/modes"));
+  assert.ok(hrefs.includes("https://github.com/eireq"));
 });

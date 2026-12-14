@@ -100,6 +100,10 @@ export const siteKgn = {
     hexchess: "hex Quj",
     hexchessText:
       "Glinski chess. 91 Dochmey, wej SuvwI'pu', Hut mavjop.",
+    eirchess: "eirchess",
+    eirchessText: "12×10 chess. Qujmey latlh.",
+    actuallyworstfish: "actuallyworstfish",
+    actuallyworstfishText: "chess, 'ach qabqu'.",
     otrio: "Otrio",
     otrioText:
       "tic-tac-toe. wej Qebmey tIn. cha' loS QujwI'pu'.",
@@ -114,6 +118,8 @@ export const siteKgn = {
     flagDatabase: "joqwI'mey De'",
     flagDatabaseText:
       "1,700+ joqwI'mey yInej 'ej yIlegh. De', ghommey, tetlhmey je.",
+    weeks: "joqwI' Hogh",
+    weeksText: "joqwI' Hogh Hoch, ghItlh mach.",
     randomCountry: "Sep bong",
     randomCountryText:
       "joqwI'mey De'meyvo' Sep bong yIwIv.",
@@ -140,6 +146,8 @@ export const siteKgn = {
     periodic: "mI' naghmey tetlh",
     periodicText:
       "naghmey, ghom nguvmey. wa' yIwIv.",
+    pumpernickel: "pumpernickel studio",
+    pumpernickelText: "eire De'wI' yIQon. ghItlh, nay, wab, video. wa' De'.",
   },
   lingo: {
     title: "lingo.",
@@ -379,6 +387,8 @@ export const siteKgn = {
     jpol: "jPol",
     jpolText:
       "60 yu' qum qeq. compass yInoblaH.",
+    whatsNew: "chu' nuq",
+    whatsNewText: "ngugh chu', Hoch navDaq.",
     modes: "mIwmey",
     modesText: "web ngugh latlh.",
     discordBots: "Discord bots",

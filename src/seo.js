@@ -54,6 +54,12 @@ export const pages = [
         <a href="/eirchess">eirchess</a>
         <a href="/jworld">jWorld</a>
         <a href="/games">games</a>
+        <a href="/tools">tools</a>
+        <a href="/misc">misc</a>
+        <a href="/art">art</a>
+        <a href="/saves">your saves</a>
+        <a href="/games/actuallyworstfish">actuallyworstfish</a>
+        <a href="/games/connect">connect</a>
         <a href="/contact">contact</a>
       </nav>`,
   },
@@ -99,7 +105,11 @@ export const pages = [
         <a href="/games/hexo">HeXO</a>
         <a href="/games/otrio">Otrio</a>
         <a href="/games/go">go</a>
+        <a href="/games/connect">connect</a>
         <a href="/games/hexchess">hex chess</a>
+        <a href="/eirchess">eirchess</a>
+        <a href="/games/actuallyworstfish">actuallyworstfish</a>
+        <a href="/kht">KHT</a>
       </nav>`,
   },
   {
@@ -180,14 +190,18 @@ export const pages = [
     path: "/tools",
     title: "tools — eire",
     description:
-      "Tools on eire's site: a periodic table, a 500-word language builder, flag database, country tier list, random country, daily flag, daily pi, and flag compare.",
+      "Tools on eire's site: Pumpernickel Studio for .eire files, a periodic table, a 500-word language builder, flag database, country tier list, random country, daily flag, daily pi, and flag compare.",
     fallback: `
       <h1>tools.</h1>
-      <p>browse flags, pick random places, build a tiny language, and poke around the data.</p>
+      <p>browse flags, pick random places, build a tiny language, edit a .eire document, and poke around the data.</p>
       <nav>
+        <a href="/pumpernickel">pumpernickel studio</a>
         <a href="/dum">dum languag</a>
         <a href="/lingo">lingo</a>
         <a href="/flagdb">flag database</a>
+        <a href="/flagdb/weeks">flag of the week</a>
+        <a href="/saves">your saves</a>
+        <a href="/games/flagquiz">flag quiz</a>
         <a href="/tiers">country tier list</a>
         <a href="/rc">random country</a>
         <a href="/games/daily">daily flag</a>
@@ -195,6 +209,42 @@ export const pages = [
         <a href="/tools/periodic">periodic table</a>
         <a href="/compare">compare flags</a>
       </nav>`,
+  },
+  {
+    path: "/pumpernickel",
+    title: "pumpernickel studio — eire",
+    description:
+      "Pumpernickel Studio edits and opens .eire files in the browser. Text, pictures, sound, and video in one document. Nothing is uploaded.",
+    fallback: `
+      <h1>pumpernickel studio.</h1>
+      <p>open a .eire file, edit it, and save it again. the editor runs in the browser and does not upload the document.</p>
+      <p>.eire can hold headings, paragraphs, quotes, tables, code, buttons, pictures, sound, and video. a file is a zip with a manifest and document.json.</p>
+      <nav>
+        <a href="/pumpernickel/studio">open the studio</a>
+        <a href="/pumpernickel/studio?example=1">open the example</a>
+        <a href="/pumpernickel/untitled-document.eire">download untitled-document.eire</a>
+        <a href="/pumpernickel/spec">format spec</a>
+      </nav>`,
+  },
+  {
+    path: "/pumpernickel/studio",
+    title: "pumpernickel studio editor — eire",
+    description:
+      "Edit, preview, and save .eire documents in the browser. Flow pages, a free canvas, or slides. Nothing is uploaded.",
+    fallback: `
+      <h1>pumpernickel studio</h1>
+      <p>add text, pictures, sound, and video. save downloads a .eire file. open loads one back.</p>
+      <p><a href="/pumpernickel">about the format</a> · <a href="/pumpernickel/studio?example=1">open the example</a></p>`,
+  },
+  {
+    path: "/pumpernickel/spec",
+    title: "eire file format 1.0 — eire",
+    description:
+      "EIRE 1.0 file format specification. A .eire file is a zip package with a mimetype marker, manifest.json, and document.json.",
+    fallback: `
+      <h1>eire file format.</h1>
+      <p>version 1.0. a .eire file is a zip. the first entry is application/vnd.eire, then manifest.json and document.json.</p>
+      <p><a href="/pumpernickel">pumpernickel studio</a></p>`,
   },
   {
     path: "/lingo",
@@ -301,8 +351,9 @@ export const pages = [
       <p>projects that do not fit into games, tools, or art.</p>
       <nav>
         <a href="/jpol">jPol</a>
-        <a href="/politics">political preferences</a>
-        <a href="/elections">doulantese elections</a>
+        <a href="/whats-new">what's new</a>
+        <a href="https://eireq.github.io/modes">modes</a>
+        <a href="https://github.com/eireq">discord bots</a>
       </nav>`,
   },
   {

@@ -150,6 +150,7 @@ const fresh = new Set([
   "/lingo",
   "/dum",
   "/tools/periodic",
+  "/pumpernickel",
 ]);
 
 const groups = [
@@ -169,6 +170,8 @@ const groups = [
       { to: "/games/connect", title: "games.connect", text: "games.connectText" },
       { to: "/games/go", title: "games.go", text: "games.goText" },
       { to: "/games/hexchess", title: "games.hexchess", text: "games.hexchessText" },
+      { to: "/eirchess", title: "games.eirchess", text: "games.eirchessText" },
+      { to: "/games/actuallyworstfish", title: "games.actuallyworstfish", text: "games.actuallyworstfishText" },
       { to: "/games/otrio", title: "games.otrio", text: "games.otrioText" },
       { to: "/games/racing", title: "games.racing", text: "games.racingText" },
       { to: "/games/kerf", title: "games.kerf", text: "games.kerfText" },
@@ -179,10 +182,16 @@ const groups = [
   {
     title: "home.groupExplore",
     items: [
+      { to: "/pumpernickel", title: "tools.pumpernickel", text: "tools.pumpernickelText" },
       { to: "/tools/periodic", title: "tools.periodic", text: "tools.periodicText" },
       { to: "/dum", title: "tools.dum", text: "tools.dumText" },
       { to: "/lingo", title: "tools.lingo", text: "tools.lingoText" },
       { to: "/flagdb", title: "tools.flagDatabase", text: "tools.flagDatabaseText" },
+      { to: "/flagdb/weeks", title: "tools.weeks", text: "tools.weeksText" },
+      { to: "/rc", title: "tools.randomCountry", text: "tools.randomCountryText" },
+      { to: "/saves", title: "tools.saves", text: "tools.savesText" },
+      { to: "/art", title: "nav.art", text: "art.intro" },
+      { to: "/whats-new", title: "misc.whatsNew", text: "misc.whatsNewText" },
       { to: "/compare", title: "tools.compare", text: "tools.compareText" },
       { to: "/tiers", title: "tools.tierList", text: "tools.tierListText" },
       { to: "/jworld", title: "home.featJworld", text: "home.featJworldText" },

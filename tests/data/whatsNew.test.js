@@ -15,6 +15,7 @@ const PAGES = new Set([
   "/games/daily",
   "/compare",
   "/saves",
+  "/pumpernickel",
 ]);
 
 test("what's new is a newest-first list of on-site pages", () => {

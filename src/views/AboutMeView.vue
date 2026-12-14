@@ -32,6 +32,7 @@
         <li><RouterLink to="/games/otrio">{{ t("about.otrio") }}</RouterLink></li>
         <li><RouterLink to="/tools/pi">{{ t("about.pi") }}</RouterLink></li>
         <li><RouterLink to="/jworld">{{ t("about.jworld") }}</RouterLink></li>
+        <li><RouterLink to="/pumpernickel">{{ t("tools.pumpernickel") }}</RouterLink></li>
       </ul>
       <p>{{ t("about.codingText") }}</p>
       <p>{{ t("about.projectsText") }}</p>
@@ -42,7 +43,8 @@
         <RouterLink to="/games/hexchess">{{ t("about.hexchess") }}</RouterLink>,
         <RouterLink to="/games/otrio">{{ t("about.otrio") }}</RouterLink>,
         <RouterLink to="/tools/pi">{{ t("about.pi") }}</RouterLink>,
-        <RouterLink to="/jworld">{{ t("about.jworld") }}</RouterLink>.
+        <RouterLink to="/jworld">{{ t("about.jworld") }}</RouterLink>,
+        <RouterLink to="/pumpernickel">{{ t("tools.pumpernickel") }}</RouterLink>.
       </p>
       <p>
         {{ t("about.moreProjects") }}

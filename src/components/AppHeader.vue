@@ -23,14 +23,20 @@
             t(entry.label)
           }}</router-link>
           <div class="nav-sub">
-            <router-link
-              v-for="item in entry.items"
-              :key="item.to"
-              :to="item.to"
-              @click="closeMenu"
-            >
-              {{ t(item.label) }}
-            </router-link>
+            <template v-for="item in entry.items" :key="item.to || item.href">
+              <a
+                v-if="item.href"
+                :href="item.href"
+                target="_blank"
+                rel="noreferrer"
+                @click="closeMenu"
+              >
+                {{ t(item.label) }}
+              </a>
+              <router-link v-else :to="item.to" @click="closeMenu">
+                {{ t(item.label) }}
+              </router-link>
+            </template>
           </div>
         </div>
         <router-link v-else :to="entry.to" @click="closeMenu">{{

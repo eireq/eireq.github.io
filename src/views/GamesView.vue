@@ -42,13 +42,13 @@
       </router-link>
 
       <router-link class="game" to="/eirchess">
-        <h2>eirchess</h2>
-        <p>play a 12 × 10 fairy chess variant with princes, catapults, immobilizers, coupons, and other silly business.</p>
+        <h2>{{ t("games.eirchess") }}</h2>
+        <p>{{ t("games.eirchessText") }}</p>
       </router-link>
 
       <router-link class="game" to="/games/actuallyworstfish">
-        <h2>actuallyworstfish</h2>
-        <p>chess, played as badly as possible. challenge it or watch two bots.</p>
+        <h2>{{ t("games.actuallyworstfish") }}</h2>
+        <p>{{ t("games.actuallyworstfishText") }}</p>
       </router-link>
 
       <router-link class="game" to="/games/racing">

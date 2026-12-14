@@ -2,6 +2,16 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-14",
+    items: [
+      {
+        label: "pumpernickel studio",
+        to: "/pumpernickel",
+        text: "a browser editor for .eire files. text, pictures, sound, and video, saved as one file.",
+      },
+    ],
+  },
+  {
     date: "2026-12-01",
     items: [
       {

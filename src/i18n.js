@@ -149,6 +149,12 @@ export const messages = {
       connectText: "bluD!NG, Hex, TwixT, PÜNCT, Star, *Star, and Y. join the edges.",
       hexchess: "hex chess",
       hexchessText: "glinski hexagonal chess",
+      eirchess: "eirchess",
+      eirchessText:
+        "a 12 × 10 fairy chess variant with princes, catapults, immobilizers, coupons, and other silly business.",
+      actuallyworstfish: "actuallyworstfish",
+      actuallyworstfishText:
+        "chess, played as badly as possible. challenge it or watch two bots.",
       otrio: "Otrio",
       otrioText: "tic-tac-toe with three ring sizes. two to four players.",
       go: "go",
@@ -161,6 +167,8 @@ export const messages = {
       flagDatabase: "flag database",
       flagDatabaseText:
         "search and browse 1,700+ flags with details, categories, and collections.",
+      weeks: "flag of the week",
+      weeksText: "every flag of the week, with a short write-up.",
       randomCountry: "random country",
       randomCountryText:
         "random country from the flag database",
@@ -182,6 +190,32 @@ export const messages = {
       periodicText: "the elements, coloured by group. click one.",
       saves: "your saves",
       savesText: "one name for every game, and a file of what this browser remembers.",
+      pumpernickel: "pumpernickel studio",
+      pumpernickelText: "open and edit .eire files. text, pictures, sound, and video in one document.",
+    },
+    pumpernickel: {
+      title: "pumpernickel studio.",
+      lede: "open a .eire file, edit it, and save it again. the format is mine. the editor runs in this browser and does not upload the document.",
+      open: "open the studio ->",
+      openExample: "open the example ->",
+      download: "download untitled-document.eire",
+      spec: "the format spec ->",
+      specBack: "back to pumpernickel studio ->",
+      specTitle: "eire file format.",
+      specIntro: "version 1.0. this is the document other programs should follow. pumpernickel studio is one editor, not the format.",
+      specDownload: "download the markdown",
+      bread: "the name is pumpernickel. the editor will mention bread. there is no actual bread.",
+      fileTitle: "the file",
+      file1: ".eire is one document you can send to someone else. it can hold a heading, a paragraph, a quote, a table, a bit of code, a button, a picture, a sound, and a video.",
+      file2: "a document is one of three layouts. flow is a normal page. canvas is a page where you drag things around. slides is a deck, one page per slide.",
+      file3: "under the hood it is a zip. the first entry is a marker, application/vnd.eire, then a manifest and document.json. media sits in assets/. other programs can read that without knowing anything about this website. the spec is the version they should follow.",
+      editorTitle: "the editor",
+      editor1: "add something from the left. click a block to change it on the right. on a canvas or a slide, drag the block. preview hides the outlines. a button in the document only follows its link in preview, so you do not leave the page by accident.",
+      editor2: "save downloads a .eire file. open loads one back. the example on this page is a real file from the editor: a heading, some text, a video, a sound, a quote, a button, a line, and a second page that just says whoops.",
+      limitsTitle: "this version",
+      limits1: "pumpernickel studio 0.1.1 writes the zip without compression, so a big video stays big. it can still open a compressed .eire file when the browser knows how to inflate it.",
+      limits2: "there is no undo yet. to swap a picture you delete the block and add it again. if a future editor stores extra fields, this one may drop them on save. keep the original file if that matters.",
+      limits3: "nothing in the document is executed. code blocks are text. the file stays on your machine unless you download it and send it yourself.",
     },
     periodic: {
       title: "periodic table.",
@@ -448,6 +482,8 @@ export const messages = {
       jpol: "jPol",
       jpolText:
         "full or express political values quiz with a shareable compass result.",
+      whatsNew: "what's new",
+      whatsNewText: "what just shipped, with a link to each page.",
       modes: "modes",
       modesText: "another project from my collection of web experiments.",
       discordBots: "discord bots",
@@ -1320,6 +1356,12 @@ export const messages = {
       connectText: "bluD!NG, Hex, TwixT, PÜNCT, Star, *Star und Y. die ränder verbinden.",
       hexchess: "hex-schach",
       hexchessText: "glinski-schach. 91 felder, drei läufer, neun bauern.",
+      eirchess: "eirchess",
+      eirchessText:
+        "feenschach auf 12×10, mit prinzen, katapulten, einem immobilisierer, coupons und anderem unsinn.",
+      actuallyworstfish: "actuallyworstfish",
+      actuallyworstfishText:
+        "schach, so schlecht wie möglich. fordere es heraus oder sieh zwei bots zu.",
       otrio: "Otrio",
       otrioText: "tic-tac-toe mit drei ringgrößen. zwei bis vier spieler.",
       go: "go",
@@ -1332,6 +1374,8 @@ export const messages = {
       flagDatabase: "flaggendatenbank",
       flagDatabaseText:
         "durchsuche und browsen 1.700+ Flaggen mit Details, Kategorien und Sammlungen.",
+      weeks: "flagge der woche",
+      weeksText: "jede flagge der woche, mit einem kurzen text.",
       randomCountry: "zufälliges Land",
       randomCountryText:
         "würfle einen Eintrag aus dem gemeinsamen Flaggenkorpus.",
@@ -1353,6 +1397,8 @@ export const messages = {
       dumText: "lern die fünfhundert wörter, fünf herzen pro lektion.",
       periodic: "periodensystem",
       periodicText: "die elemente mit deutschen namen, farben nach gruppe.",
+      pumpernickel: "pumpernickel studio",
+      pumpernickelText: "eire-dateien öffnen und bearbeiten. text, bilder, ton und video in einem dokument.",
     },
     pi: {
       title: "tägliches pi.",
@@ -1409,6 +1455,8 @@ export const messages = {
       jpol: "jPol",
       jpolText:
         "volles oder express-wertequiz mit teilbarem kompass-ergebnis.",
+      whatsNew: "neuigkeiten",
+      whatsNewText: "was gerade dazugekommen ist, mit einem link zu jeder seite.",
       modes: "modi",
       modesText:
         "ein weiteres Projekt aus meiner Sammlung von Web-Experimenten.",
@@ -2119,6 +2167,12 @@ messages.rus = mergeMessages(messages.eng, {
     connectText: "bluD!NG, Hex, TwixT, PÜNCT, Star, *Star и Y. соедини края.",
     hexchess: "гекс-шахматы",
     hexchessText: "шахматы глинского. 91 клетка, три слона, девять пешек.",
+    eirchess: "eirchess",
+    eirchessText:
+      "сказочные шахматы 12×10: принцы, катапульты, иммобилайзер, купоны и прочая ерунда.",
+    actuallyworstfish: "actuallyworstfish",
+    actuallyworstfishText:
+      "шахматы, сыгранные как можно хуже. играй с ним или смотри двух ботов.",
     otrio: "Otrio",
     otrioText: "крестики-нолики с кольцами трёх размеров. от двух до четырёх игроков.",
     go: "го",
@@ -2131,6 +2185,8 @@ messages.rus = mergeMessages(messages.eng, {
     flagDatabase: "база флагов",
     flagDatabaseText:
       "ищи и просматривай 1700+ флагов с деталями, категориями и коллекциями.",
+    weeks: "флаг недели",
+    weeksText: "все флаги недели, с короткой заметкой.",
     randomCountry: "случайная страна",
     randomCountryText: "получи случайную страну и узнай что-нибудь новое.",
     dailyFlag: "флаг дня",
@@ -2149,6 +2205,8 @@ messages.rus = mergeMessages(messages.eng, {
     dumText: "учи пятьсот слов, пять сердец на урок.",
     periodic: "таблица элементов",
     periodicText: "элементы с русскими названиями, цвета по группам.",
+    pumpernickel: "pumpernickel studio",
+    pumpernickelText: "открывай и правь файлы .eire. текст, картинки, звук и видео в одном документе.",
   },
   pi: {
     title: "пи дня.",
@@ -2205,6 +2263,8 @@ messages.rus = mergeMessages(messages.eng, {
     jpol: "jPol",
     jpolText:
       "полная или короткая викторина ценностей с результатом на компасе.",
+    whatsNew: "что нового",
+    whatsNewText: "что только что появилось, со ссылкой на каждую страницу.",
     modes: "режимы",
     modesText: "ещё один проект из моей коллекции веб-экспериментов.",
     discordBots: "боты Discord",

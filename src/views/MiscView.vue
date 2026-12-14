@@ -12,6 +12,11 @@
         <p>{{ t("misc.jpolText") }}</p>
       </router-link>
 
+      <router-link class="misc-piece" to="/whats-new">
+        <h2>{{ t("misc.whatsNew") }}</h2>
+        <p>{{ t("misc.whatsNewText") }}</p>
+      </router-link>
+
       <a
         class="misc-piece"
         href="https://eireq.github.io/modes"

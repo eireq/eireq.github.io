@@ -14,6 +14,8 @@ export const siteNav = [
       { label: "games.otrio", to: "/games/otrio" },
       { label: "games.connect", to: "/games/connect" },
       { label: "games.hexchess", to: "/games/hexchess" },
+      { label: "games.eirchess", to: "/eirchess" },
+      { label: "games.actuallyworstfish", to: "/games/actuallyworstfish" },
       { label: "games.racing", to: "/games/racing" },
       { label: "games.kerf", to: "/games/kerf" },
       { label: "games.roof", to: "/games/roof" },
@@ -24,7 +26,9 @@ export const siteNav = [
     label: "nav.tools",
     to: "/tools",
     items: [
+      { label: "tools.pumpernickel", to: "/pumpernickel" },
       { label: "tools.flagDatabase", to: "/flagdb" },
+      { label: "tools.weeks", to: "/flagdb/weeks" },
       { label: "tools.lingo", to: "/lingo" },
       { label: "tools.dum", to: "/dum" },
       { label: "tools.pi", to: "/tools/pi" },
@@ -40,14 +44,19 @@ export const siteNav = [
   {
     label: "nav.misc",
     to: "/misc",
-    items: [{ label: "misc.jpol", to: "/jpol" }],
+    items: [
+      { label: "misc.jpol", to: "/jpol" },
+      { label: "misc.whatsNew", to: "/whats-new" },
+      { label: "misc.modes", href: "https://eireq.github.io/modes" },
+      { label: "misc.discordBots", href: "https://github.com/eireq" },
+    ],
   },
   { label: "nav.contact", to: "/contact" },
 ];
 
 export function siteNavPaths(nav = siteNav) {
   return nav.flatMap((entry) => [
-    entry.to,
-    ...(entry.items || []).map((item) => item.to),
+    ...(entry.to ? [entry.to] : []),
+    ...(entry.items || []).flatMap((item) => (item.to ? [item.to] : [])),
   ]);
 }

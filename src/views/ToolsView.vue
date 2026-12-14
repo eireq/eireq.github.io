@@ -7,6 +7,11 @@
     </p>
 
     <section class="tools">
+      <router-link class="tool" to="/pumpernickel">
+        <h2>{{ t("tools.pumpernickel") }}</h2>
+        <p>{{ t("tools.pumpernickelText") }}</p>
+      </router-link>
+
       <router-link class="tool" to="/dum">
         <h2>{{ t("tools.dum") }}</h2>
         <p>{{ t("tools.dumText") }}</p>
@@ -20,6 +25,11 @@
       <router-link class="tool" to="/flagdb">
         <h2>{{ t("tools.flagDatabase") }}</h2>
         <p>{{ t("tools.flagDatabaseText") }}</p>
+      </router-link>
+
+      <router-link class="tool" to="/flagdb/weeks">
+        <h2>{{ t("tools.weeks") }}</h2>
+        <p>{{ t("tools.weeksText") }}</p>
       </router-link>
 
       <router-link class="tool" to="/rc">

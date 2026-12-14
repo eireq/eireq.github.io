@@ -50,6 +50,27 @@ const router = createRouter({
       meta: { title: "periodic table - eire" },
     },
     {
+      path: "/pumpernickel",
+      name: "pumpernickel",
+      component: () => import("../views/PumpernickelView.vue"),
+      meta: { title: "pumpernickel studio - eire" },
+    },
+    {
+      path: "/pumpernickel/studio",
+      name: "pumpernickel-studio",
+      component: () => import("../views/PumpernickelStudioView.vue"),
+      meta: {
+        title: "pumpernickel studio",
+        hideChrome: true,
+      },
+    },
+    {
+      path: "/pumpernickel/spec",
+      name: "pumpernickel-spec",
+      component: () => import("../views/PumpernickelSpecView.vue"),
+      meta: { title: "eire file format - eire" },
+    },
+    {
       path: "/lingo",
       name: "lingo",
       component: () => import("../views/LingoView.vue"),
