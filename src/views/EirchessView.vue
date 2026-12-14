@@ -31,6 +31,9 @@
         <button type="button" @click="showSetup = true">new game</button>
         <button type="button" :disabled="!canUndo" @click="undo">undo</button>
         <button type="button" @click="flipped = !flipped">flip board</button>
+        <button type="button" :aria-pressed="showLabels" @click="showLabels = !showLabels">
+          {{ showLabels ? "hide names" : "piece names" }}
+        </button>
         <button type="button" @click="showRules = !showRules">
           {{ showRules ? "hide rules" : "rules" }}
         </button>
@@ -46,8 +49,8 @@
         <p><strong>castling:</strong> the king can castle left with the rook or right with the chancellor, as long as the route is clear and safe.</p>
         <p>no legal moves means checkmate or stalemate-freeze. oops.</p>
         <div class="rulebook-links">
-          <a href="/eirchess/eirchess_master_rulebook_v1_3.md" download>markdown rules</a>
-          <a href="/eirchess/eirchess_master_rulebook_v1_3.pdf" download>pdf rules</a>
+          <button type="button" @click="setRulebook('md')">read the rulebook</button>
+          <button type="button" @click="setRulebook('pdf')">open the pdf</button>
         </div>
       </div>
 
@@ -57,8 +60,8 @@
           v-for="kind in pendingPromotion.choices"
           :key="kind"
           type="button"
-          :aria-label="pieceName(kind)"
-          :title="pieceName(kind)"
+          :aria-label="pieceLabel(kind)"
+          :title="pieceLabel(kind)"
           @click="choosePromotion(kind)"
         >
           <EirchessPiece :kind="kind" :name="pieceName(kind)" :side="position.turn === 'w' ? 'white' : 'black'" />
@@ -94,7 +97,7 @@
 
       <p class="notation-note">
         pieces use s.p.l.a.t. notation. basically fancy move stickers.
-        <a href="/eirchess/eirchess_master_rulebook_v1_3.md" download>read all the rules ↗</a>
+        <button type="button" @click="setRulebook('md')">read all the rules</button>
       </p>
     </aside>
 
@@ -121,6 +124,10 @@
                 :name="pieceName(square.piece.kind)"
                 :side="square.piece.side === 'n' ? 'stone' : square.piece.side === 'w' ? 'white' : 'black'"
               />
+              <span v-if="showLabels" class="piece-tag">
+                <b>{{ pieceName(square.piece.kind) }}</b>
+                <small>{{ pieceBlurb(square.piece.kind) }}</small>
+              </span>
             </span>
             <span v-if="square.target && !square.piece" class="target-dot"></span>
           </button>
@@ -159,14 +166,26 @@
         </form>
       </div>
     </Teleport>
+
+    <Teleport v-if="shell" :to="shell">
+      <EirchessRulebook
+        v-if="rulebook"
+        :format="rulebook"
+        @close="setRulebook(null)"
+        @format="setRulebook"
+      />
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onUnmounted, reactive, ref } from "vue";
+import { computed, nextTick, onUnmounted, reactive, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import EirchessPiece from "@/components/EirchessPiece.vue";
+import EirchessRulebook from "@/games/eirchess/Rulebook.vue";
 import FullscreenButton from "@/games/FullscreenButton.vue";
 import { useFullscreen } from "@/games/fullscreen.js";
+import { rulebookFormat } from "@/games/eirchess/rulebook.js";
 import {
   analyze,
   applyMove,
@@ -182,6 +201,8 @@ import {
   startPosition,
 } from "@/games/eirchess/logic.js";
 
+const route = useRoute();
+const router = useRouter();
 const shell = ref(null);
 const full = useFullscreen(shell);
 const positionList = ref([startPosition()]);
@@ -191,6 +212,29 @@ const selected = ref(null);
 const flipped = ref(false);
 const showSetup = ref(false);
 const showRules = ref(false);
+const rulebook = ref(rulebookFormat(route.query.rules));
+
+watch(
+  () => route.query.rules,
+  (value) => {
+    const format = rulebookFormat(value);
+    rulebook.value = format;
+    if (format) showSetup.value = false;
+  },
+);
+
+function setRulebook(format) {
+  const next = rulebookFormat(format);
+  const current = rulebookFormat(route.query.rules);
+  rulebook.value = next;
+  if (next) showSetup.value = false;
+  if (current === next) return;
+  const query = { ...route.query };
+  if (next) query.rules = next;
+  else delete query.rules;
+  router.replace({ query });
+}
+const showLabels = ref(false);
 const pendingPromotion = ref(null);
 const resigned = ref(null);
 const thinking = ref(false);
@@ -288,29 +332,39 @@ function playerLabel(side) {
   return side === position.value.turn && !over.value ? "to move" : "player";
 }
 
+const PIECE_INFO = {
+  amazon: ["amazon", "knight+queen"],
+  queen: ["queen", "rook+bishop"],
+  chancellor: ["chancellor", "rook+knight"],
+  prince: ["prince", "5×5 leap"],
+  archbishop: ["archbishop", "bishop+knight"],
+  immobilizer: ["immobilizer", "queen, freeze"],
+  rook: ["rook", "straight"],
+  nightrider: ["nightrider", "knight rider"],
+  catapult: ["catapult", "hop+slide"],
+  grasshopper: ["grasshopper", "hop over"],
+  bishop: ["bishop", "diagonal"],
+  knight: ["knight", "2×1 leap"],
+  camel: ["camel", "3×1 leap"],
+  zebra: ["zebra", "3×2 leap"],
+  wazir: ["wazir", "1 straight"],
+  ferz: ["ferz", "1 diagonal"],
+  pawn: ["pawn", "zoom+nab"],
+  king: ["king", "any 1"],
+  dummy: ["dummy", "stone pillar"],
+};
+
 function pieceName(kind) {
-  const names = {
-    amazon: "amazon",
-    queen: "queen",
-    chancellor: "chancellor",
-    prince: "prince",
-    archbishop: "archbishop",
-    immobilizer: "immobilizer",
-    rook: "rook",
-    nightrider: "nightrider",
-    catapult: "catapult",
-    grasshopper: "grasshopper",
-    bishop: "bishop",
-    knight: "knight",
-    camel: "camel",
-    zebra: "zebra",
-    wazir: "wazir",
-    ferz: "ferz",
-    pawn: "pawn",
-    king: "king",
-    dummy: "dummy",
-  };
-  return names[kind] || "piece";
+  return PIECE_INFO[kind]?.[0] || "piece";
+}
+
+function pieceBlurb(kind) {
+  return PIECE_INFO[kind]?.[1] || "";
+}
+
+function pieceLabel(kind) {
+  const name = pieceName(kind);
+  return showLabels.value ? `${name} — ${pieceBlurb(kind)}` : name;
 }
 
 function squareClasses(square) {
@@ -335,7 +389,7 @@ function squareClasses(square) {
 function squareLabel(square) {
   if (square.piece) {
     const side = square.piece.side === "n" ? "neutral" : sideName(square.piece.side);
-    return `${square.name}, ${side} ${pieceName(square.piece.kind)}`;
+    return `${square.name}, ${side} ${pieceLabel(square.piece.kind)}`;
   }
   return square.coupon ? `${square.name}, unclaimed coupon` : `${square.name}, empty square`;
 }
@@ -508,6 +562,7 @@ function startGame() {
   flipped.value = draft.mode === "practice" && draft.human === "b";
   showRules.value = false;
   showSetup.value = false;
+  setRulebook(null);
   queueBot();
 }
 
@@ -515,6 +570,7 @@ function beginSetup() {
   cancelBot();
   draft.mode = mode.value;
   draft.human = human.value;
+  setRulebook(null);
   showSetup.value = true;
 }
 
@@ -524,6 +580,10 @@ function closeSetup() {
 }
 
 function onKey(event) {
+  if (rulebook.value) {
+    if (event.key === "Escape") setRulebook(null);
+    return;
+  }
   if (event.target?.tagName === "INPUT" || event.target?.tagName === "TEXTAREA") return;
   if (event.key === "ArrowLeft") {
     event.preventDefault();
@@ -546,6 +606,7 @@ onUnmounted(() => {
 
 <style scoped>
 .eir-game {
+  position: relative;
   height: 100dvh;
   display: grid;
   grid-template-columns: 310px minmax(0, 1fr);
@@ -602,9 +663,18 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .rules { display: grid; gap: 8px; max-height: 38vh; margin-bottom: 12px; overflow: auto; color: #aaa; font-size: 12px; line-height: 1.5; }
 .rules p { margin: 0; }
 .rules strong { color: #eee; }
-.rulebook-links { display: flex; gap: 14px; padding-top: 4px; }
-.rulebook-links a, .notation-note a { color: #aaa; text-underline-offset: 3px; }
-.rulebook-links a:hover, .notation-note a:hover { color: #fff; }
+.rulebook-links { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 4px; }
+.rulebook-links button, .notation-note button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rulebook-links button:hover, .notation-note button:hover { border: 0; color: #fff; }
 
 .promote { align-items: center; max-height: 150px; margin: -2px 0 12px; padding: 7px; overflow: auto; border: 1px solid #777; }
 .promote > span { width: 100%; color: #aaa; font-size: 12px; }
@@ -638,8 +708,38 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .square.frozen { box-shadow: inset 0 0 0 2px #7591a1; }
 .square.coupon-square { background-color: #aea171; }
 .coupon { position: absolute; color: #514927; font-size: clamp(11px, 2vmin, 20px); font-weight: 700; opacity: .8; }
-.piece { z-index: 1; display: grid; width: 82%; height: 84%; place-items: center; pointer-events: none; }
+.piece { position: relative; z-index: 1; display: grid; width: 82%; height: 84%; place-items: center; pointer-events: none; }
 .piece :deep(.eir-piece) { width: 100%; height: 100%; }
+.piece-tag {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: 122%;
+  padding: 1px 2px;
+  background: #fff;
+  color: #111;
+  line-height: 1.02;
+  text-align: center;
+  pointer-events: none;
+  translate: -50% 0;
+  box-shadow: 0 0 0 1px #111;
+}
+.piece-tag b,
+.piece-tag small {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.piece-tag b { font-size: clamp(5px, 1.15vmin, 10px); }
+.piece-tag small { color: #333; font-size: clamp(4.5px, 0.95vmin, 8px); }
 .coordinate { position: absolute; z-index: 2; font-size: clamp(7px, 1.1vmin, 12px); font-weight: 700; line-height: 1; opacity: .72; pointer-events: none; }
 .coordinate.rank { top: 3px; left: 4px; }
 .coordinate.file { right: 4px; bottom: 3px; }
