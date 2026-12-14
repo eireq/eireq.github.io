@@ -17,7 +17,7 @@ export const whatsNew = [
       {
         label: "periodic table",
         to: "/tools/periodic",
-        text: "118 elements. search them, filter by group, and read the details.",
+        text: "elements through 200. search them, filter by group, and read the details.",
       },
       {
         label: "kerf",

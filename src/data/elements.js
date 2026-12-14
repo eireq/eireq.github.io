@@ -1,17 +1,19 @@
 // the periodic table. add an element by appending a line to `elements`.
 //
 // on the main grid. 119 sits on period 8, group 1:
-//   e(119, "Uue", "Ununennium", "[315]", "alkali", 8, 1, "unknown"),
+//   e(119, "Uue", "Ununennium", "[303]", "alkali", 8, 1, "unknown", "[Og] 8s1"),
 //
 // on a row under the table, when it has no group yet. a series name that
-// is not listed in `series` still gets its own row:
-//   f(121, "Ubu", "Unbiunium", "[320]", "unknown", "superactinide", "unknown"),
+// is not listed in `series` still gets its own row. period in `extra` is
+// only for the detail panel; leave group unset or it joins the grid:
+//   f(121, "Ubu", "Unbiunium", "[305]", "superactinide", "superactinide", "unknown", "[Og] 8s2 5g1", { block: "g", period: 8 }),
 //
 // e(z, symbol, name, mass, category, period, group, state, config, extra)
 // f(z, symbol, name, mass, category, series, state, config, extra)
 //
 // category: hydrogen, alkali, alkaline, transition, postTransition,
-//           metalloid, nonmetal, halogen, noble, lanthanide, actinide, unknown
+//           metalloid, nonmetal, halogen, noble, lanthanide, actinide,
+//           superactinide, ultraf, unknown
 // state: solid, liquid, gas, unknown
 //
 // a mass in brackets is the mass number of the longest-lived isotope.
@@ -21,7 +23,13 @@
 // extra may also set block ("s", "p", "d", "f", "g").
 // colours for a new group go in `categories`.
 // to name a detached row, or slide it sideways, add it to `series`.
-// column 3 lines the row up under scandium.
+// column 3 lines a short row up under scandium.
+// an 18-element row uses column 1 so it fills groups 1–18.
+//
+// 119–200 are filled by `predictedFrom119()`. period 8 keeps an 18-column
+// row: 119–120 in groups 1–2, 153–162 in groups 3–12, 163–168 in groups
+// 13–18. 121–138 (5g) and 139–152 (6f) sit on rows underneath. period 9
+// starts with 169–170, then 171–188 (6g) and 189–200 (7f) on further rows.
 
 export const categories = {
   hydrogen: { color: "#8ec84e", ink: "#14200c" },
@@ -35,12 +43,18 @@ export const categories = {
   nonmetal: { color: "#f3e46c", ink: "#221e08" },
   halogen: { color: "#9ed4ee", ink: "#101c24" },
   noble: { color: "#f5f0c4", ink: "#221e10" },
+  superactinide: { color: "#e07a3d", ink: "#24140c" },
+  ultraf: { color: "#6d7fd0", ink: "#10131f" },
   unknown: { color: "#5c5c5c", ink: "#f4f4f4" },
 };
 
 export const series = [
   { id: "lanthanide", label: "lanthanides", mark: "*", anchor: 57, startColumn: 3 },
   { id: "actinide", label: "actinides", mark: "**", anchor: 89, startColumn: 3 },
+  { id: "superactinide", label: "5g superactinides", mark: "†", startColumn: 1 },
+  { id: "hexaf", label: "6f ultralanthanides", mark: "‡", startColumn: 3 },
+  { id: "hexag", label: "6g superactinides", mark: "§", startColumn: 1 },
+  { id: "septf", label: "7f ultralanthanides", mark: "¶", startColumn: 3 },
 ];
 
 function finish(base, config, extra) {
@@ -74,6 +88,147 @@ function f(z, symbol, name, mass, category, seriesId, state, config, extra) {
     config,
     extra,
   );
+}
+
+// IUPAC systematic names. "enn" loses an n before "nil", and "bi"/"tri"
+// lose an i before "ium". the symbol uses the root letters before that.
+const SYSTEMATIC_ROOTS = ["nil", "un", "bi", "tri", "quad", "pent", "hex", "sept", "oct", "enn"];
+const SYSTEMATIC_LETTERS = ["n", "u", "b", "t", "q", "p", "h", "s", "o", "e"];
+
+function systematicName(z) {
+  const digits = [...String(z)].map(Number);
+  const roots = digits.map((digit) => SYSTEMATIC_ROOTS[digit]);
+  for (let index = 0; index < roots.length - 1; index += 1) {
+    if (roots[index] === "enn" && roots[index + 1] === "nil") roots[index] = "en";
+  }
+  let body = `${roots.join("")}ium`.replace(/biium$/, "bium").replace(/triium$/, "trium");
+  const name = body.charAt(0).toUpperCase() + body.slice(1);
+  const symbol =
+    SYSTEMATIC_LETTERS[digits[0]].toUpperCase() +
+    digits.slice(1).map((digit) => SYSTEMATIC_LETTERS[digit]).join("");
+  return { name, symbol };
+}
+
+// mass number for 184 neutrons, the shell used for the island of stability.
+// not a measured atomic weight.
+function shellMass(z) {
+  return `[${z + 184}]`;
+}
+
+function placePredicted(z, symbol, name, mass, period9) {
+  if (z <= 120) {
+    return e(
+      z,
+      symbol,
+      name,
+      mass,
+      z === 119 ? "alkali" : "alkaline",
+      8,
+      z - 118,
+      "unknown",
+      `[Og] 8s${z - 118}`,
+    );
+  }
+  if (z <= 138) {
+    return f(
+      z,
+      symbol,
+      name,
+      mass,
+      "superactinide",
+      "superactinide",
+      "unknown",
+      `[Og] 8s2 5g${z - 120}`,
+      { block: "g", period: 8 },
+    );
+  }
+  if (z <= 152) {
+    return f(
+      z,
+      symbol,
+      name,
+      mass,
+      "ultraf",
+      "hexaf",
+      "unknown",
+      `[Og] 8s2 5g18 6f${z - 138}`,
+      { block: "f", period: 8 },
+    );
+  }
+  if (z <= 162) {
+    return e(
+      z,
+      symbol,
+      name,
+      mass,
+      "transition",
+      8,
+      z - 150,
+      "unknown",
+      `[Og] 8s2 5g18 6f14 7d${z - 152}`,
+    );
+  }
+  if (z <= 168) {
+    const category = z < 167 ? "postTransition" : z === 167 ? "halogen" : "noble";
+    return e(
+      z,
+      symbol,
+      name,
+      mass,
+      category,
+      8,
+      z - 150,
+      "unknown",
+      `[Og] 8s2 5g18 6f14 7d10 8p${z - 162}`,
+    );
+  }
+  if (z <= 170) {
+    return e(
+      z,
+      symbol,
+      name,
+      mass,
+      z === 169 ? "alkali" : "alkaline",
+      9,
+      z - 168,
+      "unknown",
+      `[${period9}] 9s${z - 168}`,
+    );
+  }
+  if (z <= 188) {
+    return f(
+      z,
+      symbol,
+      name,
+      mass,
+      "superactinide",
+      "hexag",
+      "unknown",
+      `[${period9}] 9s2 6g${z - 170}`,
+      { block: "g", period: 9 },
+    );
+  }
+  return f(
+    z,
+    symbol,
+    name,
+    mass,
+    "ultraf",
+    "septf",
+    "unknown",
+    `[${period9}] 9s2 6g18 7f${z - 188}`,
+    { block: "f", period: 9 },
+  );
+}
+
+function predictedFrom119() {
+  const period9 = systematicName(168).symbol;
+  const out = [];
+  for (let z = 119; z <= 200; z += 1) {
+    const { name, symbol } = systematicName(z);
+    out.push(placePredicted(z, symbol, name, shellMass(z), period9));
+  }
+  return out;
 }
 
 export const elements = [
@@ -195,15 +350,7 @@ export const elements = [
   e(116, "Lv", "Livermorium", "[293]", "postTransition", 7, 16, "unknown", "[Rn] 5f14 6d10 7s2 7p4"),
   e(117, "Ts", "Tennessine", "[294]", "halogen", 7, 17, "unknown", "[Rn] 5f14 6d10 7s2 7p5"),
   e(118, "Og", "Oganesson", "[294]", "noble", 7, 18, "unknown", "[Rn] 5f14 6d10 7s2 7p6"),
-  e(119, "Ft", "Fitlerium", [315], "alkali", 8, 1, ";)", "[Og] 8s1"),
-  e(120, "Bs", "Bratislavium", [300], "alkalineEarth", 8, 2, ";)", "[Og] 8s2"),
-  e(121, "Sy", "Synagogium", [320], "superactinide", 8, 3, ";)", "[Og] 8s2 5g1"),
-  e(122, "Bx", "Botoxine", [321], "superactinide", "synagogide", ";)", "[Og] 8s2 5g2"),
-  e(123, "Et", "Electrotungium", [325], "superactinide", "synagogide", ";)", "[Og] 8s2 5g3"),
-  e(124, "Fi", "forgor sry", [330], "superactinide", "synagogide", ";)", "[Og] 8s2 5g4"),
-  e(125, "Kd", "yep forgot", [332], "superactinide", "synagogide", ";)", "[Og] 8s2 5g5"),
-  e(126, "Kh", "hmm", [334], "superactinide", "synagogide", ";)", "[Og] 8s2 5g6"),
-  e(127, "Ubs", "Unbiseptium", [337], "superactinide", "synagogide", ";)", "[Og] 8s2 5g7"),
+  ...predictedFrom119(),
 ];
 
 export function categoryOf(element) {
@@ -213,7 +360,15 @@ export function categoryOf(element) {
 export function blockOf(element) {
   if (element.block) return element.block;
   if (element.z === 2) return "s";
-  if (element.series === "lanthanide" || element.series === "actinide") return "f";
+  if (
+    element.series === "lanthanide" ||
+    element.series === "actinide" ||
+    element.series === "hexaf" ||
+    element.series === "septf"
+  ) {
+    return "f";
+  }
+  if (element.series === "superactinide" || element.series === "hexag") return "g";
   const group = element.group;
   if (group === 1 || group === 2) return "s";
   if (group >= 3 && group <= 12) return "d";

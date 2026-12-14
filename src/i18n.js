@@ -185,7 +185,7 @@ export const messages = {
     },
     periodic: {
       title: "periodic table.",
-      intro: "element names follow the language menu. the usual group colors. click one.",
+      intro: "element names follow the language menu. the usual group colors. 119 to 200 are predicted. click one.",
       search: "name, symbol, or number",
       hint: "click an element.",
       none: "nothing matches.",
@@ -221,11 +221,17 @@ export const messages = {
         noble: "noble gases",
         lanthanide: "lanthanides",
         actinide: "actinides",
+        superactinide: "superactinides",
+        ultraf: "ultralanthanides",
         unknown: "unknown",
       },
       series: {
         lanthanide: "lanthanides",
         actinide: "actinides",
+        superactinide: "5g superactinides",
+        hexaf: "6f ultralanthanides",
+        hexag: "6g superactinides",
+        septf: "7f ultralanthanides",
       },
     },
     lingo: {
