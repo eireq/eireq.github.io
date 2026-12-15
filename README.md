@@ -48,7 +48,7 @@ lane runner, kerf, roof run, the flag quiz, HeXO, connect, hex chess, Eirchess, 
 
 ## flags
 
-everything flag-related reads `src/assets/master_flags.json`: 1,755 records of countries, territories, subdivisions, historical flags, organizations, and a few collections (soviet, revolutionary, pan-arab, pride, and so on). the database list loads a slimmer copy, `src/assets/flag_index.json`, so it opens faster.
+everything flag-related reads `src/flags/master_flags.json`: 1,755 records of countries, territories, subdivisions, historical flags, organizations, and a few collections (soviet, revolutionary, pan-arab, pride, and so on). the database list loads a slimmer copy, `src/flags/flag_index.json`, so it opens faster.
 
 - **flag pages** pull the colors out of the svg, show dates, ratio, and designer when the record has them, grab a wikipedia summary, and list similar flags. click a color to find it in the database.
 - **daily flag** is one country per utc day, six guesses. the streak lives in your browser, and missing a day puts it back to 0. you can copy the result as text or as a little image.
@@ -68,15 +68,15 @@ everything flag-related reads `src/assets/master_flags.json`: 1,755 records of c
 
 ### lane runner
 
-endless 4-lane dodging on a canvas. arrows or A/D to switch lanes, `p` to pause, esc to leave. score is distance, overtakes, and top speed. global and weekly top 50. the optional audio is in `public/games/racing/assets/`, and setup notes are in [`src/games/racing/README.md`](src/games/racing/README.md).
+endless 4-lane dodging on a canvas. arrows or A/D to switch lanes, `p` to pause, esc to leave. score is distance, overtakes, and top speed. global and weekly top 50. the optional audio is in `public/racing/assets/`, and setup notes are in [`src/racing/README.md`](src/racing/README.md).
 
 ### kerf
 
-`/games/kerf`. hold to climb, let go to drop, and stay off the rock. the cave gets narrower and the turns get sharper. score is distance. six modes, each with its own global and weekly top 50: normal, slow (same cave, the gap closes later), glide (the gap closes like normal, and you fly slower), flip (hold to drop, let go to climb), narrow (the gap starts tight and stays there), and random (a new set of turns every run, and the gap still closes). achievements stay on this device. same name as the other games. `/games/cave` still opens it. if the boards already exist, run [`src/games/run/supabase.sql`](src/games/run/supabase.sql) again. that renames the old cave rows and lets the extra modes save.
+`/games/kerf`. hold to climb, let go to drop, and stay off the rock. the cave gets narrower and the turns get sharper. score is distance. six modes, each with its own global and weekly top 50: normal, slow (same cave, the gap closes later), glide (the gap closes like normal, and you fly slower), flip (hold to drop, let go to climb), narrow (the gap starts tight and stays there), and random (a new set of turns every run, and the gap still closes). achievements stay on this device. same name as the other games. `/games/cave` still opens it. if the boards already exist, run [`src/run/supabase.sql`](src/run/supabase.sql) again. that renames the old cave rows and lets the extra modes save.
 
 ### roof run
 
-`/games/roof`. the roofs scroll toward you. space, click, or tap to jump. two modes, each with its own global and weekly top 50. endurance keeps the roof sizes and the gaps where they are, so the run is about lasting. short makes the roofs shrink and the gaps widen until the jumps are tight, then holds there. most roofs sit level or lower. a higher roof still has a lip, so jumping late means you hit it. score is distance. if the boards already exist, run [`src/games/run/supabase.sql`](src/games/run/supabase.sql) again so short can save.
+`/games/roof`. the roofs scroll toward you. space, click, or tap to jump. two modes, each with its own global and weekly top 50. endurance keeps the roof sizes and the gaps where they are, so the run is about lasting. short makes the roofs shrink and the gaps widen until the jumps are tight, then holds there. most roofs sit level or lower. a higher roof still has a lip, so jumping late means you hit it. score is distance. if the boards already exist, run [`src/run/supabase.sql`](src/run/supabase.sql) again so short can save.
 
 ### Otrio
 
@@ -120,7 +120,7 @@ phrases are extra swaps and they win over the word list. the longer phrase wins.
 
 it stays in this browser as `eireLingo`. download it as json and import it later. "fill the blanks" invents a placeholder for anything you have not named, and leaves the ones you wrote.
 
-dum languag is the featured language on that page. loading it asks first if the browser already has one. the words and sentences are [`src/data/dum-languag.lingo.json`](src/data/dum-languag.lingo.json).
+dum languag is the featured language on that page. loading it asks first if the browser already has one. the words and sentences are [`src/dum/dum-languag.lingo.json`](src/dum/dum-languag.lingo.json).
 
 ## dum languag
 
@@ -218,9 +218,9 @@ run these in the supabase SQL editor:
 
 | what | script |
 | --- | --- |
-| lane runner and flag quiz scores | `src/games/racing/supabase.sql` |
-| kerf and roof run scores | `src/games/run/supabase.sql` |
-| KHT bracket | `src/games/kht/supabase.sql` |
+| lane runner and flag quiz scores | `src/racing/supabase.sql` |
+| kerf and roof run scores | `src/run/supabase.sql` |
+| KHT bracket | `src/kht/supabase.sql` |
 | jWorld | `src/jworld/supabase.sql`, then `src/jworld/supabase_improve.sql` |
 
 the flag quiz leaderboard reads `flag_quiz_best` from the racing script. if your tables are from an older run, run the function at the bottom of that script again. until you do, the page sorts the latest 1,000 rows itself.
@@ -250,31 +250,55 @@ magic links go back to wherever they were requested. one sent from localhost onl
 
 ## where things are
 
+every site is a folder under `src/`, named after it, holding everything that site owns:
+its page, its logic, its data, and its styles. tests mirror the same folders.
+
 ```
 src/
   App.vue                 header, page, footer
   i18n.js                 languages and the joke filters
-  locales/                german and russian
-  router/index.js
-  views/                  one file per page
+  markdown.js             the markdown + table renderer the docs pages share
+  locales/                german, russian, klingon, slovak
+  router/index.js         every route, one line per page
+  siteNav.js              what the header shows
+
+  home/                   the landing page, its today strip, chaotic destinations
+  views/                  the site's own pages: about, art, contact, games, tools, misc
   components/             header and footer
-  data/                   flags, daily flag, flag of the week, daily pi, tier list, jPol, lingo, share cards
-  games/onion/            onion logic, fairness, ranks, daily streak (`eireDailyOnion`)
-  assets/master_flags.json
-  assets/flag_index.json  the slim copy for the database list
-  games/fullscreen.js     the full screen button
-  games/racing/           lane runner, audio, leaderboard
-  games/run/              kerf and roof run, shared board
-  games/go/               board, captures, scoring
-  games/otrio/            ring rules
-  games/hexo/             rules, grids, bot, together mode
-  games/connect/          all seven connect games and the bot
-  games/hexchess/         board and moves
-  games/kht/              bracket
+  shared/                 used by many sites:
+    profile.js              the name every game uses
+    shareCard.js            copy-as-image
+    flagImageCache.js       preloaded flag images
+    flagQuizRanks.js        ranking a quiz board
+    fullscreen.js, FullscreenButton.vue, clock.js
+    gameDb.js, db.js, config.js   the shared leaderboard client
+
+  flags/                  the flag corpus and every page built on it
+    master_flags.json       every flag record
+    flag_index.json         the slim copy for the database list
+    flags.js                the accessor: load, filter, answers, colors
+    database, weeks, detail, compare, tier list, random country
+  eirchess/               the board, pieces, logic, rulebook
+  hexo/ connect/ go/ otrio/ hexchess/     one folder per board game
+  onion/ run/ racing/ awf/               one folder per arcade or action game
+                          run/ is kerf + roof run, which share a board
+  flagquiz/               the flag quiz (and its devtools guard)
+  dailyflag/              daily flag
+  pi/ lingo/ dum/ periodic/ jpol/ kht/ saves/ whatsnew/
   jworld/                 map, borders, country fields, supabase
-public/404.html           sends github pages 404s back into the app
-public/og.png             the link preview image
+  pumpernickel/           studio, the .eire package format, the spec page
+
+public/                   served at the site root, one folder per site:
+  eirchess/                 the rulebook .md and .pdf
+  pumpernickel/             untitled-document.eire
+  racing/                   optional lane runner music
+  data/                     jWorld's geojson outlines
+  icons/                     the pwa icons
 ```
+
+`public/` paths are real urls, so `/eirchess/eirchess_master_rulebook_v1_3.pdf` and
+`/pumpernickel/untitled-document.eire` keep working. the folder layout under `src/` is
+independent of the routes, so moving a site between folders never changes its url.
 
 ## contact
 

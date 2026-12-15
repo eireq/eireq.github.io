@@ -1,4 +1,4 @@
-import { formatWhatsNewDate, whatsNew } from "./data/whatsNew.js";
+import { formatWhatsNewDate, whatsNew } from "./whatsnew/whatsNew.js";
 
 export const SITE = "https://eireq.github.io";
 

@@ -764,7 +764,7 @@ export const siteKgn = {
     supabaseMissing:
       "supabase cherbe'. .envDaq VITE_SUPABASE_URL 'ej VITE_SUPABASE_ANON_KEY yIcher.",
     schemaHint:
-      "src/games/run/supabase.sql yIrunqa', mIw Hoch pollaH.",
+      "src/run/supabase.sql yIrunqa', mIw Hoch pollaH.",
     dbError: "De' Qagh",
     kerf: {
       title: "kerf",

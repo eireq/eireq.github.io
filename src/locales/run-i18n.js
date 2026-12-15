@@ -141,7 +141,7 @@ export const runDeu = pack({
   noScores: "noch keine punkte. die zivilisation wartet.",
   supabaseMissing:
     "supabase ist nicht eingerichtet. setze VITE_SUPABASE_URL und VITE_SUPABASE_ANON_KEY in .env.",
-  schemaHint: "führ src/games/run/supabase.sql nochmal aus, damit jeder modus speichern kann.",
+  schemaHint: "führ src/run/supabase.sql nochmal aus, damit jeder modus speichern kann.",
   dbError: "datenbankfehler",
   kerf: {
     title: "kerf",
@@ -276,7 +276,7 @@ export const runRus = pack({
   noScores: "очков ещё нет. цивилизация ждёт.",
   supabaseMissing:
     "supabase не настроен. задай VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в .env.",
-  schemaHint: "запусти src/games/run/supabase.sql ещё раз, чтобы каждый режим сохранялся.",
+  schemaHint: "запусти src/run/supabase.sql ещё раз, чтобы каждый режим сохранялся.",
   dbError: "ошибка базы",
   kerf: {
     title: "kerf",
@@ -411,7 +411,7 @@ export const runSlk = pack({
   noScores: "zatiaľ žiadne skóre. civilizácia čaká.",
   supabaseMissing:
     "supabase nie je nastavené. daj VITE_SUPABASE_URL a VITE_SUPABASE_ANON_KEY do .env.",
-  schemaHint: "spusti znova src/games/run/supabase.sql, aby sa dal uložiť každý režim.",
+  schemaHint: "spusti znova src/run/supabase.sql, aby sa dal uložiť každý režim.",
   dbError: "chyba databázy",
   kerf: {
     title: "kerf",

@@ -1060,7 +1060,7 @@ export const messages = {
       noScores: "no scores yet. civilization awaits.",
       supabaseMissing:
         "supabase is not configured. set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.",
-      schemaHint: "run src/games/run/supabase.sql again so each mode can save.",
+      schemaHint: "run src/run/supabase.sql again so each mode can save.",
       dbError: "database error",
       kerf: {
         title: "kerf",

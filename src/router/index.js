@@ -7,13 +7,13 @@ const router = createRouter({
     {
       path: "/",
       name: "home",
-      component: () => import("../views/HomeView.vue"),
+      component: () => import("../home/HomeView.vue"),
       meta: { title: "eire" },
     },
     {
       path: "/eirchess",
       name: "eirchess",
-      component: () => import("../views/EirchessView.vue"),
+      component: () => import("../eirchess/EirchessView.vue"),
       meta: {
         title: "eirchess — a grand silly fairy chess variant",
         hideChrome: true,
@@ -40,25 +40,25 @@ const router = createRouter({
     {
       path: "/tools/pi",
       name: "tool-pi",
-      component: () => import("../views/PiDailyView.vue"),
+      component: () => import("../pi/PiDailyView.vue"),
       meta: { title: "daily pi - eire" },
     },
     {
       path: "/tools/periodic",
       name: "tool-periodic",
-      component: () => import("../views/PeriodicTableView.vue"),
+      component: () => import("../periodic/PeriodicTableView.vue"),
       meta: { title: "periodic table - eire" },
     },
     {
       path: "/pumpernickel",
       name: "pumpernickel",
-      component: () => import("../views/PumpernickelView.vue"),
+      component: () => import("../pumpernickel/PumpernickelView.vue"),
       meta: { title: "pumpernickel studio - eire" },
     },
     {
       path: "/pumpernickel/studio",
       name: "pumpernickel-studio",
-      component: () => import("../views/PumpernickelStudioView.vue"),
+      component: () => import("../pumpernickel/PumpernickelStudioView.vue"),
       meta: {
         title: "pumpernickel studio",
         hideChrome: true,
@@ -67,19 +67,19 @@ const router = createRouter({
     {
       path: "/pumpernickel/spec",
       name: "pumpernickel-spec",
-      component: () => import("../views/PumpernickelSpecView.vue"),
+      component: () => import("../pumpernickel/PumpernickelSpecView.vue"),
       meta: { title: "eire file format - eire" },
     },
     {
       path: "/lingo",
       name: "lingo",
-      component: () => import("../views/LingoView.vue"),
+      component: () => import("../lingo/LingoView.vue"),
       meta: { title: "lingo - eire" },
     },
     {
       path: "/dum",
       name: "dum",
-      component: () => import("../views/DumView.vue"),
+      component: () => import("../dum/DumView.vue"),
       meta: { title: "dum languag - eire" },
     },
     {
@@ -103,49 +103,49 @@ const router = createRouter({
     {
       path: "/whats-new",
       name: "whats-new",
-      component: () => import("../views/WhatsNewView.vue"),
+      component: () => import("../whatsnew/WhatsNewView.vue"),
       meta: { title: "what's new - eire" },
     },
     {
       path: "/saves",
       name: "saves",
-      component: () => import("../views/SavesView.vue"),
+      component: () => import("../saves/SavesView.vue"),
       meta: { title: "your saves - eire" },
     },
     {
       path: "/rc",
       name: "random-country",
-      component: () => import("../views/RandomCountryView.vue"),
+      component: () => import("../flags/RandomCountryView.vue"),
       meta: { title: "random country - eire" },
     },
     {
       path: "/flagdb",
       name: "flag-database",
-      component: () => import("../views/FlagDatabaseView.vue"),
+      component: () => import("../flags/FlagDatabaseView.vue"),
       meta: { title: "flag database - eire" },
     },
     {
       path: "/flagdb/weeks",
       name: "flag-weeks",
-      component: () => import("../views/FlagWeeksView.vue"),
+      component: () => import("../flags/FlagWeeksView.vue"),
       meta: { title: "flag of the week - eire" },
     },
     {
       path: "/flagdb/detail/:flagId",
       name: "flag-detail",
-      component: () => import("../views/FlagDetailView.vue"),
+      component: () => import("../flags/FlagDetailView.vue"),
       meta: { title: "flag details - eire" },
     },
     {
       path: "/compare",
       name: "compare-flags",
-      component: () => import("../views/CompareFlagsView.vue"),
+      component: () => import("../flags/CompareFlagsView.vue"),
       meta: { title: "compare flags - eire" },
     },
     {
       path: "/tiers",
       name: "tier-list",
-      component: () => import("../views/TierListView.vue"),
+      component: () => import("../flags/TierListView.vue"),
       meta: { title: "country tier list - eire" },
     },
     {
@@ -159,19 +159,19 @@ const router = createRouter({
     {
       path: "/jpol",
       name: "jpol",
-      component: () => import("../views/JPolView.vue"),
+      component: () => import("../jpol/JPolView.vue"),
       meta: { title: "jPol - eire" },
     },
     {
       path: "/kht",
       name: "kht",
-      component: () => import("../views/KhtView.vue"),
+      component: () => import("../kht/KhtView.vue"),
       meta: { title: "KHT tournament - eire" },
     },
     {
       path: "/jworld",
       name: "jworld",
-      component: () => import("../views/JWorldView.vue"),
+      component: () => import("../jworld/JWorldView.vue"),
       meta: {
         title: "jWorld",
         hideChrome: true,
@@ -180,7 +180,7 @@ const router = createRouter({
     {
       path: "/jworld/c/:id",
       name: "jworld-country",
-      component: () => import("../views/JWorldCountryView.vue"),
+      component: () => import("../jworld/JWorldCountryView.vue"),
       meta: {
         title: "jWorld country",
         hideChrome: true,
@@ -189,19 +189,19 @@ const router = createRouter({
     {
       path: "/games/otrio",
       name: "game-otrio",
-      component: () => import("../views/OtrioView.vue"),
+      component: () => import("../otrio/OtrioView.vue"),
       meta: { title: "Otrio - eire" },
     },
     {
       path: "/games/go",
       name: "game-go",
-      component: () => import("../views/GoView.vue"),
+      component: () => import("../go/GoView.vue"),
       meta: { title: "go - eire" },
     },
     {
       path: "/games/hexo",
       name: "game-hexo",
-      component: () => import("../views/HexoView.vue"),
+      component: () => import("../hexo/HexoView.vue"),
       meta: {
         title: "HeXO - eire",
         hideChrome: true,
@@ -210,7 +210,7 @@ const router = createRouter({
     {
       path: "/games/connect",
       name: "game-connect",
-      component: () => import("../views/ConnectView.vue"),
+      component: () => import("../connect/ConnectView.vue"),
       meta: {
         title: "connect - eire",
         hideChrome: true,
@@ -219,7 +219,7 @@ const router = createRouter({
     {
       path: "/games/hexchess",
       name: "game-hexchess",
-      component: () => import("../views/HexChessView.vue"),
+      component: () => import("../hexchess/HexChessView.vue"),
       meta: {
         title: "hex chess - eire",
         hideChrome: true,
@@ -228,7 +228,7 @@ const router = createRouter({
     {
       path: "/games/actuallyworstfish",
       name: "game-actuallyworstfish",
-      component: () => import("../views/ActuallyWorstfishView.vue"),
+      component: () => import("../awf/ActuallyWorstfishView.vue"),
       meta: {
         title: "actuallyworstfish - eire",
         hideChrome: true,
@@ -237,13 +237,13 @@ const router = createRouter({
     {
       path: "/games/onion",
       name: "game-onion",
-      component: () => import("../views/OnionView.vue"),
+      component: () => import("../onion/OnionView.vue"),
       meta: { title: "onion - eire" },
     },
     {
       path: "/games/racing",
       name: "game-racing",
-      component: () => import("../views/GameRacingView.vue"),
+      component: () => import("../racing/GameRacingView.vue"),
       meta: {
         title: "eiracing :: lane runner",
         hideChrome: true,
@@ -256,7 +256,7 @@ const router = createRouter({
     {
       path: "/games/kerf",
       name: "game-kerf",
-      component: () => import("../views/GameRunView.vue"),
+      component: () => import("../run/GameRunView.vue"),
       props: { game: "kerf" },
       meta: {
         title: "kerf — eire",
@@ -266,7 +266,7 @@ const router = createRouter({
     {
       path: "/games/roof",
       name: "game-roof",
-      component: () => import("../views/GameRunView.vue"),
+      component: () => import("../run/GameRunView.vue"),
       props: { game: "roof" },
       meta: {
         title: "roof run — eire",
@@ -276,7 +276,7 @@ const router = createRouter({
     {
       path: "/games/flagquiz",
       name: "game-flagquiz",
-      component: () => import("../views/FlagQuizView.vue"),
+      component: () => import("../flagquiz/FlagQuizView.vue"),
       meta: {
         title: "eire's flag quiz",
         hideChrome: true,
@@ -285,7 +285,7 @@ const router = createRouter({
     {
       path: "/games/daily",
       name: "game-daily-flag",
-      component: () => import("../views/DailyFlagView.vue"),
+      component: () => import("../dailyflag/DailyFlagView.vue"),
       meta: {
         title: "daily flag - eire",
       },
@@ -297,7 +297,7 @@ const router = createRouter({
         window.location.replace("https://eireq.github.io/modes");
         return false;
       },
-      component: () => import("../views/HomeView.vue"),
+      component: () => import("../home/HomeView.vue"),
       meta: { title: "modes - eire" },
     },
   ],

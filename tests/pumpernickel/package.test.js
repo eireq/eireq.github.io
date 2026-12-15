@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderRulebook } from "../../src/games/eirchess/rulebook.js";
+import { renderMarkdown } from "../../src/markdown.js";
 import {
   EIRE_MIME,
   crc32,
@@ -105,7 +105,7 @@ test("bad packages are rejected", async () => {
 
 test("the format spec renders", () => {
   const markdown = readFileSync(join(root, "src/pumpernickel/EIRE_SPEC_1.0.md"), "utf8");
-  const html = renderRulebook(markdown);
+  const html = renderMarkdown(markdown);
   assert.match(html, /EIRE file format specification/);
   assert.match(html, /application\/vnd\.eire/);
   assert.match(html, /<table>/);

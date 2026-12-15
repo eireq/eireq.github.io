@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { flagSlug, shortName } from "../src/data/flags.js";
+import { flagSlug, shortName } from "../src/flags/flags.js";
 import {
   SITE,
   escapeHtml,
@@ -60,7 +60,7 @@ function clip(text, max = 155) {
 
 function flagPages() {
   const flags = JSON.parse(
-    readFileSync(join(root, "src/assets/master_flags.json"), "utf8"),
+    readFileSync(join(root, "src/flags/master_flags.json"), "utf8"),
   );
   const seen = new Set(pages.map((page) => page.path));
   const built = [];
