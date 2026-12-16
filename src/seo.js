@@ -91,11 +91,13 @@ export const pages = [
     path: "/games",
     title: "games — eire",
     description:
-      "Browser games by eire: Onion, Lane Runner, Kerf, Roof Run, a flag quiz, daily flag, HeXO, Otrio, Go, hex chess, and Eirchess.",
+      "Browser games by eire: Closest, Hexle, Onion, Lane Runner, Kerf, Roof Run, a flag quiz, daily flag, HeXO, Otrio, Go, hex chess, and Eirchess.",
     fallback: `
       <h1>games.</h1>
       <p>a collection of games i've made. mostly small projects, experiments, and things i thought would be funny to make.</p>
       <nav>
+        <a href="/games/closest">closest</a>
+        <a href="/games/hexle">hexle</a>
         <a href="/games/onion">onion</a>
         <a href="/games/racing">lane runner</a>
         <a href="/games/kerf">kerf</a>
@@ -118,6 +120,20 @@ export const pages = [
     description:
       "Type onion for 15 seconds. One shared daily run each UTC day, plus practice. Clean runs go on the onion board; a mistake sends you to the mistake board.",
     fallback: `<h1>onion.</h1><p>type onion for 15 seconds. one shared daily run each utc day, or practice anytime. one mistake and you leave the onion board.</p>`,
+  },
+  {
+    path: "/games/hexle",
+    title: "hexle — wordle with hexadecimal numbers",
+    description:
+      "Guess a four-digit hexadecimal number. Each guess marks right digit in the right place, right digit in the wrong place, and also says whether to aim higher or lower. One shared number each UTC day, or practice.",
+    fallback: `<h1>hexle.</h1><p>wordle, except the word is a four-digit hexadecimal number. green is the right digit in the right place, yellow is the right digit in the wrong place, and every row says whether the number is higher or lower. one shared number each utc day, or practice anytime.</p>`,
+  },
+  {
+    path: "/games/closest",
+    title: "closest (emoji) — eire",
+    description:
+      "Guess the secret emoji. Each guess is scored by how close it sits to the answer, so a soccer ball lands near a goal net. One shared emoji each UTC day, or practice.",
+    fallback: `<h1>closest.</h1><p>guess the secret emoji. every guess is scored by how close it sits to the answer, so a soccer ball lands near a goal net. one shared emoji each utc day, or practice anytime.</p>`,
   },
   {
     path: "/games/racing",
@@ -312,8 +328,8 @@ export const pages = [
     path: "/jpol",
     title: "jPol — eire",
     description:
-      "jPol, a political values quiz by eire. Full or express. No correct answers.",
-    fallback: `<h1>jPol</h1><p>full or express political values quiz with a shareable compass result.</p>`,
+      "jPol, a twelve-axis political values quiz by eire. 96 blunt statements, four groups, no correct answers.",
+    fallback: `<h1>jPol</h1><p>a twelve-axis political values quiz: 96 weighted statements, twelve independent axes in four groups, and a shareable result.</p>`,
   },
   {
     path: "/politics",

@@ -80,6 +80,17 @@ test("a downloaded file restores lingo, dum, pi, and a tier list on a fresh prof
   });
   setPlayerName("lemur");
   from.setItem("eireRunBest:kerf", "1500");
+  from.setItem(
+    "eireHexle",
+    JSON.stringify({
+      dateKey: "2026-12-16",
+      done: true,
+      won: true,
+      guesses: ["0000", "1a2f"],
+      streak: 3,
+      lastWin: "2026-12-16",
+    }),
+  );
   from.setItem("jworld-session-v1", JSON.stringify({ token: "secret" }));
   from.setItem("not-a-save", "nope");
 
@@ -92,8 +103,7 @@ test("a downloaded file restores lingo, dum, pi, and a tier list on a fresh prof
   to.setItem("eire-onion-scores", "[]");
   const result = importPlayerSave(file, to);
   assert.equal(result.ok, true);
-  assert.deepEqual(presentPieces(to), ["lingo", "dum", "pi", "tiers", "onion", "runs"]);
-
+  assert.deepEqual(presentPieces(to), ["lingo", "dum", "pi", "tiers", "onion", "hexle", "runs"]);
   assert.equal(loadLanguage(to).words.hello, "hullo");
   assert.equal(loadLanguage(to).phrases[0].to, "hullo");
   const dum = loadProgress(to);
@@ -106,6 +116,7 @@ test("a downloaded file restores lingo, dum, pi, and a tier list on a fresh prof
   assert.deepEqual(tier.tiers[0].ids, ["Ireland"]);
   assert.equal(getPlayerName(), "lemur");
   assert.equal(to.getItem("eireRunBest:kerf"), "1500");
+  assert.equal(JSON.parse(to.getItem("eireHexle")).streak, 3);
   assert.equal(to.getItem("eire-onion-scores"), "[]");
   assert.equal(to.getItem("jworld-session-v1"), null);
   assert.equal(to.getItem("not-a-save"), null);

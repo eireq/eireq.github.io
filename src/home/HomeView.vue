@@ -140,6 +140,8 @@ const gameInfo = describeTodayGame(gameDest);
 const news = latestWhatsNew();
 
 const fresh = new Set([
+  "/games/hexle",
+  "/games/closest",
   "/games/onion",
   "/games/daily",
   "/games/connect",
@@ -158,7 +160,9 @@ const groups = [
     title: "home.groupQuick",
     items: [
       { to: "/games/onion", title: "games.onion", text: "games.onionText" },
+      { to: "/games/hexle", title: "games.hexle", text: "games.hexleText" },
       { to: "/games/daily", title: "games.dailyFlag", text: "games.dailyFlagText" },
+      { to: "/games/closest", title: "games.closest", text: "games.closestText" },
       { to: "/tools/pi", title: "tools.pi", text: "tools.piText" },
       { to: "/games/flagquiz", title: "games.flagQuiz", text: "games.flagQuizText" },
     ],

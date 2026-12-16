@@ -14,6 +14,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/me` | about me |
 | `/games` | all the games, grouped, searchable, and sortable, plus a random game button if you can't decide |
 | `/games/onion` | onion typing sprint, with a shared daily run |
+| `/games/hexle` | hexle: wordle, but the word is a four-digit hexadecimal number |
 | `/games/racing` | lane runner |
 | `/games/kerf` | kerf |
 | `/games/roof` | roof run |
@@ -40,7 +41,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/jworld` | jWorld, full screen, no header |
 | `/jworld/c/:id` | one jWorld country |
 | `/art` | art |
-| `/misc` | jPol and some links out. `/politics` and `/elections` end up here too |
+| `/misc` | what's new and some links out. `/politics` and `/elections` end up here too |
 | `/contact` | contact, with an email draft |
 | `/modes` | goes to https://eireq.github.io/modes |
 
@@ -65,6 +66,10 @@ everything flag-related reads `src/flags/master_flags.json`: 1,755 records of co
 ### onion
 
 `/games/onion`. type the word onion (and the space) for 15 seconds. a clean run goes on the onion board; any wrong letter sends that run to the mistake board. there is one shared daily attempt per utc day, saved as `eireDailyOnion` on the device — a clean daily keeps the streak, a miss resets it. practice is unlimited and still counts for the boards. scripts and paste stay off both boards.
+
+### hexle
+
+`/games/hexle`. wordle, but the word is a four-digit hexadecimal number. every hex number is a legal guess, so there is no word list to memorise. each guess is scored twice: per digit (green = right digit right place, yellow = right digit wrong place, and a digit is yellow only as often as the number contains it) and as a whole number (↑ the number is bigger, ↓ it is smaller, ✓ solved). the arrow is what makes a digit puzzle playable — colour alone leaves you guessing among 65,536 values. eight guesses. one shared number per utc day, saved as `eireHexle`, which locks at the end win or lose; a win extends the streak only if yesterday was won, a loss clears it. practice numbers are always different from today's number. the guess limit is pinned by [`tests/hexle/difficulty.test.js`](tests/hexle/difficulty.test.js), which plays every sampled number with a plain "halve the range" strategy.
 
 ### lane runner
 
@@ -128,9 +133,15 @@ dum languag is the featured language on that page. loading it asks first if the 
 
 ## jPol
 
-a values quiz like the political compass, 8values, and sapplyvalues. full is 60 questions, express is 18. five-point answers, no right ones. you get a compass dot, six axes (equality, economy, authority, freedom, identity, progress), the topics that pulled you hardest, and a note if you answered mostly neutral or mostly extreme. download a PNG, copy a result link, keep old runs on this device, or paste a friend's code onto the same compass.
+a values quiz in the style of 12axes. ninety-six blunt statements, twelve independent axes in four groups, and five-point answers with no right ones. each statement is weighted 2 to 4, so a hard claim like "taxation is theft" moves an axis further than a mild one, and a skipped statement pulls its axis toward the middle instead of inflating it.
 
-english, german, and russian are written out properly. the other languages are english run through a filter.
+the axes: government (federal/unitary, democracy/autocracy, freedom/security), diplomacy (internationalist/nationalist, pacifist/militarist, assimilationist/multiculturalist), economy (equality/markets, planned/laissez-faire, protectionist/globalist), and society (secular/religious, progressive/traditional, accelerationist/bioconservative). each axis is asked both ways with the same total weight, so agreeing with everything lands you in the middle rather than at an edge.
+
+full is 96 statements, eight per axis. express is half of them, four per axis, two per side. you get a percentage and a strength label per axis, a 2-axis compass as the summary glyph, and a note if you answered mostly neutral or mostly extreme. download a PNG, copy a result link, keep old runs on this device, or paste a friend's code onto the same compass.
+
+statement text lives in `src/jpol/jpol.js` in english. a locale may override any statement at `jpol.q.<id>`; none do yet, so german, russian, and slovak show english statements with translated chrome and axis labels.
+
+result codes carry a version byte, so links from the old six-axis quiz decode to nothing instead of a wrong chart. old saved runs are dropped on load for the same reason.
 
 ## jWorld
 

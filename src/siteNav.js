@@ -9,6 +9,8 @@ export const siteNav = [
       { label: "games.flagQuiz", to: "/games/flagquiz" },
       { label: "games.hexo", to: "/games/hexo" },
       { label: "games.dailyFlag", to: "/games/daily" },
+      { label: "games.closest", to: "/games/closest" },
+      { label: "games.hexle", to: "/games/hexle" },
       { label: "games.onion", to: "/games/onion" },
       { label: "games.go", to: "/games/go" },
       { label: "games.otrio", to: "/games/otrio" },
@@ -40,12 +42,12 @@ export const siteNav = [
     ],
   },
   { label: "home.featJworld", to: "/jworld" },
+  { label: "nav.jpol", to: "/jpol" },
   { label: "nav.art", to: "/art" },
   {
     label: "nav.misc",
     to: "/misc",
     items: [
-      { label: "misc.jpol", to: "/jpol" },
       { label: "misc.whatsNew", to: "/whats-new" },
       { label: "misc.modes", href: "https://eireq.github.io/modes" },
       { label: "misc.discordBots", href: "https://github.com/eireq" },

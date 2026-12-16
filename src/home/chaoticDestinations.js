@@ -77,6 +77,14 @@ function onionDestination() {
   return { path: "/games/onion", query: { go: "1" } };
 }
 
+function hexleDestination() {
+  return { path: "/games/hexle", query: { go: "1" } };
+}
+
+function closestDestination() {
+  return { path: "/games/closest" };
+}
+
 function racingDestination() {
   return { path: "/games/racing", query: { go: "1" } };
 }
@@ -109,6 +117,8 @@ const GAMES_POOL = [
   goDestination,
   otrioDestination,
   hexchessDestination,
+  closestDestination,
+  hexleDestination,
   dailyDestination,
 ];
 

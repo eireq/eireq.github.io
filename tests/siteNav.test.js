@@ -8,10 +8,12 @@ const ONE_TAP = [
   "/lingo",
   "/dum",
   "/jworld",
+  "/jpol",
   "/tools/pi",
   "/pumpernickel",
   "/flagdb",
   "/games/daily",
+  "/games/closest",
 ];
 
 const PAGES = [
@@ -27,7 +29,9 @@ const PAGES = [
   "/games/flagquiz",
   "/games/hexo",
   "/games/daily",
+  "/games/closest",
   "/games/onion",
+  "/games/hexle",
   "/games/go",
   "/games/otrio",
   "/games/connect",

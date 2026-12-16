@@ -1,6 +1,7 @@
 <template>
   <main class="jpol-page">
     <header class="jpol-hero">
+      <p class="eyebrow">{{ t("jpol.eyebrow") }}</p>
       <h1>{{ t("jpol.title") }}</h1>
       <p>{{ t("jpol.intro") }}</p>
     </header>
@@ -15,6 +16,7 @@
           @click="quizMode = 'full'"
         >
           {{ t("jpol.modeFull") }}
+          <small>{{ t("jpol.modeFullHint") }}</small>
         </button>
         <button
           type="button"
@@ -22,13 +24,15 @@
           @click="quizMode = 'express'"
         >
           {{ t("jpol.modeExpress") }}
+          <small>{{ t("jpol.modeExpressHint") }}</small>
         </button>
       </div>
+      <p class="mode-note">{{ t("jpol.modeNote") }}</p>
       <button class="primary-button" type="button" @click="startQuiz">
         {{ t("jpol.start") }}
       </button>
 
-      <section v-if="history.length" class="side-block">
+      <section class="side-block" v-if="history.length">
         <h3>{{ t("jpol.historyTitle") }}</h3>
         <ul class="history-list">
           <li v-for="item in history" :key="item.code + item.at">
@@ -43,10 +47,7 @@
     <!-- Quiz -->
     <section v-else-if="phase === 'quiz'" class="quiz-panel">
       <div class="quiz-meta">
-        <span
-          >{{ t("jpol.question") }} {{ currentIndex + 1 }} /
-          {{ questions.length }}</span
-        >
+        <span>{{ t("jpol.question") }} {{ currentIndex + 1 }} / {{ questions.length }}</span>
         <span>{{ Math.round(progress) }}%</span>
       </div>
       <div class="progress-track" aria-hidden="true">
@@ -55,7 +56,7 @@
 
       <article class="question-card">
         <h2>{{ questionText }}</h2>
-        <div class="answers" role="radiogroup" aria-label="Answer choices">
+        <div class="answers" role="radiogroup" :aria-label="t('jpol.answersAria')">
           <button
             v-for="answer in answerOptions"
             :key="answer.value"
@@ -127,7 +128,7 @@
             class="compass"
             viewBox="0 0 520 520"
             role="img"
-            aria-label="Political compass result"
+            :aria-label="t('jpol.compassAria')"
           >
             <rect x="48" y="48" width="212" height="212" fill="#e74c3c" />
             <rect x="260" y="48" width="212" height="212" fill="#3498db" />
@@ -148,10 +149,10 @@
               stroke-width="2"
             />
             <text x="260" y="28" text-anchor="middle" class="axis-label">
-              AUTHORITARIAN
+              {{ t("jpol.compassTop") }}
             </text>
             <text x="260" y="508" text-anchor="middle" class="axis-label">
-              LIBERTARIAN
+              {{ t("jpol.compassBottom") }}
             </text>
             <text
               x="18"
@@ -160,7 +161,7 @@
               class="axis-label"
               transform="rotate(-90 18 265)"
             >
-              ECONOMIC LEFT
+              {{ t("jpol.compassLeft") }}
             </text>
             <text
               x="502"
@@ -169,7 +170,7 @@
               class="axis-label"
               transform="rotate(90 502 265)"
             >
-              ECONOMIC RIGHT
+              {{ t("jpol.compassRight") }}
             </text>
             <circle
               v-if="friendResult"
@@ -232,18 +233,6 @@
               }}</strong>
             </div>
           </div>
-          <div class="scale-block">
-            <div class="scale-label">
-              <span>{{ t("jpol.progressive") }}</span>
-              <strong>{{ leanPercent(result.progressive) }}%</strong>
-              <span>{{ t("jpol.conservative") }}</span>
-            </div>
-            <div class="scale">
-              <span
-                :style="{ left: `${percentage(result.progressive)}%` }"
-              ></span>
-            </div>
-          </div>
           <p class="result-note">{{ t("jpol.compassNote") }}</p>
 
           <section class="side-block">
@@ -275,40 +264,43 @@
         </div>
       </div>
 
-      <section v-if="issues.length" class="issues-block">
-        <h3>{{ t("jpol.issuesTitle") }}</h3>
-        <div class="issue-chips">
-          <span v-for="issue in issues" :key="issue.tag" class="issue-chip">
-            {{ t(`jpol.issues.${issue.tag}`) }}
-          </span>
+      <h3 class="axes-heading">{{ t("jpol.axesTitle") }}</h3>
+      <section
+        v-for="group in axisGroups"
+        :key="group.key"
+        class="axis-group"
+      >
+        <h4 class="group-heading">{{ group.title }}</h4>
+        <div class="values-grid">
+          <article
+            v-for="axis in group.axes"
+            :key="axis.key"
+            class="value-card"
+          >
+            <div class="value-title">
+              <span>{{ axis.left }}</span>
+              <strong>{{ axis.name }}</strong>
+              <span>{{ axis.right }}</span>
+            </div>
+            <div class="value-bar">
+              <span
+                :style="{
+                  left: `${Math.min(axis.mark, 50)}%`,
+                  width: `${Math.abs(axis.mark - 50)}%`,
+                  background: axis.color,
+                }"
+              ></span>
+            </div>
+            <div class="value-numbers">
+              <span>{{ axis.leftPercent }}%</span>
+              <span>{{ axis.strength }}</span>
+              <span>{{ axis.rightPercent }}%</span>
+            </div>
+          </article>
         </div>
       </section>
 
-      <h3 class="axes-heading">{{ t("jpol.axesTitle") }}</h3>
-      <div class="values-grid">
-        <article v-for="axis in axisResults" :key="axis.key" class="value-card">
-          <div class="value-title">
-            <span>{{ axis.left }}</span>
-            <strong>{{ axis.name }}</strong>
-            <span>{{ axis.right }}</span>
-          </div>
-          <div class="value-bar">
-            <span
-              :style="{
-                left: `${Math.min(axis.mark, 50)}%`,
-                width: `${Math.abs(axis.mark - 50)}%`,
-                background: axis.color,
-              }"
-            ></span>
-          </div>
-          <div class="value-numbers">
-            <span>{{ axis.leftPercent }}%</span>
-            <span>{{ axis.rightPercent }}%</span>
-          </div>
-        </article>
-      </div>
-
-      <section v-if="history.length" class="side-block history-bottom">
+      <section class="side-block history-bottom" v-if="history.length">
         <h3>{{ t("jpol.historyTitle") }}</h3>
         <ul class="history-list">
           <li v-for="item in history" :key="'h-' + item.code + item.at">
@@ -326,20 +318,19 @@
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
-  AXIS_KEYS,
+  AXIS_GROUPS,
   AXIS_META,
   buildQuiz,
   calibrationNote,
   decodeResult,
   encodeResult,
   ideologyKey,
-  issuePulls,
   loadHistory,
   percentage,
   pushHistory,
   scoreQuiz,
   signedLabel,
-} from "@/jpol/jpol.js";
+} from "./jpol.js";
 import { useI18n } from "../i18n.js";
 
 const { t } = useI18n();
@@ -353,7 +344,6 @@ const currentIndex = ref(0);
 const answers = ref([]);
 const result = ref(null);
 const calibration = ref(null);
-const issues = ref([]);
 const resultCode = ref("");
 const ideology = ref("centrist");
 const history = ref(loadHistory());
@@ -387,9 +377,13 @@ const progress = computed(() =>
     ? ((currentIndex.value + 1) / questions.value.length) * 100
     : 0,
 );
+// statement text lives in the question bank; a locale may still override it.
 const questionText = computed(() => {
-  const id = currentQuestion.value?.id;
-  return id ? t(`jpol.q.${id}`) : "";
+  const question = currentQuestion.value;
+  if (!question) return "";
+  const key = `jpol.q.${question.id}`;
+  const translated = t(key);
+  return translated === key ? question.text : translated;
 });
 
 const ideologyName = computed(() =>
@@ -422,31 +416,37 @@ const friendCompassY = computed(() =>
     : COMPASS_CENTER,
 );
 
-const axisLabelMap = {
-  equality: "Equality",
-  coordination: "Coordination",
-  power: "Power",
-  autonomy: "Autonomy",
-  identity: "Identity",
-  progress: "Progress",
-};
+function strengthLabel(score) {
+  const amount = Math.abs(score);
+  if (amount < 0.15) return t("jpol.strengthBalanced");
+  if (amount < 0.4) return t("jpol.strengthLeaning");
+  if (amount < 0.7) return t("jpol.strengthStrong");
+  return t("jpol.strengthVeryStrong");
+}
 
-const axisResults = computed(() => {
+function axisCard(key) {
+  const score = result.value.axes[key];
+  const label = AXIS_META[key].label;
+  return {
+    key,
+    name: t(`jpol.axis${label}`),
+    left: t(`jpol.axis${label}Left`),
+    right: t(`jpol.axis${label}Right`),
+    color: AXIS_META[key].color,
+    leftPercent: percentage(-score),
+    rightPercent: percentage(score),
+    mark: percentage(score),
+    strength: strengthLabel(score),
+  };
+}
+
+const axisGroups = computed(() => {
   if (!result.value) return [];
-  return AXIS_KEYS.map((key) => {
-    const score = result.value.axes[key];
-    const pascal = axisLabelMap[key];
-    return {
-      key,
-      name: t(`jpol.axis${pascal}`),
-      left: t(`jpol.axis${pascal}Left`),
-      right: t(`jpol.axis${pascal}Right`),
-      color: AXIS_META[key].color,
-      leftPercent: percentage(-score),
-      rightPercent: percentage(score),
-      mark: percentage(score),
-    };
-  });
+  return AXIS_GROUPS.map((group) => ({
+    key: group.key,
+    title: t(`jpol.group${group.label}`),
+    axes: group.axes.map(axisCard),
+  }));
 });
 
 watch(
@@ -459,10 +459,6 @@ watch(
   { immediate: true },
 );
 
-function leanPercent(score) {
-  return Math.abs(percentage(score) - 50) * 2;
-}
-
 function capitalize(value) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
 }
@@ -474,7 +470,6 @@ function startQuiz() {
   result.value = null;
   friendResult.value = null;
   calibration.value = null;
-  issues.value = [];
   phase.value = "quiz";
 }
 
@@ -500,7 +495,6 @@ function finishQuiz() {
   resultCode.value = code;
   ideology.value = key;
   calibration.value = calibrationNote(answers.value);
-  issues.value = issuePulls(questions.value, answers.value);
   phase.value = "results";
 
   history.value = pushHistory({
@@ -518,7 +512,6 @@ function showDecodedResult(decoded, code) {
   resultCode.value = code;
   ideology.value = ideologyKey(decoded);
   calibration.value = null;
-  issues.value = [];
   phase.value = "results";
 }
 
@@ -590,11 +583,29 @@ function formatWhen(timestamp) {
   }
 }
 
+// one axis row is a name, the two pole labels, a bar, then the numbers.
+const AXIS_ROW_HEIGHT = 112;
+const GROUP_HEADING_HEIGHT = 34;
+const GROUP_GAP = 16;
+const AXES_TOP = 400;
+const FOOTER_GAP = 70;
+
+function canvasHeight() {
+  const groups = axisGroups.value.length;
+  const rows = axisGroups.value.reduce(
+    (total, group) => total + group.axes.length,
+    0,
+  );
+  const axesHeight =
+    groups * (GROUP_HEADING_HEIGHT + GROUP_GAP) + rows * AXIS_ROW_HEIGHT;
+  return AXES_TOP + axesHeight + FOOTER_GAP;
+}
+
 function downloadResult() {
   if (!result.value) return;
   const canvas = document.createElement("canvas");
   canvas.width = 1400;
-  canvas.height = 1600;
+  canvas.height = canvasHeight();
   const context = canvas.getContext("2d");
   context.fillStyle = "#202124";
   context.fillRect(0, 0, canvas.width, canvas.height);
@@ -613,25 +624,42 @@ function downloadResult() {
 
   drawCanvasCompass(context, 80, 360, 620);
 
-  context.font = "700 28px Arial";
-  context.fillStyle = "#ffffff";
-  context.fillText(t("jpol.axesTitle").toUpperCase(), 850, 420);
-  axisResults.value.forEach((axis, index) => {
-    const y = 470 + index * 130;
-    context.font = "700 22px Arial";
-    context.fillStyle = "#ffffff";
-    context.fillText(axis.name.toUpperCase(), 850, y);
-    context.font = "20px Arial";
-    context.fillStyle = "#a7adb5";
-    context.fillText(axis.left, 850, y + 32);
-    context.fillText(axis.right, 1180, y + 32);
-    context.fillStyle = "#101114";
-    context.fillRect(850, y + 48, 470, 36);
-    context.fillStyle = axis.color;
-    const lean = (axis.mark - 50) / 100;
-    const bar = Math.abs(lean) * 470;
-    const barX = lean >= 0 ? 850 + 235 : 850 + 235 - bar;
-    context.fillRect(barX, y + 48, bar, 36);
+  let y = AXES_TOP;
+  axisGroups.value.forEach((group) => {
+    context.font = "700 24px Arial";
+    context.fillStyle = "#04d361";
+    context.fillText(group.title.toUpperCase(), 850, y);
+    y += GROUP_HEADING_HEIGHT;
+
+    group.axes.forEach((axis) => {
+      context.font = "700 20px Arial";
+      context.fillStyle = "#ffffff";
+      context.fillText(axis.name.toUpperCase(), 850, y);
+      context.font = "17px Arial";
+      context.fillStyle = "#a7adb5";
+      context.fillText(axis.left, 850, y + 26);
+      context.textAlign = "right";
+      context.fillText(axis.right, 1320, y + 26);
+      context.textAlign = "left";
+
+      context.fillStyle = "#101114";
+      context.fillRect(850, y + 38, 470, 26);
+      context.fillStyle = axis.color;
+      const lean = (axis.mark - 50) / 100;
+      const bar = Math.abs(lean) * 470;
+      const barX = lean >= 0 ? 850 + 235 : 850 + 235 - bar;
+      context.fillRect(barX, y + 38, bar, 26);
+
+      context.font = "16px Arial";
+      context.fillStyle = "#8f959e";
+      context.fillText(
+        `${axis.leftPercent}% · ${axis.strength} · ${axis.rightPercent}%`,
+        850,
+        y + 88,
+      );
+      y += AXIS_ROW_HEIGHT;
+    });
+    y += GROUP_GAP;
   });
 
   context.font = "20px Arial";
@@ -639,7 +667,7 @@ function downloadResult() {
   context.fillText(
     `${window.location.origin}/jpol?r=${resultCode.value}`,
     80,
-    1520,
+    canvas.height - 40,
   );
 
   const link = document.createElement("a");
@@ -706,10 +734,10 @@ function drawCanvasCompass(context, x, y, size) {
 
   context.fillStyle = "#a7adb5";
   context.font = "22px Arial";
-  context.fillText("AUTHORITARIAN", x + half - 78, y - 18);
-  context.fillText("LIBERTARIAN", x + half - 68, y + size + 36);
-  context.fillText("LEFT", x - 58, y + half + 8);
-  context.fillText("RIGHT", x + size + 12, y + half + 8);
+  context.fillText(t("jpol.compassTop"), x + half - 78, y - 18);
+  context.fillText(t("jpol.compassBottom"), x + half - 68, y + size + 36);
+  context.fillText(t("jpol.compassLeftShort"), x - 58, y + half + 8);
+  context.fillText(t("jpol.compassRightShort"), x + size + 12, y + half + 8);
 }
 </script>
 
@@ -724,6 +752,13 @@ function drawCanvasCompass(context, x, y, size) {
 .jpol-hero {
   max-width: 720px;
   margin-bottom: 42px;
+}
+.eyebrow {
+  margin: 0 0 14px;
+  color: #04d361;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 .jpol-hero h1 {
   margin: 0;
@@ -749,7 +784,6 @@ function drawCanvasCompass(context, x, y, size) {
 }
 .setup-panel h2,
 .side-block h3,
-.issues-block h3,
 .axes-heading {
   margin: 0 0 16px;
   color: #fff;
@@ -760,7 +794,7 @@ function drawCanvasCompass(context, x, y, size) {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
 .mode-picks button {
   padding: 14px 18px;
@@ -769,13 +803,28 @@ function drawCanvasCompass(context, x, y, size) {
   color: #ccc;
   font: inherit;
   cursor: pointer;
+  text-align: left;
+}
+.mode-picks button small {
+  display: block;
+  margin-top: 6px;
+  color: #727983;
+  font-size: 12px;
 }
 .mode-picks button.active {
   border-color: #04d361;
   color: #04d361;
 }
+.mode-picks button.active small {
+  color: #8fbfa2;
+}
+.mode-note {
+  margin: 0 0 22px;
+  color: #727983;
+  font-size: 14px;
+  line-height: 1.6;
+}
 .quiz-meta,
-.scale-label,
 .value-title,
 .value-numbers {
   display: flex;
@@ -789,7 +838,6 @@ function drawCanvasCompass(context, x, y, size) {
   text-transform: uppercase;
 }
 .progress-track,
-.scale,
 .value-bar {
   position: relative;
   overflow: hidden;
@@ -797,7 +845,6 @@ function drawCanvasCompass(context, x, y, size) {
   background: #30343a;
 }
 .progress-track span,
-.scale span,
 .value-bar span {
   position: absolute;
   top: 0;
@@ -975,18 +1022,6 @@ function drawCanvasCompass(context, x, y, size) {
   color: #fff;
   text-transform: capitalize;
 }
-.scale-label {
-  margin-bottom: 12px;
-  color: #a7adb5;
-  font-size: 13px;
-  text-transform: uppercase;
-}
-.scale span {
-  width: 12px;
-  background: #fff;
-  box-shadow: 0 0 0 3px #04d361;
-  transform: translateX(-6px);
-}
 .result-note {
   margin-top: 28px;
   color: #727983;
@@ -1024,24 +1059,19 @@ function drawCanvasCompass(context, x, y, size) {
 .history-bottom {
   margin-top: 40px;
 }
-.issues-block {
-  margin: 10px 0 36px;
+.axis-group {
+  margin-bottom: 34px;
 }
-.issue-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.issue-chip {
-  padding: 8px 12px;
-  border: 1px solid #333;
-  color: #ddd;
+.group-heading {
+  margin: 0 0 12px;
+  color: #04d361;
   font-size: 13px;
-  text-transform: lowercase;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 .values-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 .value-card {
@@ -1061,11 +1091,22 @@ function drawCanvasCompass(context, x, y, size) {
 }
 .value-bar {
   margin: 20px 0 9px;
-  height: 22px;
+  height: 14px;
 }
 .value-numbers {
+  align-items: baseline;
   color: #fff;
   font-size: 13px;
+}
+.value-numbers span:nth-child(2) {
+  color: #727983;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  .values-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (max-width: 760px) {
   .jpol-page {

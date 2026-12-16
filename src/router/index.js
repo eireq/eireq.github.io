@@ -241,6 +241,12 @@ const router = createRouter({
       meta: { title: "onion - eire" },
     },
     {
+      path: "/games/hexle",
+      name: "game-hexle",
+      component: () => import("../hexle/HexleView.vue"),
+      meta: { title: "hexle - eire" },
+    },
+    {
       path: "/games/racing",
       name: "game-racing",
       component: () => import("../racing/GameRacingView.vue"),
@@ -289,6 +295,12 @@ const router = createRouter({
       meta: {
         title: "daily flag - eire",
       },
+    },
+    {
+      path: "/games/closest",
+      name: "game-closest",
+      component: () => import("../emoji/ClosestView.vue"),
+      meta: { title: "closest (emoji) — eire" },
     },
     {
       path: "/modes",

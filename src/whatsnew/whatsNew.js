@@ -2,6 +2,26 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-16",
+    items: [
+      {
+        label: "jPol",
+        to: "/jpol",
+        text: "rebuilt on twelve axes in four groups, with 96 blunt statements and a weight behind each one.",
+      },
+      {
+        label: "closest (emoji)",
+        to: "/games/closest",
+        text: "guess the secret emoji. every guess is scored by how close it sits to the answer.",
+      },
+      {
+        label: "hexle",
+        to: "/games/hexle",
+        text: "wordle, except you guess a four-digit hexadecimal number. one shared number a day.",
+      },
+    ],
+  },
+  {
     date: "2026-12-15",
     items: [
       {

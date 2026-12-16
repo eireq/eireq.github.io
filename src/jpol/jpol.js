@@ -2,10 +2,10 @@
 // statement text lives here in english; i18n may override any of it at jpol.q.<id>.
 
 export const AXIS_GROUPS = [
-  { key: "government", axes: ["structure", "democracy", "security"] },
-  { key: "diplomacy", axes: ["world", "force", "belonging"] },
-  { key: "economy", axes: ["equality", "control", "trade"] },
-  { key: "society", axes: ["faith", "culture", "technology"] },
+  { key: "government", label: "Government", axes: ["structure", "democracy", "security"] },
+  { key: "diplomacy", label: "Diplomacy", axes: ["world", "force", "belonging"] },
+  { key: "economy", label: "Economy", axes: ["equality", "control", "trade"] },
+  { key: "society", label: "Society", axes: ["faith", "culture", "technology"] },
 ];
 
 export const AXIS_KEYS = AXIS_GROUPS.flatMap((group) => group.axes);
@@ -201,7 +201,8 @@ export function scoreQuiz(questions, answers) {
   );
   const economic = clampScore((axes.equality + axes.control) / 2);
   const authority = clampScore((axes.democracy + axes.security) / 2);
-  const progressive = clampScore(-axes.culture);
+  // a positive score leans conservative, matching the ideology key's expectations.
+  const progressive = clampScore(axes.culture);
   return { axes, economic, authority, progressive };
 }
 
@@ -228,26 +229,31 @@ export function ideologyKey({ economic, authority, progressive }) {
       : authority > 0.22
         ? "authoritarian"
         : "moderate";
+  const progressivePull = progressive < -0.35;
+  const traditionalPull = progressive > 0.35;
 
   if (auth === "authoritarian" && econ === "left") {
-    return progressive < -0.15 ? "authLeftProgressive" : "authLeft";
+    return progressivePull ? "authLeftProgressive" : "authLeft";
   }
   if (auth === "authoritarian" && econ === "right") {
-    return progressive > 0.15 ? "authRightConservative" : "authRight";
+    return traditionalPull ? "authRightConservative" : "authRight";
   }
   if (auth === "libertarian" && econ === "left") {
-    return progressive < -0.15 ? "libLeftProgressive" : "libLeft";
+    return progressivePull ? "libLeftProgressive" : "libLeft";
   }
   if (auth === "libertarian" && econ === "right") {
-    return progressive > 0.15 ? "libRightConservative" : "libRight";
+    return traditionalPull ? "libRightConservative" : "libRight";
   }
-  if (auth === "moderate" && econ === "left") return "centerLeft";
-  if (auth === "moderate" && econ === "right") return "centerRight";
   if (auth === "authoritarian" && econ === "center") return "authCenter";
   if (auth === "libertarian" && econ === "center") return "libCenter";
-  if (Math.abs(progressive) > 0.35) {
-    return progressive > 0 ? "centristConservative" : "centristProgressive";
+  if (econ === "left") {
+    return progressivePull ? "centerLeftProgressive" : "centerLeft";
   }
+  if (econ === "right") {
+    return traditionalPull ? "centerRightConservative" : "centerRight";
+  }
+  if (progressivePull) return "centristProgressive";
+  if (traditionalPull) return "centristConservative";
   return "centrist";
 }
 

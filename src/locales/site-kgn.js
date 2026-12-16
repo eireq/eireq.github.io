@@ -12,6 +12,7 @@ export const siteKgn = {
     tools: "janmey",
     art: "ta'mey",
     misc: "latlh",
+    jpol: "jPol",
     contact: "Qum",
     github: "github",
     discord: "Discord QumwI'",
@@ -90,6 +91,9 @@ export const siteKgn = {
     onion: "onion",
     onionText:
       "15 lup onion yIghItlh. utc jaj wa' Quj, pagh reH yIHaD.",
+    hexle: "hexle",
+    hexleText:
+      "wordle 'oH, 'ach lo'laHmey loS ghItlhmey ghajbogh mI' 'oH. jaj wa' mI', pagh reH yIHaD.",
     racing: "qet",
     racingText: "chaw'mey choHmeH Quj. mI' tetlhmey tu'lu'!!",
     kerf: "kerf",
@@ -403,7 +407,7 @@ export const siteKgn = {
       "Qujmey, janmey, ta'mey je Dalutbe'chugh, latlh mIwmey tetlh 'oH.",
     jpol: "jPol",
     jpolText:
-      "60 yu' qum qeq. compass yInoblaH.",
+      "wa'maH cha' axes qeq. 96 yu'. compass yInoblaH.",
     whatsNew: "chu' nuq",
     whatsNewText: "ngugh chu', Hoch navDaq.",
     modes: "mIwmey",

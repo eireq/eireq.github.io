@@ -12,6 +12,7 @@ export const siteSlk = {
     tools: "nástroje",
     art: "umenie",
     misc: "rôzne",
+    jpol: "jPol",
     contact: "kontakt",
     github: "github",
     discord: "discord server",
@@ -89,6 +90,9 @@ export const siteSlk = {
     onion: "onion",
     onionText:
       "píš onion 15 sekúnd. jeden spoločný denný beh podľa utc, alebo trénuj kedykoľvek.",
+    hexle: "hexle",
+    hexleText:
+      "wordle, ale slovo je štvormiestne šestnástkové číslo. jedno číslo na deň, alebo tréning.",
     racing: "racing",
     racingText: "hra o menení pruhov. s rebríčkami!!",
     kerf: "kerf",
@@ -117,6 +121,9 @@ export const siteSlk = {
     otrioText: "piškvorky s tromi veľkosťami krúžkov. dvaja až štyria hráči.",
     go: "go",
     goText: "baduk. zajímaj kamene na 9, 13 alebo 19. dvaja hráči, jedna obrazovka.",
+    closest: "closest (emoji)",
+    closestText:
+      "uhádni tajné emoji. každý tip sa hodnotí podľa toho, ako blízko je k odpovedi.",
   },
   tools: {
     title: "nástroje.",
@@ -391,7 +398,7 @@ export const siteSlk = {
       "zbierka rôznych projektov, experimentov a iných vecí, ktoré nepatria medzi hry, nástroje ani umenie.",
     jpol: "jPol",
     jpolText:
-      "plný alebo expresný kvíz politických hodnôt s výsledkom na kompase, ktorý môžeš zdieľať.",
+      "kvíz hodnôt na dvanástich osiach. 96 výrokov, výsledok môžeš zdieľať.",
     whatsNew: "čo je nové",
     whatsNewText: "čo práve pribudlo, s odkazom na každú stránku.",
     modes: "módy",

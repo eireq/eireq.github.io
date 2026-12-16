@@ -28,6 +28,8 @@ const entries = [
   { path: "/games/daily", label: "games.dailyFlag", text: "games.dailyFlagText", group: "daily" },
   { path: "/games/flagquiz", label: "games.flagQuiz", text: "games.flagQuizText", group: "daily" },
   { path: "/games/onion", label: "games.onion", text: "games.onionText", group: "daily" },
+  { path: "/games/hexle", label: "games.hexle", text: "games.hexleText", group: "daily" },
+  { path: "/games/closest", label: "games.closest", text: "games.closestText", group: "daily" },
   { path: "/games/hexo", label: "games.hexo", text: "games.hexoText", group: "board" },
   { path: "/games/connect", label: "games.connect", text: "games.connectText", group: "board" },
   { path: "/games/go", label: "games.go", text: "games.goText", group: "board" },

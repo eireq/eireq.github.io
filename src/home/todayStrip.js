@@ -37,6 +37,7 @@ export function pickTodayGame(dateKey = utcDateKey()) {
 
 const TITLE_KEYS = {
   "/games/onion": "games.onion",
+  "/games/hexle": "games.hexle",
   "/games/racing": "games.racing",
   "/games/go": "games.go",
   "/games/otrio": "games.otrio",
@@ -45,6 +46,7 @@ const TITLE_KEYS = {
   "/games/roof": "games.roof",
   "/games/flagquiz": "games.flagQuiz",
   "/games/hexo": "games.hexo",
+  "/games/closest": "games.closest",
 };
 
 export function describeTodayGame(dest) {

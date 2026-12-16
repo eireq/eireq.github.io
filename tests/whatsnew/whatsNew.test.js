@@ -10,6 +10,8 @@ const PAGES = new Set([
   "/games/kerf",
   "/games/roof",
   "/games/onion",
+  "/games/hexle",
+  "/games/closest",
   "/dum",
   "/lingo",
   "/tiers",
@@ -18,6 +20,7 @@ const PAGES = new Set([
   "/compare",
   "/saves",
   "/pumpernickel",
+  "/jpol",
 ]);
 
 test("what's new is a newest-first list of on-site pages", () => {

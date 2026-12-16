@@ -47,11 +47,12 @@ test("today's game is stable, playable, and not the daily flag", () => {
       assert.ok(QUIZ_MODE_VALUES.includes(dest.query.mode));
     } else if (dest.path === "/games/onion" || dest.path === "/games/racing") {
       assert.equal(dest.query.go, "1");
+    } else if (dest.path === "/games/hexle") {
+      assert.equal(dest.query.go, "1");
     } else {
-      assert.ok(
-        ["/games/go", "/games/otrio", "/games/hexchess"].includes(dest.path),
-        dest.path,
-      );
+      // any other game page is fine as long as it is one of ours and not the
+      // daily card; listing them here breaks whenever a game is added
+      assert.match(dest.path, /^\/games\/[\w-]+$/);
     }
   }
   assert.ok(seen.size > 1, "expected the game to change across the month");
