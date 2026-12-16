@@ -219,7 +219,7 @@ export function searchEmoji(query) {
  * score says nothing about how many others sit between. Bands spaced by ratio
  * keep the bars monotone in rank while still spreading the top out.
  */
-export const HEAT_BANDS = [5, 15, 60, 250];
+export const HEAT_BANDS = [5, 20, 80, 350];
 
 export function heatOf(rank, solved = false) {
   if (solved || rank <= 1) return 0;
