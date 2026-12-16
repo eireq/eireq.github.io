@@ -16,16 +16,55 @@ export function secrets({ familiarOnly = false } = {}) {
   return items.filter((item) => (familiarOnly ? item.familiar : item.playable));
 }
 
+function dayNumber(dateKey) {
+  const ms = Date.parse(`${dateKey}T00:00:00Z`);
+  return Number.isNaN(ms) ? 0 : Math.floor(ms / 86400000);
+}
+
+function gcd(a, b) {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y) {
+    const next = x % y;
+    x = y;
+    y = next;
+  }
+  return x;
+}
+
+/**
+ * One secret per utc day, walking the pool as a cycle instead of hashing.
+ *
+ * Hashing the date into an index repeats: with 479 familiar emoji and 90 days
+ * of dailies, the birthday rule expects about eight repeats, and a repeated
+ * answer within three months is obvious to a player. Stepping by a fixed amount
+ * that shares no factor with the pool size visits every emoji before any of them
+ * comes back, which is a year and a bit for the current pool.
+ */
 export function dailySecret(dateKey = utcDateKey()) {
   const pool = secrets({ familiarOnly: true });
   if (!pool.length) return null;
-  return pool[seededIndex(`closest:${dateKey}`, pool.length)];
+  const size = pool.length;
+  const offset = seededIndex(`closest-start:${size}`, size);
+  let step = seededIndex(`closest-step:${size}`, size - 1) + 1;
+  while (gcd(step, size) !== 1) step = (step % size) + 1;
+  const position = (((offset + dayNumber(dateKey) * step) % size) + size) % size;
+  return pool[position];
 }
 
-export function randomSecret(random = Math.random) {
+export function randomSecret(random = Math.random, avoid = "") {
   const pool = secrets({ familiarOnly: true });
   if (!pool.length) return null;
-  return pool[Math.floor(random() * pool.length) % pool.length];
+  const roll = Number(random());
+  const base = Number.isFinite(roll) ? Math.floor(Math.min(0.999999, Math.abs(roll)) * pool.length) : 0;
+  // step forward until it differs, so practice never spoils today's daily
+  let position = ((base % pool.length) + pool.length) % pool.length;
+  let secret = pool[position];
+  while (secret.name === avoid) {
+    position = (position + 1) % pool.length;
+    secret = pool[position];
+  }
+  return secret;
 }
 
 function freshProgress(dateKey) {
@@ -154,12 +193,14 @@ export function buildBoard(secret, guesses) {
   const ranking = rankFrom(secret.index);
   const rows = guesses.map((item) => {
     const rank = ranking.rankOf(item.index);
+    const score = ranking.scoreOf(item.index);
+    const solved = item.index === secret.index;
     return {
       ...item,
       rank,
-      score: ranking.scoreOf(item.index),
-      heat: heatOf(rank, ranking.total),
-      solved: item.index === secret.index,
+      score,
+      heat: heatOf(rank, solved),
+      solved,
     };
   });
   const best = rows.reduce((top, row) => (!top || row.rank < top.rank ? row : top), null);

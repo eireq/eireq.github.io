@@ -15,6 +15,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/games` | all the games, grouped, searchable, and sortable, plus a random game button if you can't decide |
 | `/games/onion` | onion typing sprint, with a shared daily run |
 | `/games/hexle` | hexle: wordle, but the word is a four-digit hexadecimal number |
+| `/games/closest` | closest: contexto, but with emoji instead of words |
 | `/games/racing` | lane runner |
 | `/games/kerf` | kerf |
 | `/games/roof` | roof run |
@@ -70,6 +71,16 @@ everything flag-related reads `src/flags/master_flags.json`: 1,755 records of co
 ### hexle
 
 `/games/hexle`. wordle, but the word is a four-digit hexadecimal number. every hex number is a legal guess, so there is no word list to memorise. each guess is scored twice: per digit (green = right digit right place, yellow = right digit wrong place, and a digit is yellow only as often as the number contains it) and as a whole number (↑ the number is bigger, ↓ it is smaller, ✓ solved). the arrow is what makes a digit puzzle playable — colour alone leaves you guessing among 65,536 values. eight guesses. one shared number per utc day, saved as `eireHexle`, which locks at the end win or lose; a win extends the streak only if yesterday was won, a loss clears it. practice numbers are always different from today's number. the guess limit is pinned by [`tests/hexle/difficulty.test.js`](tests/hexle/difficulty.test.js), which plays every sampled number with a plain "halve the range" strategy.
+
+### closest
+
+`/games/closest`. contexto, but the thing you are guessing is an emoji. guess an emoji and it tells you how close it is to the secret, so a soccer ball lands near a goal net without anyone writing that pair down.
+
+the closeness is cosine over sparse unit vectors, one per emoji, built by [`scripts/emoji/build-emoji-sim.mjs`](scripts/emoji/build-emoji-sim.mjs) into `src/emoji/emojiData.js` (about 300 kB). each vector is made from the unicode names, the CLDR english keywords, glove 50d word vectors, and conceptnet 5.7 edges, so word meaning and "these things are related" both count. rerun the script only when the emoji list or the tuning changes; it downloads about 570 MB of corpora into the system temp folder and needs no network at play time.
+
+two numbers drive the screen. the **heat** (one to five bars) comes from the score, because ranking by position alone made a rank-300 guess look as cold as a rank-1000 one. the **rank** on the left is the guess's exact place among every emoji on the list.
+
+one shared secret per utc day, saved as `eireEmojiClosest`, plus unlimited practice. the daily takes as many guesses as you like and a solved day extends the streak if yesterday was solved too. daily and practice secrets come from the familiar pool: emoji from before unicode 14 that pass a "all the words in the name are common" check, in subgroups people recognise (animals, food, weather, sport, tools), and with short names. that is about 480 of the 1,387 emoji, which is more than a year of dailies. every emoji can still be guessed.
 
 ### lane runner
 

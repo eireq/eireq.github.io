@@ -595,6 +595,7 @@ export const messages = {
       searchPlaceholder: "search an emoji, or pick one below…",
       guess: "guess",
       noMatch: "no emoji match that.",
+      more: "show more",
       newRound: "new emoji",
       share: "copy result",
       copied: "copied!",
@@ -602,7 +603,8 @@ export const messages = {
       giveUp: "show answer",
       hideAnswer: "hide answer",
       legend:
-        "the bars are the heat: five lit means you are in the top few percent, one means a wild miss. the number on the left is your exact rank among the emoji.",
+        "five bars means your guess is in the top five, one means it barely relates at all. the number on the left is its exact rank among every emoji on the list.",
+      heat0: "solved",
       heat1: "cold",
       heat2: "cool",
       heat3: "warm",

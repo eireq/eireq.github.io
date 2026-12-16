@@ -83,11 +83,28 @@ test("goal net ranks a soccer ball nearer than a random emoji", () => {
 test("ranks are dense enough for a heat reading", () => {
   const secret = findByName("dog face");
   const ranking = rankFrom(secret.index);
-  const heat = heatOf(ranking.rankOf(findByName("cat face").index), ranking.total);
+  const heat = heatOf(ranking.rankOf(findByName("cat face").index));
   assert.ok(heat >= 3, `cat face heat ${heat}`);
-  const cold = heatOf(ranking.rankOf(findByName("rocket").index), ranking.total);
+  const cold = heatOf(ranking.rankOf(findByName("rocket").index));
   assert.ok(cold <= 2, `rocket heat ${cold}`);
-  assert.equal(heatOf(1, ranking.total), 0);
+  assert.equal(heatOf(1, true), 0);
+});
+
+test("the bars never disagree with the printed rank", () => {
+  const secret = findByName("pizza");
+  const ranking = rankFrom(secret.index);
+  let previous = Number.POSITIVE_INFINITY;
+  let previousHeat = 6;
+  for (const entry of ranking.order) {
+    const heat = heatOf(ranking.rankOf(entry.index));
+    if (entry.index === secret.index) continue;
+    assert.ok(heat <= 5 && heat >= 1);
+    if (previous !== Number.POSITIVE_INFINITY && ranking.rankOf(entry.index) > previous) {
+      assert.ok(heat <= previousHeat, `rank ${ranking.rankOf(entry.index)} heat ${heat} beat ${previousHeat}`);
+    }
+    previous = ranking.rankOf(entry.index);
+    previousHeat = heat;
+  }
 });
 
 test("nearest never returns the secret itself", () => {
@@ -98,13 +115,14 @@ test("nearest never returns the secret itself", () => {
   assert.ok(list.every((entry) => entry.score > 0));
 });
 
-test("search finds names and hides the playable filter", () => {
+test("search covers every emoji, not just the fun secrets", () => {
   const matches = searchEmoji("pizza");
   assert.ok(matches.length >= 1);
   assert.equal(matches[0].name, "pizza");
-  assert.ok(searchEmoji("zzzz").length === 0);
-  assert.ok(searchEmoji("").length > 500);
-  assert.ok(searchEmoji("").every((item) => item.playable));
+  assert.equal(searchEmoji("zzzz").length, 0);
+  assert.equal(searchEmoji("").length, loadEmoji().items.length);
+  // rocket is a dull secret but a perfectly good guess
+  assert.ok(searchEmoji("rocket").some((item) => item.name === "rocket"));
 });
 
 test("the whole pool loads once and stays cached", () => {

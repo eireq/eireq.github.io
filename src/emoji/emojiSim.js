@@ -189,10 +189,10 @@ export function nearest(secretIndex, count = 3) {
     .slice(0, count);
 }
 
-/** Name search, prefix matches first. Empty query returns everything playable. */
+/** Name search, prefix matches first. Empty query returns every emoji. */
 export function searchEmoji(query) {
   const { items } = loadEmoji();
-  const pool = items.filter((item) => item.playable);
+  const pool = items;
   const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return pool;
   const scored = [];
@@ -209,13 +209,23 @@ export function searchEmoji(query) {
   return scored.map((entry) => entry.item);
 }
 
-/** 1 is cold, 5 is nearly there. 0 means solved. */
-export function heatOf(rank, total) {
-  if (rank <= 1) return 0;
-  const share = (rank - 1) / Math.max(1, total - 1);
-  if (share <= 0.01) return 5;
-  if (share <= 0.03) return 4;
-  if (share <= 0.1) return 3;
-  if (share <= 0.3) return 2;
+/**
+ * Heat from the rank, on log-spaced bands, so the bars never contradict the
+ * number printed next to them.
+ *
+ * Equal slices of the pool were useless (a rank-300 guess looked as cold as a
+ * rank-1000 one), and going by raw score was worse: two emoji tied at zero
+ * distance could show a colder bar than one a little further out, because the
+ * score says nothing about how many others sit between. Bands spaced by ratio
+ * keep the bars monotone in rank while still spreading the top out.
+ */
+export const HEAT_BANDS = [5, 15, 60, 250];
+
+export function heatOf(rank, solved = false) {
+  if (solved || rank <= 1) return 0;
+  if (rank <= HEAT_BANDS[0]) return 5;
+  if (rank <= HEAT_BANDS[1]) return 4;
+  if (rank <= HEAT_BANDS[2]) return 3;
+  if (rank <= HEAT_BANDS[3]) return 2;
   return 1;
 }

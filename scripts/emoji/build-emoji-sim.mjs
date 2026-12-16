@@ -113,10 +113,16 @@ function readEmoji() {
     if (match) { group = match[1]; continue; }
     match = line.match(/^# subgroup: (.*)$/);
     if (match) { subgroup = match[1]; continue; }
-    match = line.match(/^([0-9A-F ]+);\s*(\S+)\s*#\s*(\S+)\s+E[\d.]+\s+(.*)$/);
+    match = line.match(/^([0-9A-F ]+);\s*(\S+)\s*#\s*(\S+)\s+E([\d.]+)\s+(.*)$/);
     if (!match) continue;
     if (match[2] !== "fully-qualified") continue;
-    rows.push({ emoji: match[3], name: match[4].trim(), group, subgroup });
+    rows.push({
+      emoji: match[3],
+      name: match[5].trim(),
+      group,
+      subgroup,
+      version: Number.parseFloat(match[4]),
+    });
   }
   return rows;
 }
@@ -253,7 +259,7 @@ console.log(`emoji ${pool.length}  stems ${stems.size}`);
 
 // token -> unit vector in glove space, if the word is known
 const tokenVector = new Map();
-const tokenCommon = new Map();
+const tokenRank = new Map();
 for (const stem of stems) {
   const entry = glove.get(stem);
   if (!entry) continue;
@@ -262,7 +268,7 @@ for (const stem of stems) {
   norm = Math.sqrt(norm) || 1;
   tokenVector.set(stem, entry.vector.map((value) => value / norm));
   // rank 0 is the most common word in the corpus
-  tokenCommon.set(stem, Math.log10(entry.rank + 10));
+  tokenRank.set(stem, entry.rank);
 }
 
 // conceptnet neighbours, normalised so the strongest link is 1
@@ -385,62 +391,52 @@ console.log(`playable secrets ${playable.filter(Boolean).length} / ${rows.length
 // ---------------------------------------------------------------------------
 // familiar secrets
 // ---------------------------------------------------------------------------
-// Daily and "pick a famous one" secrets come from this list. An emoji scores
-// well when its own name uses common words and its group is a crowd pleaser.
-// Clock faces and pointing gestures are technically common words but make dull
-// secrets, so those subgroups sit out.
-const GROUP_WEIGHT = {
-  "Smileys & Emotion": 1.0,
-  "Animals & Nature": 0.95,
-  "Food & Drink": 0.95,
-  "Activities": 0.9,
-  "Activity": 0.9,
-  "Travel & Places": 0.85,
-  "Objects": 0.8,
-  "Symbols": 0.65,
-  "People & Body": 0.5,
-};
-const DULL_SUBGROUPS = new Set([
-  "time",
-  "person-gesture",
-  "person-resting",
-  "person-symbol",
-  "hand-single-finger",
-  "hand-fingers-closed",
-  "hand-fingers-partial",
-  "keycap",
-  "arrow",
-  "other-symbol",
-  "geometric",
-  "punctuation",
-  "math",
-  "currency",
-  "religion",
-  "zodiac",
-  "flag",
+// A daily answer has to be something a person could name from memory, so it
+// needs all of these:
+//   - shipped before the last couple of unicode releases, so it is not brand new;
+//   - no rare word in its name, measured against a news-sized corpus, which
+//     throws out "suspension railway" and "black nib";
+//   - three words or fewer, because long names are a chore to search for;
+//   - a subgroup people actually know: animals, food, weather, sport, tools.
+//     Clock faces, arrows, and media buttons are common words but nobody wants
+//     to guess "envelope with arrow".
+// About a third of the pool survives, which is a year and a bit of dailies.
+const MAX_EMOJI_VERSION = 13;
+const MAX_WORD_RANK = 20000;
+const MAX_NAME_WORDS = 3;
+const GOOD_SUBGROUPS = new Set([
+  "face-smiling", "face-affection", "face-tongue", "face-hand",
+  "face-neutral-skeptical", "face-sleepy", "face-unwell", "face-hat",
+  "face-glasses", "face-concerned", "face-negative", "face-costume",
+  "monkey-face", "cat-face", "emotion", "heart",
+  "animal-mammal", "animal-bird", "animal-marine", "animal-bug",
+  "animal-reptile", "animal-amphibian",
+  "plant-flower", "plant-other",
+  "food-fruit", "food-vegetable", "food-prepared", "food-asian",
+  "food-sweet", "drink", "dishware",
+  "transport-ground", "transport-air", "transport-water",
+  "place-geographic", "place-building", "sky & weather",
+  "sport", "game", "event", "award-medal", "musical-instrument",
+  "arts & crafts", "clothing", "tool", "computer", "phone",
+  "book-paper", "money", "light & video", "lock", "science",
+  "medical", "music", "writing", "household", "other-object",
 ]);
 
-const famous = pool.map((row, index) => {
-  if (!playable[index]) return 0;
-  if (DULL_SUBGROUPS.has(row.subgroup)) return 0;
+const familiar = pool.map((row, index) => {
+  if (!playable[index]) return false;
+  if (row.version > MAX_EMOJI_VERSION) return false;
+  if (!GOOD_SUBGROUPS.has(row.subgroup)) return false;
+  // gendered face names read as a chore ("man: curly hair")
+  if (row.name.includes(":")) return false;
   const words = tokenize(row.name);
-  if (!words.length) return 0;
-  let common = 0;
-  let counted = 0;
+  if (!words.length || words.length > MAX_NAME_WORDS) return false;
   for (const word of words) {
-    const stem = stemOf(word, known);
-    const value = tokenCommon.get(stem);
-    if (value == null) continue;
-    common += Math.max(1.4, Math.min(5, 6.5 - value));
-    counted += 1;
+    const rank = tokenRank.get(stemOf(word, known));
+    if (rank == null || rank > MAX_WORD_RANK) return false;
   }
-  if (!counted || counted < words.length) return 0;
-  const base = common / counted + (GROUP_WEIGHT[row.group] ?? 0.5);
-  const long = words.length > 4 ? 0.85 : 1;
-  return base * long;
+  return true;
 });
-const FAMOUS_AT = 3.15;
-for (let index = 0; index < rows.length; index += 1) rows[index].push(famous[index] >= FAMOUS_AT ? 1 : 0);
+for (let index = 0; index < rows.length; index += 1) rows[index].push(familiar[index] ? 1 : 0);
 console.log(`familiar secrets ${rows.filter((row) => row[6] === 1).length} / ${rows.length}`);
 
 const source = `// Generated by scripts/emoji/build-emoji-sim.mjs. Do not edit by hand.

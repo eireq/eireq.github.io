@@ -37,11 +37,22 @@ test("the daily secret is one familiar emoji per utc day", () => {
   assert.ok(first);
   assert.deepEqual(first, dailySecret("2026-12-16"));
   assert.ok(first.familiar);
-  const days = new Set();
-  for (let day = 1; day <= 20; day += 1) {
-    days.add(dailySecret(`2026-12-${String(day).padStart(2, "0")}`).name);
+});
+
+test("the daily answer cycles through the whole pool before repeating", () => {
+  const start = Date.parse("2026-12-17T12:00:00Z");
+  const seen = new Map();
+  let repeats = 0;
+  for (let day = 0; day < 400; day += 1) {
+    const key = new Date(start + day * 86400000).toISOString().slice(0, 10);
+    const secret = dailySecret(key);
+    if (seen.has(secret.name)) repeats += 1;
+    // never the same emoji two days running
+    if (day > 0) assert.notEqual(secret.name, dailySecret(new Date(start + (day - 1) * 86400000).toISOString().slice(0, 10)).name);
+    seen.set(secret.name, day);
   }
-  assert.ok(days.size > 1);
+  assert.equal(repeats, 0, `saw ${repeats} repeats in 400 days`);
+  assert.ok(seen.size >= 400);
 });
 
 test("practice secrets come from the familiar pool", () => {

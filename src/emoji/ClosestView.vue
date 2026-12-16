@@ -35,11 +35,13 @@
     <template v-else-if="secret">
       <section class="board" aria-live="polite">
         <p v-if="!board.rows.length" class="status">{{ t("closest.empty") }}</p>
-        <p v-else-if="finished" class="found">
-          {{ t("closest.found") }}
-          <span class="answer">{{ secret.emoji }} {{ secret.name }}</span>
-          <span class="sub">{{ t("closest.foundIn") }} {{ board.rows.length }}</span>
-        </p>
+        <div v-else-if="finished" class="found">
+          <p class="found-line">
+            {{ t("closest.found") }}
+            <strong class="answer">{{ secret.emoji }} {{ secret.name }}</strong>
+          </p>
+          <p class="sub">{{ t("closest.foundIn") }} {{ board.rows.length }}</p>
+        </div>
         <p v-else-if="board.best" class="status">
           {{ t("closest.closest") }}
           <strong>{{ board.best.emoji }} {{ board.best.name }}</strong>
@@ -74,9 +76,10 @@
             spellcheck="false"
             :placeholder="t('closest.searchPlaceholder')"
             :disabled="finished"
+            @input="active = 0"
             @keydown.down.prevent="moveActive(1)"
             @keydown.up.prevent="moveActive(-1)"
-            @keydown.enter.prevent="pickActive"
+            @keydown.enter.prevent="guessActive"
           />
           <button
             type="button"
@@ -112,7 +115,7 @@
               :key="chip.id"
               type="button"
               :class="['chip', { on: group === chip.id }]"
-              @click="group = chip.id"
+              @click="pickGroup(chip.id)"
             >
               {{ chip.label }}
             </button>
@@ -131,6 +134,15 @@
               {{ item.emoji }}
             </button>
           </div>
+          <button
+            v-if="paletteMore"
+            type="button"
+            class="ghost more"
+            :disabled="finished"
+            @click="showMore"
+          >
+            {{ t("closest.more") }} ({{ paletteMore }})
+          </button>
         </template>
       </section>
 
@@ -151,6 +163,8 @@
         <strong>{{ secret.emoji }} {{ secret.name }}</strong>
       </p>
 
+      <p v-if="sharedText" class="shared">{{ sharedText }}</p>
+
       <p class="legend">{{ t("closest.legend") }}</p>
     </template>
   </main>
@@ -159,7 +173,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { utcDateKey } from "../flags/flags.js";
-import { searchEmoji } from "./emojiSim.js";
+import { loadEmoji, searchEmoji } from "./emojiSim.js";
 import {
   buildBoard,
   dailySecret,
@@ -189,7 +203,6 @@ const chips = [
   { id: "Symbols", label: "🔣" },
   { id: "People & Body", label: "👤" },
 ];
-
 const mode = ref("daily");
 const dateKey = ref(utcDateKey());
 const progress = ref(loadClosest(dateKey.value));
@@ -199,7 +212,9 @@ const ready = ref(false);
 const query = ref("");
 const active = ref(0);
 const group = ref("all");
+const paletteLimit = ref(240);
 const shareLabel = ref("");
+const sharedText = ref("");
 const searchInput = ref(null);
 let dayTimer = 0;
 
@@ -209,12 +224,13 @@ function reroll() {
     progress.value = loadClosest(dateKey.value);
     secret.value = dailySecret(dateKey.value);
   } else {
-    secret.value = randomSecret();
+    secret.value = randomSecret(Math.random, dailySecret(dateKey.value)?.name || "");
     progress.value = { ...loadClosest(dateKey.value), daily: { guesses: [], solved: false, solvedIn: null } };
   }
   revealed.value = false;
   query.value = "";
   active.value = 0;
+  sharedText.value = "";
 }
 
 function setMode(next) {
@@ -225,11 +241,12 @@ function setMode(next) {
 }
 
 function newRound() {
-  secret.value = randomSecret();
+  secret.value = randomSecret(Math.random, secret.value?.name || "");
   progress.value = { ...progress.value, daily: { guesses: [], solved: false, solvedIn: null } };
   revealed.value = false;
   query.value = "";
   active.value = 0;
+  sharedText.value = "";
 }
 
 const board = computed(() =>
@@ -248,13 +265,31 @@ const suggestions = computed(() => {
   return searchEmoji(text).slice(0, 40);
 });
 
-const palette = computed(() => {
-  const all = searchEmoji("");
+const usedIndexes = computed(
+  () => new Set(progress.value.daily.guesses.map((guess) => guess.index)),
+);
+
+const PALETTE_STEP = 240;
+
+const paletteAll = computed(() => {
+  const all = loadEmoji().items;
   return group.value === "all" ? all : all.filter((item) => item.group === group.value);
 });
 
+const palette = computed(() => paletteAll.value.slice(0, paletteLimit.value));
+const paletteMore = computed(() => Math.max(0, paletteAll.value.length - paletteLimit.value));
+
+function showMore() {
+  paletteLimit.value += PALETTE_STEP;
+}
+
+function pickGroup(id) {
+  group.value = id;
+  paletteLimit.value = PALETTE_STEP;
+}
+
 function isUsed(item) {
-  return progress.value.daily.guesses.some((guess) => guess.index === item.index);
+  return usedIndexes.value.has(item.index);
 }
 
 function moveActive(step) {
@@ -271,7 +306,12 @@ function pickActive() {
 function guessActive() {
   const text = query.value.trim().toLowerCase();
   if (!text) return;
+  // an exact name always wins, unless the player has arrowed somewhere else
   const exact = suggestions.value.find((item) => item.name.toLowerCase() === text);
+  if (active.value > 0) {
+    pickActive();
+    return;
+  }
   if (exact) {
     guess(exact);
     return;
@@ -288,6 +328,7 @@ function guess(item) {
   query.value = "";
   active.value = 0;
   if (finished.value) revealed.value = false;
+  sharedText.value = "";
   searchInput.value?.focus();
 }
 
@@ -305,6 +346,7 @@ async function share() {
     rows: sortedRows.value,
     solved: finished.value,
   });
+  sharedText.value = "";
   try {
     if (navigator.share) {
       await navigator.share({ text });
@@ -320,7 +362,9 @@ async function share() {
       shareLabel.value = "";
     }, 1400);
   } catch {
+    // clipboard blocked: show the text so it can be selected by hand
     shareLabel.value = t("closest.copyFailed");
+    sharedText.value = text;
   }
 }
 
@@ -490,6 +534,10 @@ button {
 
 .found {
   margin: 0 0 8px;
+}
+
+.found-line {
+  margin: 0;
   font-size: 18px;
 }
 
@@ -499,8 +547,19 @@ button {
 
 .sub {
   display: block;
+  margin: 4px 0 0;
   color: #888;
   font-size: 14px;
+}
+
+.shared {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #222;
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
 }
 
 .picker {
@@ -624,6 +683,13 @@ button:disabled {
 
 .tile.used {
   opacity: 0.25;
+}
+
+.more {
+  margin-top: 10px;
+  padding: 9px 14px;
+  font-size: 14px;
+  color: #888;
 }
 
 .actions {
