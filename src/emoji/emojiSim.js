@@ -72,7 +72,7 @@ export function loadEmoji() {
     playable: Boolean(row[FIELD.playable]),
     familiar: Boolean(row[FIELD.familiar]),
   }));
-  cache = { items, vectors, byEmoji: new Map(items.map((item) => [item.emoji, item])) };
+  cache = { items, vectors };
   return cache;
 }
 
@@ -100,18 +100,9 @@ export function cosine(indexA, indexB) {
   return sum / SCALE;
 }
 
-export function playableIndexes() {
-  const { items } = loadEmoji();
-  return items.filter((item) => item.playable).map((item) => item.index);
-}
-
 /** Every emoji that can be guessed. All of them carry a vector. */
 export function guessableIndexes() {
   return loadEmoji().items.map((item) => item.index);
-}
-
-export function findEmoji(emoji) {
-  return loadEmoji().byEmoji.get(emoji) || null;
 }
 
 export function findByName(name) {
@@ -120,7 +111,7 @@ export function findByName(name) {
 }
 
 /**
- * Distances from one secret to every playable emoji, plus the position of each
+ * Distances from one secret to every guessable emoji, plus the position of each
  * guess on that list. Rank 1 is the secret itself.
  *
  * Plain cosine leaves plenty of pairs at exactly the same tiny value, which
@@ -178,15 +169,6 @@ export function rankFrom(secretIndex) {
     rankOf: (index) => rankOf.get(index) ?? pool.length,
     order,
   };
-}
-
-export function nearest(secretIndex, count = 3) {
-  const { items } = loadEmoji();
-  const pool = guessableIndexes().filter((index) => index !== secretIndex);
-  return pool
-    .map((index) => ({ item: items[index], score: cosine(secretIndex, index) }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, count);
 }
 
 /** Name search, prefix matches first. Empty query returns every emoji. */

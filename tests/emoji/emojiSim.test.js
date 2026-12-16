@@ -8,7 +8,6 @@ import {
   findByName,
   heatOf,
   loadEmoji,
-  nearest,
   rankFrom,
   searchEmoji,
 } from "../../src/emoji/emojiSim.js";
@@ -50,9 +49,8 @@ test("an emoji is identical to itself and shares nothing with a stranger", () =>
   assert.ok(cosine(soccer.index, pizza.index) < 0.1);
 });
 
-test("the scores the game leans on come out the right way round", () => {
+test("related pairs score above unrelated ones", () => {
   const pairs = [
-    ["soccer ball", "goal net"],
     ["soccer ball", "basketball"],
     ["dog face", "cat face"],
     ["pizza", "hamburger"],
@@ -61,16 +59,16 @@ test("the scores the game leans on come out the right way round", () => {
   for (const [left, right] of pairs) {
     const a = findByName(left);
     const b = findByName(right);
-    const stranger = findByName("pizza");
+    const stranger = findByName("rocket");
     assert.ok(a && b, `${left} / ${right}`);
     assert.ok(
-      cosine(a.index, b.index) > cosine(a.index, stranger.index) || left === "pizza",
+      cosine(a.index, b.index) > cosine(a.index, stranger.index),
       `${left} ~ ${right}`,
     );
   }
 });
 
-test("goal net ranks a soccer ball nearer than a random emoji", () => {
+test("goal net ranks a soccer ball nearer than a stranger", () => {
   const secret = findByName("goal net");
   const soccer = findByName("soccer ball");
   const pizza = findByName("pizza");
@@ -80,39 +78,42 @@ test("goal net ranks a soccer ball nearer than a random emoji", () => {
   assert.ok(ranking.total > 500);
 });
 
-test("ranks are dense enough for a heat reading", () => {
-  const secret = findByName("dog face");
+test("every rank is unique, including the unrelated guesses", () => {
+  const secret = findByName("goal net");
   const ranking = rankFrom(secret.index);
-  const heat = heatOf(ranking.rankOf(findByName("cat face").index));
-  assert.ok(heat >= 3, `cat face heat ${heat}`);
-  const cold = heatOf(ranking.rankOf(findByName("rocket").index));
-  assert.ok(cold <= 2, `rocket heat ${cold}`);
+  const ranks = ranking.order.map((entry) => ranking.rankOf(entry.index));
+  assert.equal(new Set(ranks).size, ranks.length);
+  assert.equal(Math.max(...ranks), ranking.total);
+});
+
+test("heat follows the rank, so the bars never contradict the number", () => {
+  const secret = findByName("pizza");
+  const ranking = rankFrom(secret.index);
+  let previousHeat = 6;
+  for (const entry of ranking.order) {
+    if (entry.index === secret.index) continue;
+    const heat = heatOf(ranking.rankOf(entry.index));
+    assert.ok(heat >= 1 && heat <= 5);
+    assert.ok(heat <= previousHeat, `rank ${ranking.rankOf(entry.index)} heat ${heat}`);
+    previousHeat = heat;
+  }
   assert.equal(heatOf(1, true), 0);
 });
 
-test("the bars never disagree with the printed rank", () => {
-  const secret = findByName("pizza");
-  const ranking = rankFrom(secret.index);
-  let previous = Number.POSITIVE_INFINITY;
-  let previousHeat = 6;
-  for (const entry of ranking.order) {
-    const heat = heatOf(ranking.rankOf(entry.index));
-    if (entry.index === secret.index) continue;
-    assert.ok(heat <= 5 && heat >= 1);
-    if (previous !== Number.POSITIVE_INFINITY && ranking.rankOf(entry.index) > previous) {
-      assert.ok(heat <= previousHeat, `rank ${ranking.rankOf(entry.index)} heat ${heat} beat ${previousHeat}`);
-    }
-    previous = ranking.rankOf(entry.index);
-    previousHeat = heat;
+test("a natural first guess usually lands warm", () => {
+  const cases = [
+    ["dog face", "cat face"],
+    ["pizza", "hamburger"],
+    ["birthday cake", "wrapped gift"],
+    ["snow-capped mountain", "mountain"],
+    ["guitar", "violin"],
+    ["soccer ball", "baseball"],
+  ];
+  for (const [secretName, guessName] of cases) {
+    const ranking = rankFrom(findByName(secretName).index);
+    const heat = heatOf(ranking.rankOf(findByName(guessName).index));
+    assert.ok(heat >= 3, `${guessName} for ${secretName} was ${heat}`);
   }
-});
-
-test("nearest never returns the secret itself", () => {
-  const secret = findByName("pizza");
-  const list = nearest(secret.index, 5);
-  assert.equal(list.length, 5);
-  assert.ok(list.every((entry) => entry.item.index !== secret.index));
-  assert.ok(list.every((entry) => entry.score > 0));
 });
 
 test("search covers every emoji, not just the fun secrets", () => {

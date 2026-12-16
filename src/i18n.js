@@ -583,7 +583,7 @@ export const messages = {
         "guess the secret emoji. every guess is scored by how close it sits to the answer, so a soccer ball lands near a goal net. no word lists, just vibes.",
       daily: "daily",
       practice: "practice",
-      practiceNote: "practice. nothing is saved except the count.",
+      practiceNote: "practice. nothing here is saved.",
       loading: "loading…",
       streak: "streak",
       empty: "no guesses yet. pick an emoji below.",

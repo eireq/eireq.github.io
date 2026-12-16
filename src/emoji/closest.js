@@ -11,9 +11,8 @@ const KEY = "eireEmojiClosest";
 
 export const HEAT_SQUARES = ["🎯", "⬛", "🟥", "🟧", "🟨", "🟩"];
 
-export function secrets({ familiarOnly = false } = {}) {
-  const items = loadEmoji().items;
-  return items.filter((item) => (familiarOnly ? item.familiar : item.playable));
+export function familiarSecrets() {
+  return loadEmoji().items.filter((item) => item.familiar);
 }
 
 function dayNumber(dateKey) {
@@ -42,7 +41,7 @@ function gcd(a, b) {
  * comes back, which is a year and a bit for the current pool.
  */
 export function dailySecret(dateKey = utcDateKey()) {
-  const pool = secrets({ familiarOnly: true });
+  const pool = familiarSecrets();
   if (!pool.length) return null;
   const size = pool.length;
   const offset = seededIndex(`closest-start:${size}`, size);
@@ -53,7 +52,7 @@ export function dailySecret(dateKey = utcDateKey()) {
 }
 
 export function randomSecret(random = Math.random, avoid = "") {
-  const pool = secrets({ familiarOnly: true });
+  const pool = familiarSecrets();
   if (!pool.length) return null;
   const roll = Number(random());
   const base = Number.isFinite(roll) ? Math.floor(Math.min(0.999999, Math.abs(roll)) * pool.length) : 0;

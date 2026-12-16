@@ -57,14 +57,21 @@
             <span class="place">#{{ row.rank }}</span>
             <span class="glyph">{{ row.emoji }}</span>
             <span class="label">{{ row.name }}</span>
-            <span class="heat" :aria-label="t(`closest.heat${row.heat}`)">
-              <i v-for="step in 5" :key="step" :class="{ lit: step <= row.heat }" />
+            <span
+              class="heat"
+              :aria-label="row.solved ? t('closest.heat0') : t(`closest.heat${row.heat}`)"
+            >
+              <i
+                v-for="step in 5"
+                :key="step"
+                :class="{ lit: step <= (row.solved ? 5 : row.heat) }"
+              />
             </span>
           </li>
         </ol>
       </section>
 
-      <section class="picker">
+      <section v-if="!finished" class="picker">
         <div class="search">
           <label class="sr" for="closest-search">{{ t("closest.searchLabel") }}</label>
           <input
@@ -75,7 +82,6 @@
             autocomplete="off"
             spellcheck="false"
             :placeholder="t('closest.searchPlaceholder')"
-            :disabled="finished"
             @input="active = 0"
             @keydown.down.prevent="moveActive(1)"
             @keydown.up.prevent="moveActive(-1)"
@@ -84,7 +90,6 @@
           <button
             type="button"
             class="ghost"
-            :disabled="finished"
             @click="guessActive"
           >
             {{ t("closest.guess") }}
@@ -153,8 +158,8 @@
         <button type="button" class="ghost" @click="share">
           {{ shareLabel || t("closest.share") }}
         </button>
-        <button type="button" class="ghost" @click="showAnswer">
-          {{ finished ? t("closest.hideAnswer") : t("closest.giveUp") }}
+        <button v-if="!finished" type="button" class="ghost" @click="showAnswer">
+          {{ revealed ? t("closest.hideAnswer") : t("closest.giveUp") }}
         </button>
       </div>
 
@@ -333,10 +338,7 @@ function guess(item) {
 }
 
 function showAnswer() {
-  if (finished.value) {
-    revealed.value = false;
-    return;
-  }
+  if (finished.value) return;
   revealed.value = !revealed.value;
 }
 
