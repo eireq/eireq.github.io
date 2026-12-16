@@ -5,3 +5,13 @@ dist
 .env
 .env.*
 !.env.example
+
+# scratch from local headless checks
+dom-*.html
+dom-*.txt
+chrome-err.txt
+vite-*.log
+closest-play.png
+closest-win.png
+closest-final.png
+closest-phone.png
