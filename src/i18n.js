@@ -75,6 +75,15 @@ export const messages = {
       menu: "menu",
       close: "close",
     },
+    index: {
+      search: "find one",
+      searchPlaceholder: "search by name or description",
+      sortBy: "order",
+      sortGroup: "grouped",
+      sortNameAsc: "name, a to z",
+      sortNameDesc: "name, z to a",
+      empty: "nothing here matches that search.",
+    },
     home: {
       greeting: "hey.",
       signature: "im eire.",
@@ -127,6 +136,10 @@ export const messages = {
       intro:
         "a collection of games i've made. mostly small projects, experiments, and things i thought would be funny to make.",
       random: "random game",
+      groupDaily: "quick and daily",
+      groupBoard: "board games",
+      groupArcade: "arcade",
+      groupOther: "other",
       onion: "onion",
       onionText:
         "type onion for 15 seconds. one shared daily run each utc day, or practice anytime.",
@@ -164,6 +177,10 @@ export const messages = {
       title: "tools.",
       intro:
         "some useful and less useful utilities. browse flags, pick random places, and poke around the data.",
+      groupFlags: "flags",
+      groupLearn: "learn",
+      groupMake: "make",
+      groupBrowser: "this browser",
       flagDatabase: "flag database",
       flagDatabaseText:
         "search and browse 1,700+ flags with details, categories, and collections.",
@@ -1285,6 +1302,15 @@ export const messages = {
       menu: "menü",
       close: "schließen",
     },
+    index: {
+      search: "finden",
+      searchPlaceholder: "nach name oder beschreibung suchen",
+      sortBy: "reihenfolge",
+      sortGroup: "gruppiert",
+      sortNameAsc: "name, a bis z",
+      sortNameDesc: "name, z bis a",
+      empty: "dazu passt hier nichts.",
+    },
     home: {
       about: "über mich ->",
       contact: "kontakt ->",
@@ -1334,6 +1360,10 @@ export const messages = {
       title: "spiele.",
       intro:
         "eine Sammlung von Spielen, die ich erstellt habe. meistens kleine Projekte, Experimente und Dinge, die lustig schienen.",
+      groupDaily: "schnell und täglich",
+      groupBoard: "brettspiele",
+      groupArcade: "arcade",
+      groupOther: "sonstiges",
       onion: "onion",
       onionText:
         "15 sekunden onion tippen. ein gemeinsamer tageslauf pro utc-tag, oder jederzeit üben.",
@@ -1371,6 +1401,10 @@ export const messages = {
       title: "werkzeuge.",
       intro:
         "nützliche (und weniger nützliche) Utilities. Flaggen durchsuchen, Orte würfeln und in den Daten stöbern.",
+      groupFlags: "flaggen",
+      groupLearn: "lernen",
+      groupMake: "machen",
+      groupBrowser: "dieser browser",
       flagDatabase: "flaggendatenbank",
       flagDatabaseText:
         "durchsuche und browsen 1.700+ Flaggen mit Details, Kategorien und Sammlungen.",
@@ -2098,6 +2132,15 @@ messages.rus = mergeMessages(messages.eng, {
     comingSoon: "скоро",
     moreLanguages: "другие языки",
   },
+  index: {
+    search: "найти",
+    searchPlaceholder: "искать по названию или описанию",
+    sortBy: "порядок",
+    sortGroup: "по группам",
+    sortNameAsc: "название, а до я",
+    sortNameDesc: "название, я до а",
+    empty: "ничего не подходит под этот поиск.",
+  },
   home: {
     about: "обо мне ->",
     contact: "контакты ->",
@@ -2145,6 +2188,10 @@ messages.rus = mergeMessages(messages.eng, {
     title: "игры.",
     intro:
       "коллекция игр, которые я создал. в основном небольшие проекты, эксперименты и забавные идеи.",
+    groupDaily: "быстро и каждый день",
+    groupBoard: "настольные игры",
+    groupArcade: "аркады",
+    groupOther: "разное",
     onion: "onion",
     onionText:
       "печатай onion 15 секунд. один общий забег в день по utc — или тренируйся когда угодно.",
@@ -2182,6 +2229,10 @@ messages.rus = mergeMessages(messages.eng, {
     title: "инструменты.",
     intro:
       "полезные (и не очень) утилиты. смотри флаги, выбирай случайные места и копайся в данных.",
+    groupFlags: "флаги",
+    groupLearn: "учиться",
+    groupMake: "создавать",
+    groupBrowser: "этот браузер",
     flagDatabase: "база флагов",
     flagDatabaseText:
       "ищи и просматривай 1700+ флагов с деталями, категориями и коллекциями.",

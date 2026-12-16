@@ -10,102 +10,50 @@
       {{ t("games.random") }}
     </button>
 
-    <section class="games">
-      <router-link class="game" to="/games/onion">
-        <h2>{{ t("games.onion") }}</h2>
-        <p>{{ t("games.onionText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/go">
-        <h2>{{ t("games.go") }}</h2>
-        <p>{{ t("games.goText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/otrio">
-        <h2>{{ t("games.otrio") }}</h2>
-        <p>{{ t("games.otrioText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/hexo">
-        <h2>{{ t("games.hexo") }}</h2>
-        <p>{{ t("games.hexoText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/connect">
-        <h2>{{ t("games.connect") }}</h2>
-        <p>{{ t("games.connectText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/hexchess">
-        <h2>{{ t("games.hexchess") }}</h2>
-        <p>{{ t("games.hexchessText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/eirchess">
-        <h2>{{ t("games.eirchess") }}</h2>
-        <p>{{ t("games.eirchessText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/actuallyworstfish">
-        <h2>{{ t("games.actuallyworstfish") }}</h2>
-        <p>{{ t("games.actuallyworstfishText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/racing">
-        <h2>{{ t("games.racing") }}</h2>
-        <p>{{ t("games.racingText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/kerf">
-        <h2>{{ t("games.kerf") }}</h2>
-        <p>{{ t("games.kerfText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/roof">
-        <h2>{{ t("games.roof") }}</h2>
-        <p>{{ t("games.roofText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/flagquiz">
-        <h2>{{ t("games.flagQuiz") }}</h2>
-        <p>{{ t("games.flagQuizText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/games/daily">
-        <h2>{{ t("games.dailyFlag") }}</h2>
-        <p>{{ t("games.dailyFlagText") }}</p>
-      </router-link>
-
-      <router-link class="game" to="/kht">
-        <h2>{{ t("games.kht") }}</h2>
-        <p>{{ t("games.khtText") }}</p>
-      </router-link>
-    </section>
+    <IndexCards :entries="entries" :groups="groups" />
   </main>
 </template>
 
 <script setup>
 import { useRouter } from "vue-router";
+import { computed } from "vue";
+import IndexCards from "../components/IndexCards.vue";
 import { useI18n } from "../i18n.js";
 
 const { t } = useI18n();
 const router = useRouter();
-const picks = [
-  "/games/onion",
-  "/games/go",
-  "/games/otrio",
-  "/games/hexo",
-  "/games/connect",
-  "/games/hexchess",
-  "/eirchess",
-  "/games/actuallyworstfish",
-  "/games/racing",
-  "/games/kerf",
-  "/games/roof",
-  "/games/flagquiz",
-  "/games/daily",
-  "/kht",
+
+// `group` decides where a card lands when the list is sorted by group.
+const entries = [
+  { path: "/games/daily", label: "games.dailyFlag", text: "games.dailyFlagText", group: "daily" },
+  { path: "/games/flagquiz", label: "games.flagQuiz", text: "games.flagQuizText", group: "daily" },
+  { path: "/games/onion", label: "games.onion", text: "games.onionText", group: "daily" },
+  { path: "/games/hexo", label: "games.hexo", text: "games.hexoText", group: "board" },
+  { path: "/games/connect", label: "games.connect", text: "games.connectText", group: "board" },
+  { path: "/games/go", label: "games.go", text: "games.goText", group: "board" },
+  { path: "/games/otrio", label: "games.otrio", text: "games.otrioText", group: "board" },
+  { path: "/games/hexchess", label: "games.hexchess", text: "games.hexchessText", group: "board" },
+  { path: "/eirchess", label: "games.eirchess", text: "games.eirchessText", group: "board" },
+  {
+    path: "/games/actuallyworstfish",
+    label: "games.actuallyworstfish",
+    text: "games.actuallyworstfishText",
+    group: "board",
+  },
+  { path: "/games/racing", label: "games.racing", text: "games.racingText", group: "arcade" },
+  { path: "/games/kerf", label: "games.kerf", text: "games.kerfText", group: "arcade" },
+  { path: "/games/roof", label: "games.roof", text: "games.roofText", group: "arcade" },
+  { path: "/kht", label: "games.kht", text: "games.khtText", group: "other" },
 ];
+
+const groups = computed(() => [
+  { id: "daily", label: t("games.groupDaily") },
+  { id: "board", label: t("games.groupBoard") },
+  { id: "arcade", label: t("games.groupArcade") },
+  { id: "other", label: t("games.groupOther") },
+]);
+
+const picks = entries.map((entry) => entry.path);
 
 function playRandom() {
   router.push(picks[Math.floor(Math.random() * picks.length)]);
@@ -149,44 +97,7 @@ h1 {
   cursor: pointer;
 }
 
-.games {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
-}
-
-.game {
-  display: block;
-  padding: 28px;
-  border: 1px solid #222;
-  color: #fff;
-  text-decoration: none;
-  transition: 0.2s;
-  min-height: 180px;
-}
-
-.game:hover {
-  border-color: #fff;
-  transform: translateY(-3px);
-}
-
-.game h2 {
-  margin: 0 0 12px;
-  font-size: 24px;
-}
-
-.game p {
-  margin: 0;
-  color: #888;
-  font-size: 16px;
-  line-height: 1.6;
-}
-
 @media (max-width: 800px) {
-  .games {
-    grid-template-columns: 1fr;
-  }
-
   main {
     padding: 60px 25px;
   }

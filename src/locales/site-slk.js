@@ -23,6 +23,15 @@ export const siteSlk = {
     menu: "menu",
     close: "zavrieť",
   },
+  index: {
+    search: "nájdi",
+    searchPlaceholder: "hľadaj podľa názvu alebo popisu",
+    sortBy: "poradie",
+    sortGroup: "podľa skupín",
+    sortNameAsc: "názov, a po z",
+    sortNameDesc: "názov, z po a",
+    empty: "tomuto hľadaniu nič nezodpovedá.",
+  },
   home: {
     greeting: "čau.",
     signature: "som eire.",
@@ -73,6 +82,10 @@ export const siteSlk = {
     intro:
       "zbierka hier, ktoré som spravil. väčšinou malé projekty, experimenty a veci, o ktorých som si myslel, že bude sranda ich spraviť.",
     random: "náhodná hra",
+    groupDaily: "rýchle a denné",
+    groupBoard: "stolové hry",
+    groupArcade: "arkády",
+    groupOther: "iné",
     onion: "onion",
     onionText:
       "píš onion 15 sekúnd. jeden spoločný denný beh podľa utc, alebo trénuj kedykoľvek.",
@@ -109,6 +122,10 @@ export const siteSlk = {
     title: "nástroje.",
     intro:
       "užitočné (a menej užitočné) nástroje. prezeraj vlajky, losuj náhodné miesta a hrabaj sa v dátach.",
+    groupFlags: "vlajky",
+    groupLearn: "učenie",
+    groupMake: "tvorenie",
+    groupBrowser: "tento prehliadač",
     flagDatabase: "databáza vlajok",
     flagDatabaseText:
       "vyhľadávaj a prezeraj 1 700+ vlajok s detailmi, kategóriami a kolekciami.",

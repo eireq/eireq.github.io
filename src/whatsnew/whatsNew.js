@@ -2,6 +2,16 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-15",
+    items: [
+      {
+        label: "games and tools",
+        to: "/games",
+        text: "search the list and sort it by group, name a to z, or name z to a.",
+      },
+    ],
+  },
+  {
     date: "2026-12-14",
     items: [
       {

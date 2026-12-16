@@ -12,7 +12,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | --- | --- |
 | `/` | home. three ways in (quick and daily, deep games, explore) and the flag of the week |
 | `/me` | about me |
-| `/games` | all the games, plus a random game button if you can't decide |
+| `/games` | all the games, grouped, searchable, and sortable, plus a random game button if you can't decide |
 | `/games/onion` | onion typing sprint, with a shared daily run |
 | `/games/racing` | lane runner |
 | `/games/kerf` | kerf |
@@ -26,7 +26,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/games/hexchess` | hex chess on Gliński's 91-cell board |
 | `/eirchess` | Eirchess, playable 12×10 grand fairy chess |
 | `/kht` | KHT bracket. anyone can watch, only i can edit |
-| `/tools` | tools |
+| `/tools` | tools, grouped, searchable, and sortable |
 | `/tools/pi` | daily pi, one digit lesson per utc day |
 | `/lingo` | name 500 basic words and translate with them |
 | `/dum` | learn dum languag, lesson by lesson |
@@ -264,7 +264,7 @@ src/
 
   home/                   the landing page, its today strip, chaotic destinations
   views/                  the site's own pages: about, art, contact, games, tools, misc
-  components/             header and footer
+  components/             header and footer, plus the card list the games and tools pages share
   shared/                 used by many sites:
     profile.js              the name every game uses
     shareCard.js            copy-as-image
@@ -272,6 +272,7 @@ src/
     flagQuizRanks.js        ranking a quiz board
     fullscreen.js, FullscreenButton.vue, clock.js
     gameDb.js, db.js, config.js   the shared leaderboard client
+    entryIndex.js           sorting and searching the games and tools cards
 
   flags/                  the flag corpus and every page built on it
     master_flags.json       every flag record

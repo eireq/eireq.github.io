@@ -23,6 +23,15 @@ export const siteKgn = {
     menu: "wIvmey",
     close: "yISoQ",
   },
+  index: {
+    search: "yInej",
+    searchPlaceholder: "pong pagh Del yInej",
+    sortBy: "pIm",
+    sortGroup: "ghommey",
+    sortNameAsc: "pong, a vo' z",
+    sortNameDesc: "pong, z vo' a",
+    empty: "pagh nu'nej.",
+  },
   home: {
     greeting: "nuqneH.",
     signature: "eire jIH.",
@@ -74,6 +83,10 @@ export const siteKgn = {
     intro:
       "vIchenmoHpu'bogh Qujmey 'oH. mach mIwmey, ngughmey, 'ej QaQ qetbogh Dochmey.",
     random: "Quj bong",
+    groupDaily: "jaj Qujmey",
+    groupBoard: "Qujmey",
+    groupArcade: "qet Qujmey",
+    groupOther: "latlh",
     onion: "onion",
     onionText:
       "15 lup onion yIghItlh. utc jaj wa' Quj, pagh reH yIHaD.",
@@ -115,6 +128,10 @@ export const siteKgn = {
     title: "janmey.",
     intro:
       "janmey QaQ (pagh QaQqu'be'). joqwI'mey yInej, Sep yIwIv, De' yIqel.",
+    groupFlags: "joqwI'mey",
+    groupLearn: "ghoj",
+    groupMake: "chenmoH",
+    groupBrowser: "janvam",
     flagDatabase: "joqwI'mey De'",
     flagDatabaseText:
       "1,700+ joqwI'mey yInej 'ej yIlegh. De', ghommey, tetlhmey je.",
