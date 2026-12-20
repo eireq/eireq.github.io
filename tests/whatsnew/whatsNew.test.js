@@ -6,6 +6,7 @@ const PAGES = new Set([
   "/games",
   "/tools",
   "/tools/periodic",
+  "/tools/gravity",
   "/tools/pi",
   "/games/kerf",
   "/games/roof",

@@ -223,6 +223,7 @@ export const pages = [
         <a href="/games/daily">daily flag</a>
         <a href="/tools/pi">daily pi</a>
         <a href="/tools/periodic">periodic table</a>
+        <a href="/tools/gravity">gravity</a>
         <a href="/compare">compare flags</a>
       </nav>`,
   },
@@ -289,6 +290,13 @@ export const pages = [
     description:
       "Periodic table of the elements in English. Alkali metals, halogens, noble gases, lanthanides, and the rest, coloured by group.",
     fallback: `<h1>periodic table.</h1><p>the elements by group colour. alkali metals, halogens, noble gases, lanthanides, and the rest.</p>`,
+  },
+  {
+    path: "/tools/gravity",
+    title: "gravity — eire",
+    description:
+      "A 2D gravity sandbox. Drop boxes, triangles, pentagons, hexagons, and circles, drag them around, and turn gravity in any direction.",
+    fallback: `<h1>gravity.</h1><p>a box of shapes. drop them, drag them, and point gravity wherever you like. the pile settles, the pile topples.</p>`,
   },
   {
     path: "/flagdb/weeks",

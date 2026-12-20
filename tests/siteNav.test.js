@@ -46,6 +46,7 @@ const PAGES = [
   "/dum",
   "/tools/pi",
   "/tools/periodic",
+  "/tools/gravity",
   "/rc",
   "/compare",
   "/tiers",

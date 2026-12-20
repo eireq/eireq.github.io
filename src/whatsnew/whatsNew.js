@@ -2,6 +2,16 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-20",
+    items: [
+      {
+        label: "gravity",
+        to: "/tools/gravity",
+        text: "drop boxes, triangles, hexagons, and circles, drag them around, and turn gravity in any direction.",
+      },
+    ],
+  },
+  {
     date: "2026-12-16",
     items: [
       {

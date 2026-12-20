@@ -1,0 +1,618 @@
+# EIRCHESS — OFFICIAL MASTER RULEBOOK
+
+**Version 1.4**  
+*A 12×10 grand fairy-chess variant featuring the Prince, Catapult, Coupon Squares, Immobilizer and S.P.L.A.T. notation.*
+
+<details>
+<summary><strong>table of contents</strong> — click to expand or collapse</summary>
+
+1. [Board and starting position](#1-board-and-starting-position)
+   - [The board](#11-the-board)
+   - [Army composition](#12-army-composition)
+   - [Deployment](#13-deployment)
+   - [Starting position in S.P.L.A.T.](#14-starting-position-in-splat)
+   - [General movement rules](#15-general-movement-rules)
+   - [Kings and attacked squares](#16-kings-and-attacked-squares)
+2. [Pawns, promotions and Coupons](#2-pawns-promotions-and-coupons)
+   - [Pawn movement](#21-pawn-movement)
+   - [En passant (Zoom capture)](#22-en-passant-zoom-capture)
+   - [Back-rank promotion](#23-back-rank-promotion)
+   - [Coupon Squares](#24-coupon-squares)
+3. [Immobilizer and victory](#3-immobilizer-and-victory)
+   - [Immobilizer freezing](#31-immobilizer-freezing)
+   - [Check](#32-check)
+   - [Checkmate](#33-checkmate)
+   - [Immobilization victory](#34-immobilization-victory)
+   - [Draws and resignation](#35-draws-and-resignation)
+4. [Piece roster and movement](#4-piece-roster-and-movement)
+   - [Movement terms](#41-movement-terms)
+   - [Individual pieces](#42-amazon) (Amazon through Dummy, Sections 4.2–4.20)
+5. [Castling](#5-castling)
+   - [General conditions](#51-general-conditions)
+   - [Queenside castling](#52-queenside-castling)
+   - [Kingside Royal Escort](#53-kingside-royal-escort)
+   - [Castling notation and rights](#54-castling-notation-and-rights)
+6. [Move notation](#6-move-notation)
+   - [Basic moves](#61-basic-moves)
+   - [Captures](#62-captures)
+   - [Disambiguation](#63-disambiguation)
+   - [En passant](#64-en-passant)
+   - [Promotion](#65-promotion)
+   - [Check and wins](#66-check-and-wins)
+7. [S.P.L.A.T. v1.4 board-state format](#7-splat-v14-board-state-format)
+   - [Board glyphs](#71-board-glyphs)
+   - [Multi-line format](#72-multi-line-format)
+   - [Compact format](#73-compact-format)
+   - [Footer fields](#74-footer-fields)
+   - [Starting-position validation](#75-starting-position-validation)
+8. [Worked examples](#8-worked-examples)
+   - [Coupon promotion](#81-coupon-promotion)
+   - [En passant](#82-en-passant)
+   - [Castling](#83-castling)
+   - [Immobilizer example](#84-immobilizer-example)
+9. [Material values and balance](#9-material-values-and-balance)
+
+</details>
+
+---
+
+## 1. Board and starting position
+
+### 1.1 The board
+
+Eirchess is played on a rectangular board of 120 squares:
+
+- 12 files, labelled **a–l**.
+- 10 ranks, labelled **1–10**.
+- White begins at the lower end; Black begins at the upper end.
+- White pawns move toward increasing rank numbers.
+- Black pawns move toward decreasing rank numbers.
+
+White's home ranks are 1–3. Black's home ranks are 8–10. The two Coupon Squares are **f5** and **g6**.
+
+### 1.2 Army composition
+
+Each player begins with **28 army pieces**:
+
+| Category | Pieces |
+|---|---:|
+| Pawns | 12 |
+| Royal-rank pieces | 12 |
+| Vanguard pieces | 4 |
+| **Total per player** | **28** |
+
+There are also four neutral Dummies. They are not part of either army.
+
+The starting position therefore contains 56 army pieces and four Dummies: **60 occupied squares**. The two Coupon Squares are unoccupied terrain.
+
+### 1.3 Deployment
+
+White's royal rank is Rank 1:
+
+| File | a | b | c | d | e | f | g | h | i | j | k | l |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Piece | Rook | Nightrider | Catapult | Archbishop | Immobilizer | Queen | King | Prince | Chancellor | Grasshopper | Bishop | Amazon |
+
+White's vanguard is Rank 2:
+
+| File | a | b | c | d | e | f | g | h | i | j | k | l |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Occupant | Dummy | Wazir | Empty | Empty | Camel | Empty | Empty | Zebra | Empty | Empty | Ferz | Dummy |
+
+White's pawns occupy every square on Rank 3.
+
+Black mirrors this deployment by rank: royal pieces on Rank 10, vanguard on Rank 9 and pawns on Rank 8. Black uses the same file assignments. The Dummies are on **a2, l2, a9 and l9**.
+
+### 1.4 Starting position in S.P.L.A.T.
+
+`D` represents a neutral Dummy. `O` represents an unclaimed Coupon.
+
+```text
+== eirchess : splat v1.4 ==
+10 :: r n i a * q k o c g b s ::
+09 :: D w . . l . . z . . f D ::
+08 :: p p p p p p p p p p p p ::
+07 :: . . . . . . . . . . . . ::
+06 :: . . . . . . O . . . . . ::
+05 :: . . . . . O . . . . . . ::
+04 :: . . . . . . . . . . . . ::
+03 :: P P P P P P P P P P P P ::
+02 :: D W . . L . . Z . . F D ::
+01 :: R ~ ! % * Q K @ & ^ B $ ::
+    a b c d e f g h i j k l
+== w2m KQkq z0 i0 c:f5ng6n ==
+```
+
+### 1.5 General movement rules
+
+Unless a piece's rule says otherwise:
+
+1. A piece cannot land on a square occupied by a friendly piece or a Dummy.
+2. A piece captures an enemy piece by landing on its square. The captured piece is removed.
+3. A piece may not make a move that leaves its own King in check.
+4. Sliding pieces cannot pass through occupied squares.
+5. Leapers ignore intervening pieces.
+6. Hoppers follow their individual hurdle and landing rules.
+7. Frozen pieces remain on the board and continue to block sliding paths. They may be captured by an enemy piece in the normal way, unless the capturing piece is itself frozen.
+
+A move that would expose or leave the moving player's King in check is illegal.
+
+### 1.6 Kings and attacked squares
+
+Kings are never captured. A King may not move to a square attacked by an opposing piece. The two Kings may not occupy adjacent squares.
+
+A square is attacked when an opposing piece, using its defined movement and capture pattern, could capture a piece on that square if it were occupied by an enemy piece. A piece pinned to its own King still attacks squares for King-safety and castling purposes. Frozen pieces do not attack squares and cannot give check. A frozen King can be in check from another unfrozen enemy piece.
+
+Hopper attacks follow the relevant hurdle rules. A hopper attacks only squares on which it could legally land, not the hurdle square itself.
+
+---
+
+## 2. Pawns, promotions and Coupons
+
+### 2.1 Pawn movement
+
+White pawns move toward higher ranks; Black pawns move toward lower ranks.
+
+A pawn:
+
+- Moves one square straight forward into an empty square.
+- On its first move from its starting rank only, may move two or three squares straight forward.
+- Must have every intervening square and its destination clear when advancing two or three squares.
+- Captures one square diagonally forward onto an enemy piece.
+- Cannot capture straight forward or move backwards.
+
+A pawn may move forward onto an unclaimed Coupon Square. Doing so does not automatically claim the Coupon; the player may decide whether to accept its promotion after the pawn arrives.
+
+### 2.2 En passant (Zoom capture)
+
+A two- or three-square initial pawn advance can be captured en passant on the opponent's immediately following turn.
+
+- A two-square advance creates one skipped-square target.
+- A three-square advance creates two skipped-square targets.
+- An opposing pawn may capture onto a skipped square if that square is one of its legal forward-diagonal destinations.
+- The capturing pawn lands on the skipped square, and the advancing pawn is removed from its final square.
+- The right expires after the immediately following opposing turn.
+
+For example, after White plays **d3–d6**, the skipped squares are d4 and d5. A Black pawn on e6 may capture onto d5; a Black pawn on e5 may capture onto d4. Both targets are recorded after the three-square advance, but each capture must be made by a pawn adjacent to and able to move diagonally onto that target.
+
+### 2.3 Back-rank promotion
+
+A White pawn reaching Rank 10 or a Black pawn reaching Rank 1 must promote as part of that move. It may become any army piece except a King or Dummy:
+
+Amazon, Queen, Chancellor, Prince, Archbishop, Immobilizer, Rook, Nightrider, Catapult, Grasshopper, Bishop, Knight, Camel, Zebra, Wazir or Ferz.
+
+A player may have multiple promoted copies of a piece. Promotion is not limited by the number of pieces in the initial setup; a suitable marker or substitute piece may be used if a physical set lacks the required piece.
+
+### 2.4 Coupon Squares
+
+The two Coupons are located at **f5** and **g6**.
+
+When a pawn ends its move on an unclaimed Coupon, its player may either:
+
+- Accept the Coupon and immediately promote the pawn to a Knight (H), Camel (L), Zebra (Z), Wazir (W) or Ferz (F); or
+- Decline it, leaving the pawn on the square and the Coupon unclaimed.
+
+When accepted, the pawn is replaced by the chosen piece and that Coupon is permanently consumed. A consumed Coupon can never be claimed again, even if the promoted piece later moves or is captured.
+
+Coupon terrain remains underneath a piece occupying its square. The board displays the occupying piece; the footer records whether the Coupon beneath it is unclaimed or consumed.
+
+A pawn cannot reach a far-rank Coupon in the standard layout: both Coupons are on Ranks 5 and 6. If a variant or altered setup ever makes both promotion conditions possible on one move, back-rank promotion takes priority.
+
+Promoted pieces immediately receive all normal movement and special abilities of their new type.
+
+---
+
+## 3. Immobilizer and victory
+
+### 3.1 Immobilizer freezing
+
+The Immobilizer moves like a Queen but cannot capture.
+
+An Immobilizer freezes every opposing army piece in its **King's range**: the eight squares one step horizontally, vertically or diagonally from it. This includes the opposing King and another opposing Immobilizer.
+
+A frozen piece:
+
+- Cannot move or capture.
+- Cannot give check or attack squares.
+- Remains on its square.
+- Continues to block sliding movement.
+- Can be captured normally by an unfrozen enemy piece.
+- Cannot be used as an active hopper hurdle.
+
+An Immobilizer that is frozen does not freeze other pieces.
+
+A piece remains frozen while at least one opposing, unfrozen Immobilizer is adjacent to it. If one Immobilizer moves or is captured, the affected pieces immediately thaw unless another active opposing Immobilizer still freezes them. Freeze status is recalculated immediately after every move and capture.
+
+### 3.2 Check
+
+A King is in check when it is attacked by an opposing, unfrozen piece under the attack rules in Section 1.6.
+
+A player in check must make a legal move that removes the check. This can be done by:
+
+- Moving the King to a square that is not attacked.
+- Capturing the checking piece.
+- Blocking a sliding attack.
+- Freezing the checking piece with an Immobilizer, provided the Immobilizer's move is legal and the checking piece becomes frozen.
+
+A frozen checking piece no longer gives check. A player may not answer check with a move that leaves the King attacked by another piece.
+
+### 3.3 Checkmate
+
+Checkmate occurs when a player's King is in check and that player has no legal move that removes the check. Checkmate immediately wins the game.
+
+### 3.4 Immobilization victory
+
+A player wins by **Immobilization Victory** when the opponent has no legal move with any of their pieces, whether or not the opponent's King is in check. This replaces the potentially confusing term “Stalemate-Freeze”. Having no legal moves while not in check is a win for the opponent, not a draw.
+
+### 3.5 Draws and resignation
+
+Eirchess has no automatic repetition, move-count or insufficient-material draw rule. Players may agree to a draw or a player may resign. Time controls may be agreed before play; a player who runs out of time loses.
+
+---
+
+## 4. Piece roster and movement
+
+### 4.1 Movement terms
+
+- **Slider:** travels along a straight line or diagonal until it stops or captures.
+- **Leaper:** moves directly to a destination, ignoring intervening squares.
+- **Hopper:** must cross an occupied hurdle according to its own rule.
+- **Compound piece:** combines two or more movement patterns.
+
+Material values are approximate guide values, not guaranteed measures of balance.
+
+| Piece | White / Black glyph | Move prefix | Movement | Approx. value |
+|---|---|---|---|---:|
+| King | K / k | `K` | One square in any direction; may castle | Royal |
+| Amazon | $ / s | `$` | Queen + Knight | 12–13 |
+| Queen | Q / q | `Q` | Any distance orthogonally or diagonally | 9 |
+| Chancellor | & / c | `&` | Rook + Knight | 8.5–9 |
+| Prince | @ / o | `@` | Any of 24 offsets within 2 files and 2 ranks | 7.5–8 |
+| Archbishop | % / a | `%` | Bishop + Knight | 6.5–7 |
+| Immobilizer | * / + | `*` | Queen movement; cannot capture; freezes adjacent enemies | 6–7 |
+| Rook | R / r | `R` | Any distance orthogonally | 5 |
+| Nightrider | ~ / n | `~` | Repeated Knight leaps along one fixed vector | 5 |
+| Catapult | ! / i | `!` | Diagonal hurdle hopper with extended landing | 4.5–5 |
+| Grasshopper | ^ / g | `^` | Queen-line hopper; lands immediately beyond hurdle | 4 |
+| Bishop | B / b | `B` | Any distance diagonally | 3 |
+| Knight | H / h | `H` | One 2×1 Knight leap | 3 |
+| Camel | L / l | `L` | One 3×1 leap | 2.5 |
+| Zebra | Z / z | `Z` | One 3×2 leap | 2 |
+| Wazir | W / w | `W` | One square orthogonally | 1.5 |
+| Ferz | F / f | `F` | One square diagonally | 1.5 |
+| Pawn | P / p | — | Forward movement and diagonal capture | 1 |
+| Dummy | D | — | Immovable neutral obstacle | 0 |
+
+The Knight is not part of the initial deployment. It can enter play through promotion.
+
+### 4.2 King
+
+The King moves one square in any direction, subject to the attacked-square rules. It cannot land on a friendly piece or Dummy and cannot be captured.
+
+### 4.3 Amazon
+
+The Amazon combines Queen and Knight movement. Its Queen component slides horizontally, vertically and diagonally. Its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+
+### 4.4 Queen
+
+The Queen slides any unobstructed distance horizontally, vertically or diagonally.
+
+### 4.5 Chancellor
+
+The Chancellor combines Rook and Knight movement. Its Rook component slides orthogonally; its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+
+### 4.6 Prince
+
+The Prince may leap to any destination with offsets:
+
+`(Δfile, Δrank)`, where each offset is one of `−2, −1, 0, 1, 2`, except `(0, 0)`.
+
+This gives 24 possible offsets before board-edge restrictions. The Prince ignores all intervening pieces and captures only on its destination square.
+
+### 4.7 Archbishop
+
+The Archbishop combines Bishop and Knight movement. Its Bishop component slides diagonally; its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+
+### 4.8 Immobilizer
+
+The Immobilizer slides like a Queen but cannot capture. Its freezing effect is defined in Section 3.1. It cannot land on a friendly piece or Dummy.
+
+### 4.9 Rook
+
+The Rook slides any unobstructed distance horizontally or vertically.
+
+### 4.10 Nightrider
+
+The Nightrider makes repeated Knight-shaped leaps along one fixed vector. It cannot turn between leaps. Each intermediate landing square must be empty. It may capture an enemy piece on a later landing square, ending its move there. A friendly piece or Dummy on an intermediate landing square stops it.
+
+### 4.11 Catapult
+
+The Catapult moves diagonally and must hop over the **first occupied square** on the chosen diagonal. Any army piece or Dummy may serve as the hurdle, whether friendly or enemy. The Catapult may land on any empty square beyond the hurdle along the same diagonal, or capture an enemy piece on a square beyond the hurdle. It cannot land on a friendly piece or Dummy. It cannot pass over a second occupied square after the hurdle during the same move. A Catapult cannot move without a hurdle.
+
+### 4.12 Grasshopper
+
+The Grasshopper moves along any Queen line. It must hop over the first occupied square on that line and lands on the immediately following square. Any army piece or Dummy may serve as the hurdle. If the landing square is empty, the move is quiet; if it contains an enemy piece, that piece is captured. It cannot land on a friendly piece or Dummy. The Grasshopper cannot move without a hurdle.
+
+### 4.13 Bishop
+
+The Bishop slides any unobstructed distance diagonally.
+
+### 4.14 Knight
+
+The Knight leaps in a 2×1 L-shape, ignoring intervening pieces.
+
+### 4.15 Camel
+
+The Camel leaps in a 3×1 pattern, ignoring intervening pieces. It always lands on the same square colour from which it started.
+
+### 4.16 Zebra
+
+The Zebra leaps in a 3×2 pattern, ignoring intervening pieces.
+
+### 4.17 Wazir
+
+The Wazir moves one square horizontally or vertically.
+
+### 4.18 Ferz
+
+The Ferz moves one square diagonally.
+
+### 4.19 Pawn
+
+Pawn movement, captures, promotion and en passant are defined in Section 2.
+
+### 4.20 Dummy
+
+A Dummy is a neutral, immovable and uncapturable obstacle. The four starting Dummies are on a2, l2, a9 and l9. They do not attack, cannot be frozen and cannot move. They may be used as hurdles by the Catapult and Grasshopper.
+
+---
+
+## 5. Castling
+
+### 5.1 General conditions
+
+Each player has two castling options, each available at most once:
+
+- **Kingside Royal Escort:** King with Chancellor.
+- **Queenside Castling:** King with Rook.
+
+The King and relevant partner must not have moved previously. The King and partner must both be unfrozen. The King may not start in check, cross an attacked square or finish on an attacked square. The required path and destination squares must be clear, except for the participating partner where specified.
+
+Castling rights are permanently lost when the King moves, the relevant partner moves, or the relevant partner is captured. Returning a piece to its starting square never restores a lost right.
+
+### 5.2 Queenside castling
+
+White: King g1 to d1; Rook a1 to e1.  
+Black: King g10 to d10; Rook a10 to e10.
+
+The King travels through f, e and d on its rank. Squares b, c, d, e and f must be empty before castling; the King and Rook are the only exceptions to the general occupancy check. The King may not cross or finish on an attacked square.
+
+### 5.3 Kingside Royal Escort
+
+White: King g1 to i1; Chancellor i1 to h1.  
+Black: King g10 to i10; Chancellor i10 to h10.
+
+The King travels through h and i. The Chancellor initially occupies the King's destination square and moves to h as part of the same atomic castling move. The Prince's square h must be empty before castling; the Chancellor's starting square i is the sole partner-piece exception. The King may not start in check, cross an attacked square or finish on an attacked square.
+
+No intermediate board position is evaluated: the King and partner move as one combined action. Both must be unfrozen before castling.
+
+### 5.4 Castling notation and rights
+
+Use the following notation:
+
+- `C-K` — Kingside Royal Escort with the Chancellor.
+- `C-Q` — Queenside castling with the Rook.
+
+The footer castling field uses:
+
+- `K` — White Kingside right.
+- `Q` — White Queenside right.
+- `k` — Black Kingside right.
+- `q` — Black Queenside right.
+- `-` — no castling rights remain.
+
+The standard order is `KQkq`.
+
+---
+
+## 6. Move notation
+
+### 6.1 Basic moves
+
+Use the uppercase primary glyph for every piece, regardless of colour, followed by the destination square. Files are lowercase; ranks are `1`–`10`. Pawns omit a piece prefix.
+
+Examples:
+
+- `Qf4` — Queen to f4.
+- `@h6` — Prince to h6.
+- `~c8` — Nightrider to c8.
+- `Hj5` — Knight to j5.
+- `d6` — Pawn to d6.
+
+### 6.2 Captures
+
+Use `x` before the destination:
+
+- `Qxf5`
+- `Hxe6`
+- `exd5` — Pawn from file e captures on d5.
+
+### 6.3 Disambiguation
+
+If two identical pieces can reach the same destination, add the origin file, origin rank or full origin square immediately after the piece glyph. Use the shortest form that uniquely identifies the mover.
+
+- `Hbf4` — Knight from file b to f4.
+- `H2f4` — Knight from Rank 2 to f4.
+- `Hb2f4` — Knight from b2 to f4.
+
+### 6.4 En passant
+
+Use ordinary pawn-capture notation followed by `e.p.`:
+
+- `exd5 e.p.`
+- `exd4 e.p.`
+
+### 6.5 Promotion
+
+Use `=` followed by the promoted piece glyph:
+
+- `f10=$` — Pawn promotes to Amazon.
+- `e1=H` — Pawn promotes to Knight.
+
+Coupon promotion records the destination and selected piece:
+
+- `f5(=L)`
+- `g6(=H)`
+
+A declined Coupon promotion is recorded as an ordinary pawn move.
+
+### 6.6 Check and wins
+
+- `+` — check.
+- `#` — checkmate.
+- `‡` — Immobilization Victory.
+
+Examples: `Qf7+`, `Rxf10#`, `*f9‡`.
+
+The board glyph for a Dummy is `D`; `#` is never used for a board square.
+
+---
+
+## 7. S.P.L.A.T. v1.4 board-state format
+
+S.P.L.A.T. means **Sovereign Pictorial Ledger of Absurd Tactics**. It records the board and the additional state needed to resume a game.
+
+### 7.1 Board glyphs
+
+| Symbol | Meaning |
+|---|---|
+| Uppercase piece glyph | White piece |
+| Lowercase piece glyph | Black piece |
+| `D` | Neutral Dummy |
+| `O` | Unclaimed Coupon on an otherwise empty square |
+| `.` | Empty square |
+| `#` | Checkmate marker in move notation only |
+| `‡` | Immobilization Victory marker in move notation only |
+
+When a piece occupies a Coupon square, its piece glyph appears on the board. The Coupon state is retained in the footer.
+
+### 7.2 Multi-line format
+
+A multi-line position contains a header, ten rank rows, a file-coordinate line and a footer. Ranks are listed from 10 down to 1. Each row has exactly twelve cells.
+
+```text
+== eirchess : splat v1.4 ==
+10 :: [12 cells] ::
+09 :: [12 cells] ::
+08 :: [12 cells] ::
+07 :: [12 cells] ::
+06 :: [12 cells] ::
+05 :: [12 cells] ::
+04 :: [12 cells] ::
+03 :: [12 cells] ::
+02 :: [12 cells] ::
+01 :: [12 cells] ::
+    a b c d e f g h i j k l
+== [turn] [castling] [en-passant] [ice] [coupons] ==
+```
+
+### 7.3 Compact format
+
+The compact format contains ten slash-separated rank strings, each exactly twelve symbols long, followed by the footer.
+
+```text
+== eirchess : splat v1.4 == rnia*qkocgbs/Dw..l..z..fD/pppppppppppp/............ /......O...../.....O....../............ /PPPPPPPPPPPP/DW..L..Z..FD/R~!%*QK@&^B$ == w2m KQkq z0 i0 c:f5ng6n ==
+```
+
+Do not insert spaces inside a rank string. The ten rank strings are separated by `/`. (The illustrative spaces above are not part of the encoding.)
+
+### 7.4 Footer fields
+
+The footer has five fields in a fixed order:
+
+`[turn] [castling] [en-passant] [ice] [coupons]`
+
+**Turn**
+
+- `w2m` — White to move.
+- `b2m` — Black to move.
+
+**Castling**
+
+- `KQkq` — all four rights remain.
+- `-` — no rights remain.
+- Any remaining subset is written in the standard `KQkq` order.
+
+**En passant**
+
+- `z0` — no en-passant target.
+- `z:d4` — one target.
+- `z:d4,d5` — two targets.
+
+Targets exist only for the immediately following opposing turn and must match the preceding two- or three-square pawn advance.
+
+**Ice**
+
+- `i0` — no frozen pieces.
+- `i:He5,pf6` — Knight on e5 and Pawn on f6 are frozen.
+
+List every frozen piece by its colour-specific board glyph and square, separated by commas. Recalculate this field after every move or capture that changes Immobilizer adjacency.
+
+**Coupons**
+
+- `c:f5ng6n` — both Coupons unclaimed.
+- `c:f5xg6n` — f5 consumed; g6 unclaimed.
+- `c:f5ng6x` — f5 unclaimed; g6 consumed.
+- `c:f5xg6x` — both consumed.
+
+Here `n` means unclaimed and `x` means consumed. Footer fields are positional and separated by spaces, so the tags `z`, `i` and `c` cannot be confused with board pieces.
+
+### 7.5 Starting-position validation
+
+A valid starting position has:
+
+- 10 ranks and 12 files per rank.
+- 120 board cells.
+- 28 White army pieces.
+- 28 Black army pieces.
+- Four Dummies.
+- Two unclaimed Coupons.
+- Castling rights `KQkq`.
+- No en-passant targets.
+- No frozen pieces.
+
+---
+
+## 8. Worked examples
+
+### 8.1 Coupon promotion
+
+White advances a pawn from f3 to f5. If f5 is unclaimed, White may accept the Coupon and promote to a Camel:
+
+`f5(=L)`
+
+The footer changes from `c:f5ng6n` to `c:f5xg6n`. If White declines, the pawn remains on f5 and the footer remains unchanged.
+
+### 8.2 En passant
+
+After White plays `d3–d6`, the targets are d4 and d5. A Black pawn on e6 can play `exd5 e.p.`; a Black pawn on e5 can play `exd4 e.p.`. The White pawn on d6 is removed.
+
+### 8.3 Castling
+
+- `C-Q` moves the King from g-file to d-file and the Rook from a-file to e-file.
+- `C-K` moves the King from g-file to i-file and the Chancellor from i-file to h-file.
+
+The relevant path, safety and castling-right conditions in Section 5 must all be satisfied.
+
+### 8.4 Immobilizer example
+
+If a White Immobilizer is on e5, it freezes enemy pieces on d4, e4, f4, d5, f5, d6, e6 and f6. It does not freeze White pieces. If the Immobilizer is frozen by an opposing Immobilizer, its freezing effect is inactive.
+
+---
+
+## 9. Material values and balance
+
+Material values in the roster are approximate reference values. They are not guarantees of competitive balance. Eirchess combines unusual movement and special rules, so practical value depends on the position.
+
+For balance testing, record the number of games, player colours, game length, result, victory type, player feedback and notable tactical issues. Treat proposed value or movement changes as experiments until playtesting supports them.
+

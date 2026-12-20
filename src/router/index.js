@@ -50,6 +50,12 @@ const router = createRouter({
       meta: { title: "periodic table - eire" },
     },
     {
+      path: "/tools/gravity",
+      name: "tool-gravity",
+      component: () => import("../gravity/GravityView.vue"),
+      meta: { title: "gravity - eire" },
+    },
+    {
       path: "/pumpernickel",
       name: "pumpernickel",
       component: () => import("../pumpernickel/PumpernickelView.vue"),

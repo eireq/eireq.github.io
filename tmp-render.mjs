@@ -1,0 +1,12 @@
+﻿import { readFileSync } from "node:fs";
+import { renderMarkdown } from "./src/markdown.js";
+const src = readFileSync("public/eirchess/eirchess_master_rulebook_v1_6.md", "utf8");
+const html = renderMarkdown(src);
+console.log("tables", (html.match(/<table>/g)||[]).length);
+console.log("details", /<details>/.test(html), "summary", /<summary>/.test(html));
+console.log("script leaks", /<script/i.test(html));
+const ids = [...html.matchAll(/<h[1-6] id="([^"]+)"/g)].map(m => m[1]);
+console.log("ids", ids.length, ids.slice(0, 8));
+const hrefs = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+const missing = hrefs.filter(h => !ids.includes(h));
+console.log("toc links", hrefs.length, "missing", missing);

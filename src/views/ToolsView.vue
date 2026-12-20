@@ -28,6 +28,7 @@ const entries = [
   { path: "/tiers", label: "tools.tierList", text: "tools.tierListText", group: "flags" },
   { path: "/tools/pi", label: "tools.pi", text: "tools.piText", group: "learn" },
   { path: "/tools/periodic", label: "tools.periodic", text: "tools.periodicText", group: "learn" },
+  { path: "/tools/gravity", label: "tools.gravity", text: "tools.gravityText", group: "learn" },
   { path: "/lingo", label: "tools.lingo", text: "tools.lingoText", group: "learn" },
   { path: "/dum", label: "tools.dum", text: "tools.dumText", group: "learn" },
   {

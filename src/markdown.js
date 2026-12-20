@@ -2,11 +2,19 @@ import MarkdownIt from "markdown-it";
 
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
 const BREAK = "%%EIRBR%%";
+const RAW = "%%EIRRAW%%";
+const SLOT = "%%EIRSLOT%%";
+
+// the docs use a few bare html tags for collapsible sections. only these are
+// allowed through; everything else stays escaped text so a doc can never
+// inject a script.
+const RAW_TAGS = /<(\/?)(details|summary)\s*>/gi;
 
 // markdown-it has no tables. the eire docs use them, so those blocks are
 // rendered separately and stitched back into the html.
 export function renderMarkdown(markdown) {
   const tables = [];
+  const raw = [];
   const lines = String(markdown).replace(/\r\n/g, "\n").split("\n");
   const out = [];
   let fence = null;
@@ -28,13 +36,45 @@ export function renderMarkdown(markdown) {
       }
       i -= 1;
       const id = tables.push(tableHtml(block)) - 1;
-      out.push("", `EIRTABLESLOT${id}`, "");
+      out.push("", `${SLOT}${id}`, "");
       continue;
     }
-    out.push(line);
+    out.push(fence ? line : stashRawTags(line, raw));
   }
 
-  return md.render(out.join("\n")).replace(/<p>EIRTABLESLOT(\d+)<\/p>/g, (_, id) => tables[Number(id)] || "");
+  return md
+    .render(out.join("\n"))
+    .replace(/<p>%%EIRSLOT%%(\d+)<\/p>/g, (_, id) => tables[Number(id)] || "")
+    .replace(/<p>(%%EIRRAW%%\d+%%EIRRAW%%)<\/p>/g, "$1")
+    .replace(/%%EIRRAW%%(\d+)%%EIRRAW%%/g, (_, id) => raw[Number(id)] || "")
+    .replace(/<h([1-6])>/g, (_, level) => `<h${level} data-eir-heading>`)
+    .replace(/<h([1-6]) data-eir-heading>([\s\S]*?)<\/h\1>/g, (match, level, inner) => {
+      const slug = headingSlug(inner);
+      return slug
+        ? `<h${level} id="${slug}">${inner}</h${level}>`
+        : `<h${level}>${inner}</h${level}>`;
+    });
+}
+
+function stashRawTags(line, raw) {
+  return line.replace(RAW_TAGS, (match, closing, tag) => {
+    const id = raw.push(`<${closing}${tag.toLowerCase()}>`) - 1;
+    return `${RAW}${id}${RAW}`;
+  });
+}
+
+// mirrors the github-style anchors the rulebook's table of contents links to:
+// punctuation is dropped and spaces become dashes, so "### 1.1 The board"
+// becomes "11-the-board" and "## 7. S.P.L.A.T. v1.4 ..." becomes
+// "7-splat-v14-board-state-format"
+function headingSlug(inner) {
+  return String(inner)
+    .replace(/<[^>]*>/g, "")
+    .replace(/&[a-z]+;|&#\d+;/gi, " ")
+    .toLowerCase()
+    .replace(/[^a-z0-9 _-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
 }
 
 function looksLikeTable(lines, index) {
