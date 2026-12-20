@@ -22,6 +22,7 @@ const PAGES = new Set([
   "/saves",
   "/pumpernickel",
   "/jpol",
+  "/eirchess",
 ]);
 
 test("what's new is a newest-first list of on-site pages", () => {

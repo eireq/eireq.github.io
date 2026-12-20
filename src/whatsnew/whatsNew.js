@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-20",
     items: [
       {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "the master rulebook is v1.6 now, and the game follows it: C-K and C-Q castling, immobilization victory marked ‡, and frozen pieces that stop working as hopper hurdles.",
+      },
+      {
         label: "gravity",
         to: "/tools/gravity",
         text: "drop boxes, triangles, hexagons, and circles, drag them around, and turn gravity in any direction.",

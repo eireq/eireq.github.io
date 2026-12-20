@@ -1,6 +1,6 @@
 # EIRCHESS — OFFICIAL MASTER RULEBOOK
 
-**Version 1.4**  
+**Version 1.6**  
 *A 12×10 grand fairy-chess variant featuring the Prince, Catapult, Coupon Squares, Immobilizer and S.P.L.A.T. notation.*
 
 <details>
@@ -26,7 +26,7 @@
    - [Draws and resignation](#35-draws-and-resignation)
 4. [Piece roster and movement](#4-piece-roster-and-movement)
    - [Movement terms](#41-movement-terms)
-   - [Individual pieces](#42-amazon) (Amazon through Dummy, Sections 4.2–4.20)
+   - [Individual pieces](#43-amazon) (Amazon through Dummy, Sections 4.3–4.20)
 5. [Castling](#5-castling)
    - [General conditions](#51-general-conditions)
    - [Queenside castling](#52-queenside-castling)

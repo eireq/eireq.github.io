@@ -37,7 +37,7 @@ export const PIECE_GLYPH = {
   ferz: "F",
   pawn: "",
   king: "K",
-  dummy: "#",
+  dummy: "D",
 };
 
 const KING_STEPS = [
@@ -175,13 +175,47 @@ export function makePosition(pieces, turn = "w", extra = {}) {
 
 export function frozenAt(pos, square, side = pos.board[square]?.side) {
   if (!side || side === "n") return false;
+  const state = freezeState(pos);
   const point = coordinates(square);
   for (const [dx, dy] of KING_STEPS) {
     const neighbor = squareAt(point.file + dx, point.rank + dy);
     const piece = neighbor && pos.board[neighbor];
-    if (piece?.kind === "immobilizer" && piece.side === opposite(side)) return true;
+    if (piece?.kind !== "immobilizer" || piece.side === side) continue;
+    // immobilizers freeze each other even when one of them is frozen, but a
+    // frozen immobilizer holds nothing else
+    if (pos.board[square].kind === "immobilizer" || state.unfrozen.has(neighbor)) return true;
   }
   return false;
+}
+
+// v1.6: "an Immobilizer that is frozen does not freeze other pieces". an
+// Immobilizer is frozen when an opposing one sits next to it, so the only
+// Immobilizers that freeze anything beyond their own rival are the unfrozen
+// ones. positions are plain objects that are replaced on every move, so the
+// answer is cached per position.
+const freezeCache = new WeakMap();
+
+function freezeState(pos) {
+  const cached = freezeCache.get(pos);
+  if (cached) return cached;
+
+  const immobilizers = Object.keys(pos.board).filter(
+    (square) => pos.board[square].kind === "immobilizer",
+  );
+  const unfrozen = new Set();
+  for (const square of immobilizers) {
+    const point = coordinates(square);
+    const held = KING_STEPS.some(([dx, dy]) => {
+      const neighbor = squareAt(point.file + dx, point.rank + dy);
+      const piece = neighbor && pos.board[neighbor];
+      return piece?.kind === "immobilizer" && piece.side !== pos.board[square].side;
+    });
+    if (!held) unfrozen.add(square);
+  }
+
+  const state = { unfrozen };
+  freezeCache.set(pos, state);
+  return state;
 }
 
 function canLand(pos, side, to, attacking, cannotCapture) {
@@ -266,6 +300,8 @@ function addHoppers(pos, from, piece, directions, moves, attacking, infinite) {
     let hurdle = step(from, dx, dy);
     while (hurdle && !pos.board[hurdle]) hurdle = step(hurdle, dx, dy);
     if (!hurdle) continue;
+    // a frozen piece is still an obstacle but cannot serve as an active hurdle
+    if (frozenAt(pos, hurdle)) continue;
 
     let to = step(hurdle, dx, dy);
     if (!infinite) {
@@ -401,6 +437,8 @@ function castleMoves(pos, from, piece, moves) {
     if (!pos.castle[piece.side][option.side]) continue;
     const partner = pos.board[option.partnerSquare];
     if (partner?.kind !== option.partnerKind || partner.side !== piece.side) continue;
+    // both the King and the partner must be unfrozen before castling
+    if (frozenAt(pos, option.partnerSquare)) continue;
     if (option.between.some((square) => pos.board[square])) continue;
     if (option.transit.some((square) => isSquareAttacked(pos, square, opposite(piece.side)))) {
       continue;
@@ -596,11 +634,11 @@ export function analyze(pos) {
 }
 
 export function notation(before, move, after, options = {}) {
-  if (move.castle === "king") return "0-0";
-  if (move.castle === "queen") return "0-0-0";
+  if (move.castle === "king") return withSuffix("C-K", after);
+  if (move.castle === "queen") return withSuffix("C-Q", after);
   const piece = before.board[move.from];
   const glyph = PIECE_GLYPH[piece.kind];
-  const prefix = piece.kind === "pawn" ? (move.capture ? move.from[0] : "") : glyph;
+  const prefix = piece.kind === "pawn" ? (move.capture ? move.from[0] : "") : `${glyph}${origin(before, move, piece)}`;
   const capture = move.capture ? "x" : "";
   const destination = `${move.to}${move.enPassant ? " e.p." : ""}`;
   const promotion = move.promotion
@@ -608,8 +646,35 @@ export function notation(before, move, after, options = {}) {
     : options.couponPromotion
       ? `(=${PIECE_GLYPH[options.couponPromotion]})`
       : "";
-  const suffix = analyze(after).type === "mate" ? "#" : isCheck(after) ? "+" : "";
-  return `${prefix}${capture}${destination}${promotion}${suffix}`;
+  return withSuffix(`${prefix}${capture}${destination}${promotion}`, after);
+}
+
+// a winning move is marked ‡ when the loser has no moves at all and # when the
+// King is the reason, exactly as section 6.6 of the rulebook describes
+function withSuffix(text, after) {
+  const result = analyze(after);
+  if (result.type === "mate") return `${text}#`;
+  if (result.type === "stalemate") return `${text}‡`;
+  return isCheck(after) ? `${text}+` : text;
+}
+
+// section 6.3: only identical pieces that can actually reach the same square
+// need disambiguating, and the shortest unique form wins
+function origin(before, move, piece) {
+  const rivals = legalMoves(before).filter(
+    (other) =>
+      other.from !== move.from &&
+      other.to === move.to &&
+      before.board[other.from]?.kind === piece.kind &&
+      before.board[other.from]?.side === piece.side,
+  );
+  if (!rivals.length) return "";
+
+  const file = move.from[0];
+  const rank = move.from.slice(1);
+  if (!rivals.some((other) => other.from[0] === file)) return file;
+  if (!rivals.some((other) => other.from.slice(1) === rank)) return rank;
+  return move.from;
 }
 
 export function chooseBotMove(pos) {

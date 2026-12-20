@@ -42,12 +42,13 @@
       </div>
 
       <div v-if="showRules" class="rules">
-        <p><strong>pawns</strong> scoot 1 square, or zoom 2–3 from the start. they nab diagonally and promote at the far edge.</p>
-        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a knight, camel, zebra, wazir, or ferz. fancy.</p>
-        <p><strong>immobilizer</strong> moves like a queen but cannot capture. neighboring enemies get frozen and cannot move, capture, or give check.</p>
-        <p><strong>hoppers:</strong> grasshopper jumps over the first hurdle and lands just beyond. catapult hops one diagonal hurdle, then slides on that diagonal.</p>
-        <p><strong>castling:</strong> the king can castle left with the rook or right with the chancellor, as long as the route is clear and safe.</p>
-        <p>no legal moves means checkmate or stalemate-freeze. oops.</p>
+        <p><strong>pawns</strong> move 1 forward, or zoom 2–3 from their starting rank. they capture diagonally forward, can be zoomed past (en passant), and promote on the far rank.</p>
+        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a knight, camel, zebra, wazir, or ferz. accepting burns the coupon for good; declining leaves it open.</p>
+        <p><strong>immobilizer</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen immobilizer freezes nothing, though two of them still hold each other.</p>
+        <p><strong>hoppers:</strong> the grasshopper jumps the first hurdle and lands right behind it. the catapult hops one diagonal hurdle, then slides on that diagonal.</p>
+        <p><strong>castling:</strong> the king can escort left with the rook (<b>C-Q</b>) or right with the chancellor (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
+        <p><strong>dummies</strong> are neutral stone pillars on a2, l2, a9, l9. nothing moves or captures them, and either side's hoppers can jump them.</p>
+        <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory). draws are by agreement only.</p>
         <div class="rulebook-links">
           <button type="button" @click="setRulebook('md')">read the rulebook</button>
           <button type="button" @click="setRulebook('pdf')">open the pdf</button>
@@ -308,7 +309,7 @@ const statusText = computed(() => {
   }
   if (analysis.value.type === "mate") return `${sideName(analysis.value.winner)} wins — checkmate, gg`;
   if (analysis.value.type === "stalemate") {
-    return `${sideName(position.value.turn)} is all out of moves · ${sideName(analysis.value.winner)} wins`;
+    return `${sideName(position.value.turn)} has no legal move · ${sideName(analysis.value.winner)} wins by immobilization`;
   }
   if (thinking.value) return "practice rival is having a think…";
   if (pendingPromotion.value) return pendingPromotion.value.coupon ? "pick a coupon piece" : "pick a promotion";

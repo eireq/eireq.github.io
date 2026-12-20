@@ -9,7 +9,7 @@
       <header class="bar">
         <div>
           <h2 id="rulebook-title">rules</h2>
-          <p>master rulebook v1.3</p>
+          <p>master rulebook v1.6</p>
         </div>
         <div class="bar-actions">
           <button type="button" :aria-pressed="format === 'md'" @click="emit('format', 'md')">markdown</button>
@@ -33,7 +33,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { RULEBOOK_MD, RULEBOOK_PDF, renderRulebook } from "./rulebook.js";
+import { RULEBOOK_MD, RULEBOOK_NAME, RULEBOOK_PDF, renderRulebook } from "./rulebook.js";
 
 const html = ref("");
 const failed = ref(false);
@@ -47,8 +47,8 @@ const sheet = ref(null);
 
 const file = computed(() =>
   props.format === "pdf"
-    ? { href: RULEBOOK_PDF, name: "eirchess_master_rulebook_v1_3.pdf" }
-    : { href: RULEBOOK_MD, name: "eirchess_master_rulebook_v1_3.md" },
+    ? { href: RULEBOOK_PDF, name: `${RULEBOOK_NAME}.pdf` }
+    : { href: RULEBOOK_MD, name: `${RULEBOOK_NAME}.md` },
 );
 
 const pdfSrc = `${RULEBOOK_PDF}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
@@ -222,6 +222,28 @@ button:focus-visible,
   margin: 20px 0;
   border: 0;
   border-top: 1px solid #222;
+}
+
+.prose :deep(details) {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid #2a2a2a;
+  background: #050505;
+}
+
+.prose :deep(summary) {
+  color: #ddd;
+  cursor: pointer;
+}
+
+.prose :deep(summary strong) {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+}
+
+.prose :deep(details ol) {
+  margin: 10px 0 0;
 }
 
 .prose :deep(ul),

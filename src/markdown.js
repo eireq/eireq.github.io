@@ -2,22 +2,38 @@ import MarkdownIt from "markdown-it";
 
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
 const BREAK = "%%EIRBR%%";
-const RAW = "%%EIRRAW%%";
 const SLOT = "%%EIRSLOT%%";
+const TAG = "%%EIRTAG";
 
-// the docs use a few bare html tags for collapsible sections. only these are
-// allowed through; everything else stays escaped text so a doc can never
-// inject a script.
-const RAW_TAGS = /<(\/?)(details|summary)\s*>/gi;
+// the docs use a few bare html tags for collapsible sections and inline
+// emphasis. only these are allowed through, and never with attributes, so a
+// doc can never inject a script or an event handler.
+const RAW_TAGS = /<(\/?)(details|summary|strong|em|b|i|code)\s*>/gi;
+const TAGGED_ATTR = /<(?:details|summary|strong|em|b|i|code)\s+[^<>]*>/i;
+const BLOCK_TAGS = /^\s*<\/?(?:details|summary)\s*>/i;
 
-// markdown-it has no tables. the eire docs use them, so those blocks are
-// rendered separately and stitched back into the html.
+// markdown-it has no tables or raw html. the eire docs use both, so those
+// blocks are rendered separately and stitched back into the html.
 export function renderMarkdown(markdown) {
   const tables = [];
-  const raw = [];
+  const tags = [];
   const lines = String(markdown).replace(/\r\n/g, "\n").split("\n");
   const out = [];
   let fence = null;
+
+  // whitelisted tags become placeholders first, then any remaining angle
+  // brackets are escaped so stray markup stays visible text. a line that
+  // carries attributes on a whitelisted tag is left entirely as text.
+  const protect = (line) => {
+    if (TAGGED_ATTR.test(line)) return escapeHtml(line);
+    return line
+      .replace(RAW_TAGS, (match, closing, tag) => {
+        const id = tags.push(`<${closing}${tag.toLowerCase()}>`) - 1;
+        return `${TAG}${id}%%`;
+      })
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  };
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -28,7 +44,11 @@ export function renderMarkdown(markdown) {
       out.push(line);
       continue;
     }
-    if (!fence && looksLikeTable(lines, i)) {
+    if (fence) {
+      out.push(line);
+      continue;
+    }
+    if (looksLikeTable(lines, i)) {
       const block = [];
       while (i < lines.length && lines[i].includes("|")) {
         block.push(lines[i]);
@@ -39,31 +59,24 @@ export function renderMarkdown(markdown) {
       out.push("", `${SLOT}${id}`, "");
       continue;
     }
-    out.push(fence ? line : stashRawTags(line, raw));
+    if (BLOCK_TAGS.test(line)) {
+      out.push("", `${SLOT}${tables.push(protect(line.trim())) - 1}`, "");
+      continue;
+    }
+    out.push(protect(line));
   }
 
   return md
     .render(out.join("\n"))
     .replace(/<p>%%EIRSLOT%%(\d+)<\/p>/g, (_, id) => tables[Number(id)] || "")
-    .replace(/<p>(%%EIRRAW%%\d+%%EIRRAW%%)<\/p>/g, "$1")
-    .replace(/%%EIRRAW%%(\d+)%%EIRRAW%%/g, (_, id) => raw[Number(id)] || "")
-    .replace(/<h([1-6])>/g, (_, level) => `<h${level} data-eir-heading>`)
-    .replace(/<h([1-6]) data-eir-heading>([\s\S]*?)<\/h\1>/g, (match, level, inner) => {
+    .replace(/<p>(%%EIRTAG\d+%%)<\/p>/g, "$1")
+    .replace(/%%EIRTAG(\d+)%%/g, (_, id) => tags[Number(id)] || "")
+    .replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (match, level, inner) => {
       const slug = headingSlug(inner);
-      return slug
-        ? `<h${level} id="${slug}">${inner}</h${level}>`
-        : `<h${level}>${inner}</h${level}>`;
+      return slug ? `<h${level} id="${slug}">${inner}</h${level}>` : match;
     });
 }
 
-function stashRawTags(line, raw) {
-  return line.replace(RAW_TAGS, (match, closing, tag) => {
-    const id = raw.push(`<${closing}${tag.toLowerCase()}>`) - 1;
-    return `${RAW}${id}${RAW}`;
-  });
-}
-
-// mirrors the github-style anchors the rulebook's table of contents links to:
 // punctuation is dropped and spaces become dashes, so "### 1.1 The board"
 // becomes "11-the-board" and "## 7. S.P.L.A.T. v1.4 ..." becomes
 // "7-splat-v14-board-state-format"
@@ -75,6 +88,10 @@ function headingSlug(inner) {
     .replace(/[^a-z0-9 _-]/g, "")
     .trim()
     .replace(/\s+/g, "-");
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function looksLikeTable(lines, index) {

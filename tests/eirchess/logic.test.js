@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   analyze,
   applyMove,
+  frozenAt,
   legalMoves,
   makePosition,
   movesFrom,
@@ -82,8 +83,7 @@ test("the Immobilizer freezes adjacent enemies and cannot capture", () => {
   assert.ok(!movesFrom(position, "e5").some((move) => move.to === "f6"));
 });
 
-test("castling moves the correct partner with the King", () => {
-  const position = makePosition(
+test("castling moves the correct partner with the King", () => {  const position = makePosition(
     [
       ["g1", "w", "king"],
       ["a1", "w", "rook"],
@@ -184,4 +184,119 @@ test("a position with no legal moves is reported as mate or freeze", () => {
   ]);
   assert.equal(legalMoves(position).length, 0);
   assert.equal(analyze(position).type, "stalemate");
+});
+
+test("castling is written C-K and C-Q", () => {
+  const position = makePosition(
+    [
+      ["g1", "w", "king"],
+      ["a1", "w", "rook"],
+      ["i1", "w", "chancellor"],
+      ["g10", "b", "king"],
+    ],
+    "w",
+    {
+      castle: {
+        w: { queen: true, king: true },
+        b: { queen: false, king: false },
+      },
+    },
+  );
+  const castles = movesFrom(position, "g1").filter((move) => move.castle);
+  const escort = castles.find((move) => move.castle === "king");
+  const queenside = castles.find((move) => move.castle === "queen");
+  assert.equal(notation(position, escort, applyMove(position, escort)), "C-K");
+  assert.equal(notation(position, queenside, applyMove(position, queenside)), "C-Q");
+});
+
+test("a frozen partner blocks castling", () => {
+  const position = makePosition(
+    [
+      ["g1", "w", "king"],
+      ["a1", "w", "rook"],
+      ["i1", "w", "chancellor"],
+      ["i2", "b", "immobilizer"],
+      ["g10", "b", "king"],
+    ],
+    "w",
+    {
+      castle: {
+        w: { queen: true, king: true },
+        b: { queen: false, king: false },
+      },
+    },
+  );
+  assert.equal(frozenAt(position, "i1"), true);
+  const castles = movesFrom(position, "g1").filter((move) => move.castle);
+  assert.deepEqual(
+    castles.map((move) => move.castle),
+    ["queen"],
+  );
+});
+
+test("identical pieces are disambiguated by the shortest unique origin", () => {
+  const fileOnly = makePosition([
+    ["a1", "w", "king"],
+    ["l10", "b", "king"],
+    ["b2", "w", "knight"],
+    ["f2", "w", "knight"],
+  ]);
+  const knightMove = movesFrom(fileOnly, "b2").find((move) => move.to === "d3");
+  assert.equal(notation(fileOnly, knightMove, applyMove(fileOnly, knightMove)), "Hbd3");
+
+  const rankOnly = makePosition([
+    ["a1", "w", "king"],
+    ["l10", "b", "king"],
+    ["b2", "w", "knight"],
+    ["b4", "w", "knight"],
+  ]);
+  const stacked = movesFrom(rankOnly, "b2").find((move) => move.to === "d3");
+  assert.equal(notation(rankOnly, stacked, applyMove(rankOnly, stacked)), "H2d3");
+});
+
+test("a position with no legal moves and no check is an immobilization win", () => {
+  const position = makePosition([
+    ["a1", "w", "king"],
+    ["b2", "b", "immobilizer"],
+    ["l10", "b", "king"],
+  ]);
+  const move = makePosition([
+    ["a1", "w", "king"],
+    ["c2", "b", "immobilizer"],
+    ["l10", "b", "king"],
+  ], "b");
+  const freeze = movesFrom(move, "c2").find((candidate) => candidate.to === "b2");
+  assert.ok(freeze);
+  assert.equal(notation(move, freeze, applyMove(move, freeze)), "*b2‡");
+  assert.equal(analyze(position).type, "stalemate");
+});
+
+test("a frozen immobilizer does not freeze other pieces", () => {
+  const position = makePosition([
+    ["a1", "w", "king"],
+    ["l10", "b", "king"],
+    ["e5", "w", "immobilizer"],
+    ["e6", "b", "immobilizer"],
+    ["g8", "b", "pawn"],
+  ]);
+  assert.equal(frozenAt(position, "e6"), true);
+  assert.equal(frozenAt(position, "g8"), false);
+  assert.equal(frozenAt(position, "e5"), true);
+});
+
+test("a frozen piece cannot be used as a hopper hurdle", () => {
+  const pieces = [
+    ["a1", "w", "king"],
+    ["l10", "b", "king"],
+    ["d1", "w", "grasshopper"],
+    ["d3", "b", "pawn"],
+  ];
+  const frozen = makePosition([...pieces, ["c2", "w", "immobilizer"]]);
+  assert.equal(frozenAt(frozen, "d3"), true);
+  // the frozen pawn on d3 is an obstacle, not a hurdle
+  assert.ok(!movesFrom(frozen, "d1").some((move) => move.to === "d4"));
+
+  const thawed = makePosition(pieces);
+  assert.equal(frozenAt(thawed, "d3"), false);
+  assert.ok(movesFrom(thawed, "d1").some((move) => move.to === "d4"));
 });
