@@ -20,16 +20,36 @@
           :class="{ live: canPlay && position.turn === side }"
         >
           <EirchessPiece kind="king" name="king" :side="side === 'w' ? 'white' : 'black'" />
-          <span>
+          <span class="plate-text">
             {{ sideName(side) }}
             <small>{{ playerLabel(side) }}</small>
+          </span>
+          <span
+            v-if="onlineMode && online.state.seats[side]"
+            class="presence"
+            :class="{ away: !sideHere(side) }"
+            :title="sideHere(side) ? 'connected' : 'not connected'"
+            :aria-label="sideHere(side) ? 'connected' : 'not connected'"
+          ></span>
+          <span v-if="plateClock(side)" class="plate-clock" :class="{ low: online.state.times[side] < 20000 }">
+            {{ plateClock(side) }}
           </span>
         </div>
       </div>
 
+      <div v-if="onlineMode" class="room-bar">
+        <span class="room-code">{{ online.state.code }}</span>
+        <button type="button" @click="copyRoomLink">{{ copied ? "copied" : "copy invite link" }}</button>
+        <button type="button" @click="copyWatchLink">{{ watched ? "copied" : "spectator link" }}</button>
+        <button type="button" @click="leaveRoom">leave room</button>
+      </div>
+      <p v-if="onlineMode && online.state.watchers" class="watchers">
+        {{ online.state.watchers === 1 ? "1 person is watching" : `${online.state.watchers} people are watching` }}
+      </p>
+
       <div class="actions">
-        <button type="button" @click="showSetup = true">new game</button>
-        <button type="button" :disabled="!canUndo" @click="undo">undo</button>
+        <button type="button" @click="beginSetup">new game</button>
+        <button v-if="!onlineMode" type="button" :disabled="!canUndo" @click="undo">undo</button>
         <button type="button" @click="flipped = !flipped">flip board</button>
         <button type="button" :aria-pressed="showLabels" @click="showLabels = !showLabels">
           {{ showLabels ? "hide names" : "piece names" }}
@@ -37,7 +57,37 @@
         <button type="button" @click="showRules = !showRules">
           {{ showRules ? "hide rules" : "rules" }}
         </button>
-        <button type="button" :disabled="!canPlay" @click="resign">give up</button>
+        <button type="button" class="learn-open" @click="setLearn('1')">learn pieces</button>
+        <template v-if="onlineMode && !over && online.state.seat">
+          <button
+            v-if="!drawOfferedByThem"
+            type="button"
+            :disabled="online.state.drawOffer === online.state.seat"
+            @click="offerDraw"
+          >
+            {{ online.state.drawOffer === online.state.seat ? "draw offered…" : "offer draw" }}
+          </button>
+          <template v-else>
+            <button type="button" class="accept" @click="acceptDraw">accept draw</button>
+            <button type="button" @click="declineDraw">no draw</button>
+          </template>
+        </template>
+        <template v-if="onlineMode && over">
+          <template v-if="rematchOfferedByThem">
+            <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
+            <button type="button" @click="declineRematch">no rematch</button>
+          </template>
+          <button
+            v-else
+            type="button"
+            class="rematch"
+            :disabled="online.state.rematchOffer === online.state.seat"
+            @click="rematch"
+          >
+            {{ online.state.rematchOffer === online.state.seat ? "rematch offered…" : "rematch" }}
+          </button>
+        </template>
+        <button type="button" :disabled="!canResign" @click="resign">give up</button>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
       </div>
 
@@ -50,6 +100,7 @@
         <p><strong>dummies</strong> are neutral stone bollards marked X on a2, l2, a9, l9. nothing moves or captures them, and either side's hoppers can jump them.</p>
         <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory). draws are by agreement only.</p>
         <div class="rulebook-links">
+          <button type="button" @click="setLearn('1')">learn the pieces step by step</button>
           <button type="button" @click="setRulebook('md')">read the rulebook</button>
           <button type="button" @click="setRulebook('pdf')">open the pdf</button>
         </div>
@@ -96,6 +147,31 @@
       </ol>
       <p v-else class="empty">no moves yet. pick a piece and start causing trouble.</p>
 
+      <div v-if="onlineMode" class="chat">
+        <div class="chat-head">
+          <span>room chat</span>
+          <button type="button" @click="chatOpen = !chatOpen">{{ chatOpen ? "hide" : "show" }}</button>
+        </div>
+        <template v-if="chatOpen">
+          <ol v-if="online.chat.value.length" ref="chatEl" class="chat-log">
+            <li v-for="(line, index) in online.chat.value" :key="index" :class="{ mine: line.mine }">
+              <b>{{ line.mine ? "you" : line.name }}</b>
+              <span>{{ line.text }}</span>
+            </li>
+          </ol>
+          <p v-else class="chat-empty">say something. it goes to the room, watchers included.</p>
+          <form class="chat-send" @submit.prevent="submitChat">
+            <input
+              v-model="chatDraft"
+              maxlength="240"
+              placeholder="say something"
+              aria-label="chat message"
+            />
+            <button type="submit" :disabled="!chatDraft.trim()">send</button>
+          </form>
+        </template>
+      </div>
+
       <p class="notation-note">
         pieces use s.p.l.a.t. notation. basically fancy move stickers.
         <button type="button" @click="setRulebook('md')">read all the rules</button>
@@ -135,7 +211,7 @@
         </div>
       </div>
       <p class="board-note">
-        {{ thinking ? "the practice rival is cooking a move…" : !atEnd ? "peeking at an earlier position." : over ? statusText : `${sideName(position.turn)} to move · click a piece, then a square, easy.` }}
+        {{ boardNote }}
       </p>
     </main>
 
@@ -154,6 +230,9 @@
             <button type="button" :aria-pressed="draft.mode === 'practice'" @click="draft.mode = 'practice'">
               practice rival
             </button>
+            <button type="button" :aria-pressed="draft.mode === 'online'" @click="draft.mode = 'online'">
+              play online
+            </button>
           </div>
           <template v-if="draft.mode === 'practice'">
             <p class="kicker">play as</p>
@@ -163,7 +242,67 @@
             </div>
             <p class="hint">a silly little rival that hunts captures and checks.</p>
           </template>
-          <button type="submit" class="start">start the chaos</button>
+
+          <template v-if="draft.mode === 'online'">
+            <p class="kicker">your name</p>
+            <input v-model="playerName" class="name-field" maxlength="24" aria-label="your name" />
+
+            <p class="kicker">clock</p>
+            <div class="choice wrap">
+              <button
+                v-for="id in TIME_CONTROL_IDS"
+                :key="id"
+                type="button"
+                :aria-pressed="draft.tc === id"
+                @click="draft.tc = id"
+              >
+                {{ TIME_CONTROLS[id].label }}
+              </button>
+            </div>
+
+            <p class="kicker">open a room</p>
+            <button type="button" class="start host-start" @click="hostRoom">
+              {{ online.lobbyUp.value ? "host a game" : "connecting to the room list…" }}
+            </button>
+
+            <p class="kicker">join with a code</p>
+            <form class="join-row" @submit.prevent="joinRoom(joinCode)">
+              <input
+                v-model="joinCode"
+                class="name-field code-field"
+                maxlength="24"
+                placeholder="five-letter code"
+                aria-label="room code"
+              />
+              <button type="submit">join</button>
+            </form>
+            <p v-if="joinError" class="hint bad">{{ joinError }}</p>
+
+            <p class="kicker">open challenges</p>
+            <div class="challenge-list">
+              <p v-if="!online.lobbyUp.value" class="hint">looking for open rooms…</p>
+              <p v-else-if="!online.challenges.value.length" class="hint">
+                nothing open right now. host one and it shows up here.
+              </p>
+              <button
+                v-for="challenge in online.challenges.value"
+                :key="challenge.code"
+                type="button"
+                class="challenge"
+                @click="joinRoom(challenge.code)"
+              >
+                <span class="challenge-host">{{ challenge.host }}</span>
+                <span class="challenge-meta">
+                  {{ TIME_CONTROLS[challenge.tc].label }} · {{ challenge.code }}
+                </span>
+              </button>
+            </div>
+            <p class="hint">
+              rooms live on a public broker, so anyone with the code can walk in. keep it casual.
+            </p>
+          </template>
+
+          <button v-if="draft.mode !== 'online'" type="submit" class="start">start the chaos</button>
         </form>
       </div>
     </Teleport>
@@ -176,6 +315,15 @@
         @format="setRulebook"
       />
     </Teleport>
+
+    <Teleport v-if="shell" :to="shell">
+      <EirchessLearn
+        v-if="learn"
+        :start="learnLesson"
+        @close="setLearn(null)"
+        @select="setLearn"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -184,9 +332,14 @@ import { computed, nextTick, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import EirchessPiece from "./EirchessPiece.vue";
 import EirchessRulebook from "./Rulebook.vue";
+import EirchessLearn from "./Learn.vue";
 import FullscreenButton from "@/shared/FullscreenButton.vue";
 import { useFullscreen } from "@/shared/fullscreen.js";
 import { rulebookFormat } from "./rulebook.js";
+import { learnFromQuery } from "./lessons.js";
+import { useEirchessOnline } from "./online.js";
+import { getPlayerName, setPlayerName } from "@/shared/profile.js";
+import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode } from "./room.js";
 import {
   analyze,
   applyMove,
@@ -206,14 +359,23 @@ const route = useRoute();
 const router = useRouter();
 const shell = ref(null);
 const full = useFullscreen(shell);
-const positionList = ref([startPosition()]);
-const history = ref([]);
+const online = useEirchessOnline();
+const localPositions = ref([startPosition()]);
+const localHistory = ref([]);
 const cursor = ref(0);
 const selected = ref(null);
 const flipped = ref(false);
 const showSetup = ref(false);
 const showRules = ref(false);
 const rulebook = ref(rulebookFormat(route.query.rules));
+const learnLesson = ref(learnFromQuery(route.query.learn));
+const learn = ref(Boolean(learnLesson.value));
+
+// the open-challenge list is only worth a subscription while it is on screen
+watch(showSetup, (open) => {
+  if (open) online.openLobby();
+  else online.closeLobby();
+});
 
 watch(
   () => route.query.rules,
@@ -224,11 +386,34 @@ watch(
   },
 );
 
+watch(
+  () => route.query.learn,
+  (value) => {
+    const id = learnFromQuery(value);
+    learnLesson.value = id;
+    learn.value = Boolean(id);
+  },
+);
+
+function setLearn(value) {
+  const id = value ? learnFromQuery(value) || "pawn" : null;
+  learnLesson.value = id;
+  learn.value = Boolean(id);
+  if (id) showSetup.value = false;
+  const current = learnFromQuery(route.query.learn);
+  if (current === id) return;
+  const query = { ...route.query };
+  if (id) query.learn = id;
+  else delete query.learn;
+  router.replace({ query });
+}
+
 function setRulebook(format) {
   const next = rulebookFormat(format);
   const current = rulebookFormat(route.query.rules);
   rulebook.value = next;
   if (next) showSetup.value = false;
+  if (next) learn.value = false;
   if (current === next) return;
   const query = { ...route.query };
   if (next) query.rules = next;
@@ -242,12 +427,27 @@ const thinking = ref(false);
 const listEl = ref(null);
 const mode = ref("hotseat");
 const human = ref("w");
-const draft = reactive({ mode: "hotseat", human: "w" });
+const draft = reactive({ mode: "hotseat", human: "w", tc: "none" });
+const playerName = ref(getPlayerName());
+const joinCode = ref("");
+const joinError = ref("");
+const challengeListOpen = ref(true);
+const copied = ref(false);
+const watched = ref(false);
+const chatOpen = ref(false);
+const chatDraft = ref("");
+const chatEl = ref(null);
 const botGeneration = ref(0);
 let botTimer;
 
-const atEnd = computed(() => cursor.value === history.value.length);
-const position = computed(() => positionList.value[cursor.value] || positionList.value.at(-1));
+const onlineMode = computed(() => online.state.active);
+const atEnd = computed(() => (onlineMode.value ? true : cursor.value === localHistory.value.length));
+const position = computed(() => {
+  if (onlineMode.value) return online.positions.value.at(-1) || startPosition();
+  return localPositions.value[cursor.value] || localPositions.value.at(-1);
+});
+// the move list is shared by both modes so the panel renders one way
+const history = computed(() => (onlineMode.value ? online.history.value : localHistory.value));
 const analysis = computed(() => analyze(position.value));
 const kingSquare = computed(() =>
   Object.keys(position.value.board).find(
@@ -256,16 +456,30 @@ const kingSquare = computed(() =>
       position.value.board[square].kind === "king",
   ),
 );
-const over = computed(() => atEnd.value && (Boolean(resigned.value) || analysis.value.type !== "play"));
-const canPlay = computed(
-  () =>
+const localOver = computed(
+  () => atEnd.value && (Boolean(resigned.value) || analysis.value.type !== "play"),
+);
+const over = computed(() => (onlineMode.value ? online.over.value : localOver.value));
+const canPlay = computed(() => {
+  if (onlineMode.value) {
+    return (
+      online.myTurn.value &&
+      !showSetup.value &&
+      !pendingPromotion.value &&
+      !learn.value &&
+      !rulebook.value
+    );
+  }
+  return (
     atEnd.value &&
-    !over.value &&
+    !localOver.value &&
     !showSetup.value &&
     !pendingPromotion.value &&
     !thinking.value &&
-    (mode.value === "hotseat" || position.value.turn === human.value),
-);
+    !learn.value &&
+    (mode.value === "hotseat" || position.value.turn === human.value)
+  );
+});
 const legalFromSelected = computed(() =>
   selected.value ? movesFrom(position.value, selected.value) : [],
 );
@@ -302,8 +516,12 @@ const squares = computed(() => {
     }),
   );
 });
-const lastMove = computed(() => (cursor.value ? history.value[cursor.value - 1]?.move : null));
+const lastMove = computed(() => {
+  if (onlineMode.value) return online.moves.value.at(-1)?.move || null;
+  return cursor.value ? localHistory.value[cursor.value - 1]?.move : null;
+});
 const statusText = computed(() => {
+  if (onlineMode.value) return onlineStatus.value;
   if (atEnd.value && resigned.value) {
     return `${sideName(opposite(resigned.value))} wins because they gave up`;
   }
@@ -320,17 +538,93 @@ const statusText = computed(() => {
   }
   return `${sideName(position.value.turn)} to move`;
 });
-const canUndo = computed(
-  () => atEnd.value && (history.value.length > 0 || Boolean(resigned.value)),
+const onlineStatus = computed(() => {
+  const result = online.result.value;
+  if (result) {
+    if (result.type === "draw") return "draw by agreement";
+    if (result.type === "resign") return `${sideName(result.winner)} wins because they gave up`;
+    if (result.type === "flag") return `${sideName(result.winner)} wins on time`;
+    if (result.type === "mate") return `${sideName(result.winner)} wins — checkmate, gg`;
+    return `${sideName(result.loser)} has no legal move · ${sideName(result.winner)} wins by immobilization`;
+  }
+  if (!online.state.linkUp) return "reconnecting to the room…";
+  if (!online.started.value) return "waiting for an opponent to join";
+  if (!online.state.seat) return "both seats are taken · you are watching";
+  if (drawOfferedByThem.value) return "they offer a draw";
+  if (online.state.drawOffer === online.state.seat) return "draw offered · waiting on them";
+  const mine = online.state.seat;
+  if (online.turn.value === mine) {
+    return analysis.value.check ? "your move · cheeky check" : "your move";
+  }
+  if (!online.opponentHere.value) return `${sideName(online.turn.value)} is away`;
+  return `${sideName(online.turn.value)} is thinking`;
+});
+// an offer is only actionable when it came from the other side
+const drawOfferedByThem = computed(
+  () =>
+    Boolean(online.state.drawOffer) &&
+    online.state.drawOffer !== online.state.seat &&
+    !online.over.value,
 );
+const rematchOfferedByThem = computed(
+  () =>
+    Boolean(online.state.rematchOffer) &&
+    online.state.rematchOffer !== online.state.seat &&
+    online.over.value,
+);
+// presence is per seat: your own seat is always "here", theirs depends on a
+// recent hello from that browser
+function sideHere(side) {
+  const seat = online.state.seats[side];
+  if (!seat) return false;
+  if (seat.id === online.id) return true;
+  const peer = online.state.peers[seat.id];
+  return Boolean(peer) && Date.now() - peer.at < 12000;
+}
+const canUndo = computed(() =>
+  onlineMode.value ? false : atEnd.value && (localHistory.value.length > 0 || Boolean(resigned.value)),
+);
+// you may give up at any point in an online game, not only on your own turn
+const canResign = computed(() =>
+  onlineMode.value ? Boolean(online.state.seat) && !online.over.value : canPlay.value,
+);
+const boardNote = computed(() => {
+  if (onlineMode.value) {
+    if (!online.state.linkUp) return "reconnecting to the room…";
+    if (!online.started.value) return "waiting for someone to join · share the room code";
+    if (!online.state.seat) return "you are watching · this board is read-only";
+    if (online.over.value) return statusText.value;
+    if (!online.opponentHere.value) return "they are not connected right now · the clock is still running";
+    return online.myTurn.value
+      ? `you are ${sideName(online.state.seat)} · click a piece, then a square`
+      : "waiting for their move…";
+  }
+  if (thinking.value) return "the practice rival is cooking a move…";
+  if (!atEnd.value) return "peeking at an earlier position.";
+  if (over.value) return statusText.value;
+  return `${sideName(position.value.turn)} to move · click a piece, then a square, easy.`;
+});
 
 function sideName(side) {
   return side === "w" ? "white" : "black";
 }
 
 function playerLabel(side) {
+  if (onlineMode.value) {
+    const seat = online.state.seats[side];
+    if (!seat) return "waiting";
+    const who = seat.id === online.id ? "you" : seat.name;
+    if (online.over.value) return who;
+    return side === online.turn.value ? `${who} · to move` : who;
+  }
   if (mode.value === "practice") return side === human.value ? "you" : "practice rival";
   return side === position.value.turn && !over.value ? "to move" : "player";
+}
+
+// a clock is only worth showing when the room picked one
+function plateClock(side) {
+  if (!onlineMode.value || online.state.tc === "none") return "";
+  return formatClock(online.state.times[side]);
 }
 
 const PIECE_INFO = {
@@ -439,16 +733,25 @@ function clickSquare(square) {
 }
 
 function commitMove(move, couponPromotion = null) {
+  if (onlineMode.value) {
+    online.play(move, couponPromotion);
+    selected.value = null;
+    pendingPromotion.value = null;
+    nextTick(() => {
+      if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
+    });
+    return;
+  }
   const before = position.value;
   const after = applyMove(before, move, { couponPromotion });
   const text = notation(before, move, after, { couponPromotion });
   const nextHistory = [
-    ...history.value.slice(0, cursor.value),
+    ...localHistory.value.slice(0, cursor.value),
     { move, text },
   ];
-  history.value = nextHistory;
-  positionList.value = [
-    ...positionList.value.slice(0, cursor.value + 1),
+  localHistory.value = nextHistory;
+  localPositions.value = [
+    ...localPositions.value.slice(0, cursor.value + 1),
     after,
   ];
   cursor.value += 1;
@@ -514,12 +817,12 @@ function undo() {
     resigned.value = null;
     return;
   }
-  let length = history.value.length - 1;
-  if (mode.value === "practice" && length > 0 && positionList.value[length].turn !== human.value) {
+  let length = localHistory.value.length - 1;
+  if (mode.value === "practice" && length > 0 && localPositions.value[length].turn !== human.value) {
     length -= 1;
   }
-  history.value = history.value.slice(0, length);
-  positionList.value = positionList.value.slice(0, length + 1);
+  localHistory.value = localHistory.value.slice(0, length);
+  localPositions.value = localPositions.value.slice(0, length + 1);
   cursor.value = length;
   selected.value = null;
   pendingPromotion.value = null;
@@ -527,24 +830,32 @@ function undo() {
 }
 
 function step(delta) {
-  cursor.value = Math.max(0, Math.min(history.value.length, cursor.value + delta));
+  if (onlineMode.value) return;
+  cursor.value = Math.max(0, Math.min(localHistory.value.length, cursor.value + delta));
   selected.value = null;
   pendingPromotion.value = null;
 }
 
 function viewMove(ply) {
+  if (onlineMode.value) return;
   cursor.value = ply;
   selected.value = null;
   pendingPromotion.value = null;
 }
 
 function jumpEnd() {
-  cursor.value = history.value.length;
+  cursor.value = localHistory.value.length;
   selected.value = null;
   pendingPromotion.value = null;
 }
 
 function resign() {
+  if (onlineMode.value) {
+    if (!online.state.seat || online.over.value) return;
+    online.resign();
+    selected.value = null;
+    return;
+  }
   if (!canPlay.value) return;
   resigned.value = position.value.turn;
   selected.value = null;
@@ -552,10 +863,11 @@ function resign() {
 
 function startGame() {
   cancelBot();
+  online.leave();
   mode.value = draft.mode;
   human.value = draft.human;
-  positionList.value = [startPosition()];
-  history.value = [];
+  localPositions.value = [startPosition()];
+  localHistory.value = [];
   cursor.value = 0;
   resigned.value = null;
   selected.value = null;
@@ -567,9 +879,174 @@ function startGame() {
   queueBot();
 }
 
+// ---------------------------------------------------------------------------
+// multiplayer
+
+function rememberName() {
+  const name = setPlayerName(playerName.value);
+  playerName.value = name;
+  return name;
+}
+
+function hostRoom() {
+  cancelBot();
+  learn.value = false;
+  setRulebook(null);
+  online.openLobby();
+  const name = rememberName();
+  const code = online.host(name, draft.tc);
+  mode.value = "online";
+  human.value = "w";
+  flipped.value = false;
+  selected.value = null;
+  pendingPromotion.value = null;
+  resigned.value = null;
+  showSetup.value = false;
+  syncRoomQuery(code);
+}
+
+function joinRoom(code) {
+  const clean = String(code || "").trim().toLowerCase();
+  if (!isRoomCode(clean)) {
+    joinError.value = "that code does not look right";
+    return false;
+  }
+  cancelBot();
+  learn.value = false;
+  setRulebook(null);
+  const name = rememberName();
+  online.join(clean, name);
+  mode.value = "online";
+  human.value = "b";
+  flipped.value = true;
+  selected.value = null;
+  pendingPromotion.value = null;
+  resigned.value = null;
+  joinError.value = "";
+  joinCode.value = clean;
+  showSetup.value = false;
+  syncRoomQuery(clean);
+  return true;
+}
+
+// arriving on a spectator link: same room, but the browser never takes a seat
+function watchRoom(code) {
+  const clean = String(code || "").trim().toLowerCase();
+  if (!isRoomCode(clean)) {
+    joinError.value = "that code does not look right";
+    return false;
+  }
+  cancelBot();
+  learn.value = false;
+  setRulebook(null);
+  const name = rememberName();
+  online.spectate(clean, name);
+  mode.value = "online";
+  human.value = "w";
+  flipped.value = false;
+  selected.value = null;
+  pendingPromotion.value = null;
+  resigned.value = null;
+  joinError.value = "";
+  joinCode.value = clean;
+  showSetup.value = false;
+  syncRoomQuery(clean, true);
+  return true;
+}
+
+function leaveRoom() {
+  online.leave();
+  mode.value = "hotseat";
+  localPositions.value = [startPosition()];
+  localHistory.value = [];
+  cursor.value = 0;
+  selected.value = null;
+  pendingPromotion.value = null;
+  resigned.value = null;
+  flipped.value = false;
+  if (route.query.room || route.query.watch) {
+    const query = { ...route.query };
+    delete query.room;
+    delete query.watch;
+    router.replace({ query });
+  }
+}
+
+// the room code lives in the address bar, so a link is an invitation
+function syncRoomQuery(code, watch = false) {
+  const query = { ...route.query, room: code };
+  if (watch) query.watch = "1";
+  else delete query.watch;
+  if (route.query.room === code && Boolean(route.query.watch) === watch) return;
+  router.replace({ query });
+}
+
+function rematch() {
+  online.offerRematch();
+}
+
+function acceptRematch() {
+  online.acceptRematch();
+}
+
+function declineRematch() {
+  online.declineRematch();
+}
+
+function offerDraw() {
+  online.offerDraw();
+}
+
+function acceptDraw() {
+  online.acceptDraw();
+}
+
+function declineDraw() {
+  online.declineDraw();
+}
+
+function submitChat() {
+  if (!online.sendChat(chatDraft.value)) return;
+  chatDraft.value = "";
+  nextTick(() => {
+    if (chatEl.value) chatEl.value.scrollTop = chatEl.value.scrollHeight;
+  });
+}
+
+async function copyLink(url, flag) {
+  try {
+    await navigator.clipboard.writeText(url);
+    flag.value = true;
+    window.setTimeout(() => {
+      flag.value = false;
+    }, 1600);
+  } catch {
+    // no clipboard permission: put the code in the box instead of failing
+    joinCode.value = online.state.code;
+  }
+}
+
+async function copyRoomLink() {
+  await copyLink(`${window.location.origin}/eirchess?room=${online.state.code}`, copied);
+}
+
+// a spectator link opens the same room in watch-only mode
+async function copyWatchLink() {
+  await copyLink(`${window.location.origin}/eirchess?room=${online.state.code}&watch=1`, watched);
+}
+
+// a link with ?room=code joins on arrival
+const invited = route.query.room ? String(route.query.room).toLowerCase() : "";
+const watchOnly = ["1", "true", "yes"].includes(String(route.query.watch || "").toLowerCase());
+if (isRoomCode(invited)) {
+  joinCode.value = invited;
+  if (watchOnly) watchRoom(invited);
+  else joinRoom(invited);
+}
+
 function beginSetup() {
   cancelBot();
-  draft.mode = mode.value;
+  draft.mode = mode.value === "online" ? "hotseat" : mode.value;
   draft.human = human.value;
   setRulebook(null);
   showSetup.value = true;
@@ -581,6 +1058,10 @@ function closeSetup() {
 }
 
 function onKey(event) {
+  if (learn.value) {
+    if (event.key === "Escape") setLearn(null);
+    return;
+  }
   if (rulebook.value) {
     if (event.key === "Escape") setRulebook(null);
     return;
@@ -602,6 +1083,8 @@ window.addEventListener("keydown", onKey);
 onUnmounted(() => {
   window.removeEventListener("keydown", onKey);
   cancelBot();
+  online.closeLobby();
+  online.leave();
 });
 </script>
 
@@ -651,6 +1134,73 @@ h1 { margin: 0; font-size: 34px; line-height: .95; letter-spacing: -1.5px; }
 .plate :deep(.eir-piece) { flex: 0 0 24px; width: 24px; height: 30px; }
 .plate small { display: block; margin-top: 3px; color: #666; font-size: 10px; }
 .plate.live small { color: #aaa; }
+.plate-text { min-width: 0; overflow: hidden; }
+.plate-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plate-clock {
+  margin-left: auto;
+  flex: none;
+  padding-left: 4px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
+}
+.plate-clock.low { color: #e66; }
+
+.presence {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #6c6;
+}
+.presence.away { background: #555; box-shadow: inset 0 0 0 1px #888; }
+.watchers { margin: -4px 0 8px; color: #777; font-size: 11px; }
+
+.room-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 7px;
+  border: 1px solid #777;
+}
+.room-code {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.room-bar button { flex: none; min-height: 28px; padding: 4px 8px; font-size: 11px; }
+.actions .rematch, .actions .accept { border-color: #ddd; color: #fff; }
+
+.chat { display: grid; gap: 6px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #222; }
+.chat-head { display: flex; align-items: center; justify-content: space-between; color: #888; font-size: 12px; }
+.chat-head button { min-height: 0; padding: 0; border: 0; background: transparent; color: #888; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.chat-head button:hover { border: 0; color: #fff; }
+.chat-log { max-height: 132px; margin: 0; padding: 0; overflow: auto; list-style: none; font-size: 12px; line-height: 1.45; }
+.chat-log li { display: flex; gap: 6px; padding: 2px 0; color: #bbb; }
+.chat-log li b { flex: none; max-width: 40%; overflow: hidden; color: #777; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.chat-log li span { min-width: 0; overflow-wrap: anywhere; }
+.chat-log li.mine b { color: #9c9; }
+.chat-empty { margin: 0; color: #666; font-size: 11px; }
+.chat-send { display: flex; gap: 6px; }
+.chat-send input {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid #333;
+  border-radius: 0;
+  background: #050505;
+  color: #ddd;
+  font: inherit;
+  font-size: 12px;
+}
+.chat-send input:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+.chat-send button { flex: none; min-height: 30px; padding: 4px 10px; font-size: 12px; }
 
 .actions, .steps, .promote, .choice { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions { margin-bottom: 13px; }
@@ -755,7 +1305,41 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .kicker { margin: 16px 0 8px; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .choice button { flex: 1; }
 .hint { color: #888; font-size: 12px; }
+.hint.bad { color: #e88; }
 .start { width: 100%; margin-top: 20px; background: #eee; color: #111; }
+
+.setup-pop { max-height: 92dvh; overflow: auto; }
+.choice.wrap { flex-wrap: wrap; }
+.choice.wrap button { flex: 1 1 44%; }
+.name-field {
+  width: 100%;
+  min-height: 35px;
+  padding: 7px 10px;
+  border: 1px solid #333;
+  border-radius: 0;
+  background: #050505;
+  color: #ddd;
+  font: inherit;
+}
+.name-field:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+.code-field { flex: 1; text-transform: uppercase; letter-spacing: 3px; }
+.join-row { display: flex; gap: 6px; }
+.join-row button { flex: none; padding-inline: 14px; }
+.host-start { margin-top: 0; }
+.host-start:disabled { background: #333; color: #999; }
+.challenge-list { display: grid; gap: 5px; max-height: 168px; overflow: auto; }
+.challenge {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+}
+.challenge-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.challenge-meta { flex: none; color: #888; font-size: 11px; }
+.challenge:hover .challenge-meta { color: #bbb; }
 
 @media (max-width: 760px) {
   .eir-game { height: auto; min-height: 100dvh; grid-template-columns: 1fr; overflow: visible; }

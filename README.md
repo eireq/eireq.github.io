@@ -118,6 +118,16 @@ baduk on 9×9, 13×13, or 19×19. click a crossing, use the arrows and enter, or
 
 Gliński's hexagonal chess. 91 cells, files a–l without j, three bishops and nine pawns each. checkmate wins, and so does stalemate for the side that delivered it. threefold repetition, fifty moves, and bare kings with one minor piece are draws. two players or a practice bot. drag, zoom, flip, type a square like `g1`, step through the moves, copy them.
 
+### eirchess
+
+`/eirchess`. a 12×10 fairy-chess variant with thirty pieces a side: a royal rank, a vanguard rank of knights and leapers, and twelve pawns that may zoom two or three squares on their first move. coupon squares, two kinds of castling, and the traffic warden's freeze rule are all in the master rulebook.
+
+`/eirchess?learn=1` opens **learn the pieces**: eighteen click-along lessons, one per piece, grouped into classics, leapers, hoppers, the odd one out, and heavyweights. each lesson is a single move to a marked square, with the piece's legal destinations dotted. the positions in [`src/eirchess/lessons.js`](src/eirchess/lessons.js) are checked against the real engine by `tests/eirchess/learn.test.js`, so the dots can never disagree with the game. progress is saved as `eireEirchessLearn`. `/eirchess?learn=ninja` jumps straight to one lesson.
+
+**multiplayer.** `/eirchess` → new game → play online. one player hosts and gets a five-letter room code; the other joins with the code, the invite link (`/eirchess?room=code`), or by picking the room out of the open-challenge list. clocks are bullet 1 min, blitz 5 min, rapid 15 min, or no clock at all. when the game ends either side can offer a rematch, which swaps colours.
+
+the two browsers talk over a public MQTT broker in `src/eirchess/mqtt.js` — there is no server of mine in the middle, so it works on a static host. `src/eirchess/room.js` is the wire protocol: every move is broadcast as an event and both sides rebuild the position by replaying the log, so the engine is the referee and a corrupt move truncates the log rather than desyncing the board. the host owns the seat table and answers any `ask` with a full snapshot, which is how a player who dropped catches up. anything off the wire is untrusted and field-checked before use. rooms are public: the code is the only secret, so anyone holding it can walk in or watch.
+
 ## KHT
 
 `/kht`. a 370-entry bracket. anyone can watch. i sign in with a supabase magic link and edit names and scores, and it saves as one JSON blob in `kht_bracket`. odd rounds give the last entry a bye.

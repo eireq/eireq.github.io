@@ -180,3 +180,20 @@ test("an oversized value is refused before anything is written", () => {
   assert.equal(storage.getItem("eireDum"), "stay");
   assert.equal(storage.getItem("eireLingo"), null);
 });
+
+test("eirchess lesson progress travels in the save file", () => {
+  const from = memory();
+  const to = memory();
+  use(from);
+  from.setItem("eireEirchessLearn", JSON.stringify(["pawn", "rook"]));
+
+  assert.ok(presentPieces(from).includes("eirchess"));
+  const file = JSON.stringify(collectPlayerSave(from));
+  assert.equal(file.includes("eireEirchessLearn"), true);
+
+  use(to);
+  const result = importPlayerSave(file, to);
+  assert.equal(result.ok, true);
+  assert.ok(result.pieces.includes("eirchess"));
+  assert.deepEqual(JSON.parse(to.getItem("eireEirchessLearn")), ["pawn", "rook"]);
+});
