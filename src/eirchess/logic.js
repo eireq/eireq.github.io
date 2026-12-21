@@ -1,44 +1,61 @@
 export const FILES = "abcdefghijkl";
+
+// v1.7 renamed twelve fairy pieces. the kinds below are the new names, and the
+// movement each one keeps is unchanged from v1.6.
 export const PROMOTION_KINDS = [
-  "amazon",
+  "taxCollector",
   "queen",
-  "chancellor",
-  "prince",
-  "archbishop",
-  "immobilizer",
+  "andres",
+  "sumoGuy",
+  "leoXiv",
+  "trafficWarden",
   "rook",
-  "nightrider",
-  "catapult",
-  "grasshopper",
+  "ninja",
+  "klezmerGuy",
+  "frog",
   "bishop",
-  "knight",
-  "camel",
-  "zebra",
-  "wazir",
-  "ferz",
+  "cicada",
+  "fakeHorse",
+  "duplantis",
+  "crab",
+  "shorty",
 ];
-export const COUPON_KINDS = ["knight", "camel", "zebra", "wazir", "ferz"];
-export const PIECE_GLYPH = {
-  amazon: "$",
-  queen: "Q",
-  chancellor: "&",
-  prince: "@",
-  archbishop: "%",
-  immobilizer: "*",
-  rook: "R",
-  nightrider: "~",
-  catapult: "!",
-  grasshopper: "^",
-  bishop: "B",
-  knight: "H",
-  camel: "L",
-  zebra: "Z",
-  wazir: "W",
-  ferz: "F",
-  pawn: "",
-  king: "K",
-  dummy: "D",
+export const COUPON_KINDS = ["cicada", "fakeHorse", "duplantis", "crab", "shorty"];
+
+// the collision-free glyph table of section 3, white then black. the Dummy is
+// neutral and the Pawn carries no move prefix, so only the uppercase form is
+// ever printed in notation.
+export const PIECE_GLYPHS = {
+  king: ["K", "k"],
+  taxCollector: ["T", "t"],
+  queen: ["Q", "q"],
+  andres: ["&", "a"],
+  sumoGuy: ["@", "o"],
+  leoXiv: ["%", "v"],
+  trafficWarden: ["*", "+"],
+  rook: ["R", "r"],
+  ninja: ["~", "n"],
+  klezmerGuy: ["!", "e"],
+  frog: ["^", "g"],
+  bishop: ["B", "b"],
+  cicada: ["I", "i"],
+  fakeHorse: ["M", "m"],
+  duplantis: ["D", "d"],
+  crab: ["C", "c"],
+  shorty: ["S", "s"],
+  pawn: ["P", "p"],
+  dummy: ["X", "X"],
 };
+
+export const PIECE_GLYPH = Object.fromEntries(
+  Object.entries(PIECE_GLYPHS).map(([kind, [white]]) => [kind, white]),
+);
+
+export function glyphFor(kind, side) {
+  const pair = PIECE_GLYPHS[kind];
+  if (!pair) return "";
+  return side === "b" ? pair[1] : pair[0];
+}
 
 const KING_STEPS = [
   [-1, -1], [0, -1], [1, -1],
@@ -61,22 +78,22 @@ const ZEBRA_STEPS = [
 ];
 const MATERIAL = {
   pawn: 1,
-  ferz: 1.5,
-  wazir: 1.5,
-  zebra: 2,
-  camel: 2.5,
-  knight: 3,
+  shorty: 1.5,
+  crab: 1.5,
+  duplantis: 2,
+  fakeHorse: 2.5,
+  cicada: 3,
   bishop: 3,
-  grasshopper: 4,
-  catapult: 4.75,
+  frog: 4,
+  klezmerGuy: 4.75,
   rook: 5,
-  nightrider: 5,
-  immobilizer: 6.5,
-  archbishop: 6.75,
-  prince: 7.75,
-  chancellor: 8.75,
+  ninja: 5,
+  trafficWarden: 6.5,
+  leoXiv: 6.75,
+  sumoGuy: 7.75,
+  andres: 8.75,
   queen: 9,
-  amazon: 12.5,
+  taxCollector: 12.5,
   king: 100,
   dummy: 0,
 };
@@ -105,41 +122,49 @@ function place(board, square, kind, side, moved = false) {
   board[square] = { kind, side, moved };
 }
 
+// v1.7 royal rank, files a to l: Rook, Ninja, Klezmer Guy, Leo XIV, Traffic
+// Warden, Queen, King, Sumo Guy, Andres "N", Frog, Bishop, Tax Collector
+const ROYAL_RANK = [
+  "rook",
+  "ninja",
+  "klezmerGuy",
+  "leoXiv",
+  "trafficWarden",
+  "queen",
+  "king",
+  "sumoGuy",
+  "andres",
+  "frog",
+  "bishop",
+  "taxCollector",
+];
+
+// v1.7 vanguard, only these four files are occupied
+const VANGUARD = [
+  ["b", "crab"],
+  ["e", "fakeHorse"],
+  ["h", "duplantis"],
+  ["k", "shorty"],
+];
+
+export const DUMMY_SQUARES = ["a2", "l2", "a9", "l9"];
+
 export function startPosition() {
   const board = {};
-  const back = [
-    ["rook", "R", "r"],
-    ["nightrider", "~", "n"],
-    ["catapult", "!", "i"],
-    ["archbishop", "%", "a"],
-    ["immobilizer", "*", "+"],
-    ["queen", "Q", "q"],
-    ["king", "K", "k"],
-    ["prince", "@", "o"],
-    ["chancellor", "&", "c"],
-    ["grasshopper", "^", "g"],
-    ["bishop", "B", "b"],
-    ["amazon", "$", "s"],
-  ];
 
   for (let file = 0; file < FILES.length; file += 1) {
-    const [kind] = back[file];
+    const kind = ROYAL_RANK[file];
     place(board, `${FILES[file]}1`, kind, "w");
     place(board, `${FILES[file]}10`, kind, "b");
     place(board, `${FILES[file]}3`, "pawn", "w");
     place(board, `${FILES[file]}8`, "pawn", "b");
   }
 
-  for (const [file, kind] of [
-    ["b", "wazir"],
-    ["e", "camel"],
-    ["h", "zebra"],
-    ["k", "ferz"],
-  ]) {
+  for (const [file, kind] of VANGUARD) {
     place(board, `${file}2`, kind, "w");
     place(board, `${file}9`, kind, "b");
   }
-  for (const square of ["a2", "l2", "a9", "l9"]) {
+  for (const square of DUMMY_SQUARES) {
     place(board, square, "dummy", "n");
   }
 
@@ -180,35 +205,35 @@ export function frozenAt(pos, square, side = pos.board[square]?.side) {
   for (const [dx, dy] of KING_STEPS) {
     const neighbor = squareAt(point.file + dx, point.rank + dy);
     const piece = neighbor && pos.board[neighbor];
-    if (piece?.kind !== "immobilizer" || piece.side === side) continue;
-    // immobilizers freeze each other even when one of them is frozen, but a
-    // frozen immobilizer holds nothing else
-    if (pos.board[square].kind === "immobilizer" || state.unfrozen.has(neighbor)) return true;
+    if (piece?.kind !== "trafficWarden" || piece.side === side) continue;
+    // traffic wardens freeze each other even when one of them is frozen, but a
+    // frozen warden holds nothing else
+    if (pos.board[square].kind === "trafficWarden" || state.unfrozen.has(neighbor)) return true;
   }
   return false;
 }
 
-// v1.6: "an Immobilizer that is frozen does not freeze other pieces". an
-// Immobilizer is frozen when an opposing one sits next to it, so the only
-// Immobilizers that freeze anything beyond their own rival are the unfrozen
-// ones. positions are plain objects that are replaced on every move, so the
-// answer is cached per position.
+// v1.6 rule, carried into v1.7: "a Traffic Warden that is frozen does not
+// freeze other pieces". a warden is frozen when an opposing one sits next to
+// it, so the only wardens that freeze anything beyond their own rival are the
+// unfrozen ones. positions are plain objects that are replaced on every move,
+// so the answer is cached per position.
 const freezeCache = new WeakMap();
 
 function freezeState(pos) {
   const cached = freezeCache.get(pos);
   if (cached) return cached;
 
-  const immobilizers = Object.keys(pos.board).filter(
-    (square) => pos.board[square].kind === "immobilizer",
+  const wardens = Object.keys(pos.board).filter(
+    (square) => pos.board[square].kind === "trafficWarden",
   );
   const unfrozen = new Set();
-  for (const square of immobilizers) {
+  for (const square of wardens) {
     const point = coordinates(square);
     const held = KING_STEPS.some(([dx, dy]) => {
       const neighbor = squareAt(point.file + dx, point.rank + dy);
       const piece = neighbor && pos.board[neighbor];
-      return piece?.kind === "immobilizer" && piece.side !== pos.board[square].side;
+      return piece?.kind === "trafficWarden" && piece.side !== pos.board[square].side;
     });
     if (!held) unfrozen.add(square);
   }
@@ -277,7 +302,7 @@ function addLeaps(pos, from, piece, offsets, moves, attacking) {
   );
 }
 
-function addNightrider(pos, from, piece, moves, attacking) {
+function addRepeatedLeaps(pos, from, piece, moves, attacking) {
   for (const [dx, dy] of KNIGHT_STEPS) {
     let to = step(from, dx, dy);
     while (to) {
@@ -398,7 +423,7 @@ function isCheckFor(pos, side) {
 
 function isSquareAttacked(pos, square, bySide) {
   for (const [from, piece] of Object.entries(pos.board)) {
-    if (piece.side !== bySide || piece.kind === "immobilizer" || frozenAt(pos, from, bySide)) {
+    if (piece.side !== bySide || piece.kind === "trafficWarden" || frozenAt(pos, from, bySide)) {
       continue;
     }
     const moves = pseudoMoves(pos, from, true);
@@ -425,7 +450,7 @@ function castleMoves(pos, from, piece, moves) {
     {
       side: "king",
       partnerSquare: `i${rank}`,
-      partnerKind: "chancellor",
+      partnerKind: "andres",
       to: `i${rank}`,
       partnerTo: `h${rank}`,
       between: [`h${rank}`],
@@ -467,27 +492,27 @@ function pseudoMoves(pos, from, attacking = false) {
     if (!attacking) castleMoves(pos, from, piece, moves);
     return moves;
   }
-  if (piece.kind === "knight") {
+  if (piece.kind === "cicada") {
     addLeaps(pos, from, piece, KNIGHT_STEPS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "camel") {
+  if (piece.kind === "fakeHorse") {
     addLeaps(pos, from, piece, CAMEL_STEPS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "zebra") {
+  if (piece.kind === "duplantis") {
     addLeaps(pos, from, piece, ZEBRA_STEPS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "wazir") {
+  if (piece.kind === "crab") {
     addLeaps(pos, from, piece, ROOK_DIRS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "ferz") {
+  if (piece.kind === "shorty") {
     addLeaps(pos, from, piece, BISHOP_DIRS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "prince") {
+  if (piece.kind === "sumoGuy") {
     const offsets = [];
     for (let dx = -2; dx <= 2; dx += 1) {
       for (let dy = -2; dy <= 2; dy += 1) {
@@ -497,30 +522,30 @@ function pseudoMoves(pos, from, attacking = false) {
     addLeaps(pos, from, piece, offsets, moves, attacking);
     return moves;
   }
-  if (piece.kind === "nightrider") {
-    addNightrider(pos, from, piece, moves, attacking);
+  if (piece.kind === "ninja") {
+    addRepeatedLeaps(pos, from, piece, moves, attacking);
     return moves;
   }
-  if (piece.kind === "grasshopper") {
+  if (piece.kind === "frog") {
     addHoppers(pos, from, piece, [...ROOK_DIRS, ...BISHOP_DIRS], moves, attacking, false);
     return moves;
   }
-  if (piece.kind === "catapult") {
+  if (piece.kind === "klezmerGuy") {
     addHoppers(pos, from, piece, BISHOP_DIRS, moves, attacking, true);
     return moves;
   }
-  if (piece.kind === "rook" || piece.kind === "chancellor") {
-    addSlides(pos, from, piece, ROOK_DIRS, moves, attacking, piece.kind === "immobilizer");
+  if (piece.kind === "rook" || piece.kind === "andres") {
+    addSlides(pos, from, piece, ROOK_DIRS, moves, attacking);
   }
-  if (piece.kind === "bishop" || piece.kind === "archbishop") {
-    addSlides(pos, from, piece, BISHOP_DIRS, moves, attacking, piece.kind === "immobilizer");
+  if (piece.kind === "bishop" || piece.kind === "leoXiv") {
+    addSlides(pos, from, piece, BISHOP_DIRS, moves, attacking);
   }
-  if (piece.kind === "queen" || piece.kind === "amazon" || piece.kind === "immobilizer") {
-    const cannotCapture = piece.kind === "immobilizer";
+  if (piece.kind === "queen" || piece.kind === "taxCollector" || piece.kind === "trafficWarden") {
+    const cannotCapture = piece.kind === "trafficWarden";
     addSlides(pos, from, piece, ROOK_DIRS, moves, attacking, cannotCapture);
     addSlides(pos, from, piece, BISHOP_DIRS, moves, attacking, cannotCapture);
   }
-  if (piece.kind === "chancellor" || piece.kind === "archbishop" || piece.kind === "amazon") {
+  if (piece.kind === "andres" || piece.kind === "leoXiv" || piece.kind === "taxCollector") {
     addLeaps(pos, from, piece, KNIGHT_STEPS, moves, attacking);
   }
   return moves;
@@ -569,16 +594,13 @@ export function applyMove(pos, move, options = {}) {
   if (piece.kind === "rook" && move.from === `a${rankFor(piece.side)}`) {
     castle[piece.side].queen = false;
   }
-  if (piece.kind === "chancellor" && move.from === `i${rankFor(piece.side)}`) {
+  if (piece.kind === "andres" && move.from === `i${rankFor(piece.side)}`) {
     castle[piece.side].king = false;
   }
   if (captured?.kind === "rook" && capturedAt === `a${rankFor(captured.side)}`) {
     castle[captured.side].queen = false;
   }
-  if (
-    captured?.kind === "chancellor" &&
-    capturedAt === `i${rankFor(captured.side)}`
-  ) {
+  if (captured?.kind === "andres" && capturedAt === `i${rankFor(captured.side)}`) {
     castle[captured.side].king = false;
   }
 

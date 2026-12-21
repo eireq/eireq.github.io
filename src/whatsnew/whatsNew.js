@@ -2,6 +2,16 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-21",
+    items: [
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "twelve fairy pieces got new names and new art for v1.7: the tax collector, andrés “n”, sumo guy, leo xiv, traffic warden, ninja, klezmer guy, frog, cicada, fake horse, duplantis, crab, and shorty. the rulebook and the board format are v1.5 now.",
+      },
+    ],
+  },
+  {
     date: "2026-12-20",
     items: [
       {

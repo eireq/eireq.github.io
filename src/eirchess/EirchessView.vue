@@ -43,11 +43,11 @@
 
       <div v-if="showRules" class="rules">
         <p><strong>pawns</strong> move 1 forward, or zoom 2–3 from their starting rank. they capture diagonally forward, can be zoomed past (en passant), and promote on the far rank.</p>
-        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a knight, camel, zebra, wazir, or ferz. accepting burns the coupon for good; declining leaves it open.</p>
-        <p><strong>immobilizer</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen immobilizer freezes nothing, though two of them still hold each other.</p>
-        <p><strong>hoppers:</strong> the grasshopper jumps the first hurdle and lands right behind it. the catapult hops one diagonal hurdle, then slides on that diagonal.</p>
-        <p><strong>castling:</strong> the king can escort left with the rook (<b>C-Q</b>) or right with the chancellor (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
-        <p><strong>dummies</strong> are neutral stone pillars on a2, l2, a9, l9. nothing moves or captures them, and either side's hoppers can jump them.</p>
+        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a cicada, fake horse, duplantis, crab, or shorty. accepting burns the coupon for good; declining leaves it open.</p>
+        <p><strong>traffic warden</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen warden freezes nothing, though two of them still hold each other. oi mate, you can't park here, bruv.</p>
+        <p><strong>hoppers:</strong> the frog jumps the first hurdle and lands right behind it. the klezmer guy hops one diagonal hurdle, then slides on that diagonal.</p>
+        <p><strong>castling:</strong> the king can escort left with the rook (<b>C-Q</b>) or right with andrés “n” (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
+        <p><strong>dummies</strong> are neutral stone bollards marked X on a2, l2, a9, l9. nothing moves or captures them, and either side's hoppers can jump them.</p>
         <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory). draws are by agreement only.</p>
         <div class="rulebook-links">
           <button type="button" @click="setRulebook('md')">read the rulebook</button>
@@ -334,22 +334,22 @@ function playerLabel(side) {
 }
 
 const PIECE_INFO = {
-  amazon: ["amazon", "knight+queen"],
+  taxCollector: ["tax collector", "queen+knight"],
   queen: ["queen", "rook+bishop"],
-  chancellor: ["chancellor", "rook+knight"],
-  prince: ["prince", "5×5 leap"],
-  archbishop: ["archbishop", "bishop+knight"],
-  immobilizer: ["immobilizer", "queen, freeze"],
+  andres: ["andrés “n”", "rook+knight"],
+  sumoGuy: ["sumo guy", "5×5 leap"],
+  leoXiv: ["leo xiv", "bishop+knight"],
+  trafficWarden: ["traffic warden", "queen, freeze"],
   rook: ["rook", "straight"],
-  nightrider: ["nightrider", "knight rider"],
-  catapult: ["catapult", "hop+slide"],
-  grasshopper: ["grasshopper", "hop over"],
+  ninja: ["ninja", "knight rider"],
+  klezmerGuy: ["klezmer guy", "hop+slide"],
+  frog: ["frog", "hop over"],
   bishop: ["bishop", "diagonal"],
-  knight: ["knight", "2×1 leap"],
-  camel: ["camel", "3×1 leap"],
-  zebra: ["zebra", "3×2 leap"],
-  wazir: ["wazir", "1 straight"],
-  ferz: ["ferz", "1 diagonal"],
+  cicada: ["cicada", "2×1 leap"],
+  fakeHorse: ["fake horse", "3×1 leap"],
+  duplantis: ["duplantis", "3×2 leap"],
+  crab: ["crab", "1 straight"],
+  shorty: ["shorty", "1 diagonal"],
   pawn: ["pawn", "zoom+nab"],
   king: ["king", "any 1"],
   dummy: ["dummy", "stone pillar"],

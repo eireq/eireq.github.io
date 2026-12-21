@@ -113,7 +113,7 @@ export const siteSlk = {
     hexchessText: "glinského šesťuholníkový šach. 91 políčok, traja strelci, deväť pešiakov.",
     eirchess: "eirchess",
     eirchessText:
-      "rozprávkový šach 12×10 s princami, katapultmi, imobilizérom, kupónmi a inými hlúposťami.",
+      "rozprávkový šach 12×10 so sumo chlapíkmi, klezmer chlapíkmi, dopravnými strážnikmi, kupónmi a inými hlúposťami.",
     actuallyworstfish: "actuallyworstfish",
     actuallyworstfishText:
       "šach hraný čo najhoršie. vyzvi ho alebo sleduj dvoch botov.",

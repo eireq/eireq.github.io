@@ -1,7 +1,7 @@
 # EIRCHESS — OFFICIAL MASTER RULEBOOK
 
-**Version 1.6**  
-*A 12×10 grand fairy-chess variant featuring the Prince, Catapult, Coupon Squares, Immobilizer and S.P.L.A.T. notation.*
+**Version 1.7**  
+*A 12×10 grand fairy-chess variant featuring the Sumo Guy, Klezmer Guy, Coupon Squares, Traffic Warden and S.P.L.A.T. notation.*
 
 <details>
 <summary><strong>table of contents</strong> — click to expand or collapse</summary>
@@ -18,15 +18,15 @@
    - [En passant (Zoom capture)](#22-en-passant-zoom-capture)
    - [Back-rank promotion](#23-back-rank-promotion)
    - [Coupon Squares](#24-coupon-squares)
-3. [Immobilizer and victory](#3-immobilizer-and-victory)
-   - [Immobilizer freezing](#31-immobilizer-freezing)
+3. [Traffic Warden and victory](#3-traffic-warden-and-victory)
+   - [Traffic Warden freezing](#31-traffic-warden-freezing)
    - [Check](#32-check)
    - [Checkmate](#33-checkmate)
    - [Immobilization victory](#34-immobilization-victory)
    - [Draws and resignation](#35-draws-and-resignation)
 4. [Piece roster and movement](#4-piece-roster-and-movement)
    - [Movement terms](#41-movement-terms)
-   - [Individual pieces](#43-amazon) (Amazon through Dummy, Sections 4.3–4.20)
+   - [Individual pieces](#43-tax-collector) (Tax Collector through Dummy, Sections 4.3–4.20)
 5. [Castling](#5-castling)
    - [General conditions](#51-general-conditions)
    - [Queenside castling](#52-queenside-castling)
@@ -39,7 +39,7 @@
    - [En passant](#64-en-passant)
    - [Promotion](#65-promotion)
    - [Check and wins](#66-check-and-wins)
-7. [S.P.L.A.T. v1.4 board-state format](#7-splat-v14-board-state-format)
+7. [S.P.L.A.T. v1.5 board-state format](#7-splat-v15-board-state-format)
    - [Board glyphs](#71-board-glyphs)
    - [Multi-line format](#72-multi-line-format)
    - [Compact format](#73-compact-format)
@@ -49,7 +49,7 @@
    - [Coupon promotion](#81-coupon-promotion)
    - [En passant](#82-en-passant)
    - [Castling](#83-castling)
-   - [Immobilizer example](#84-immobilizer-example)
+   - [Traffic Warden example](#84-traffic-warden-example)
 9. [Material values and balance](#9-material-values-and-balance)
 
 </details>
@@ -91,13 +91,13 @@ White's royal rank is Rank 1:
 
 | File | a | b | c | d | e | f | g | h | i | j | k | l |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Piece | Rook | Nightrider | Catapult | Archbishop | Immobilizer | Queen | King | Prince | Chancellor | Grasshopper | Bishop | Amazon |
+| Piece | Rook | Ninja | Klezmer Guy | Leo XIV | Traffic Warden | Queen | King | Sumo Guy | Andrés “N” | Frog | Bishop | Tax Collector |
 
 White's vanguard is Rank 2:
 
 | File | a | b | c | d | e | f | g | h | i | j | k | l |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Occupant | Dummy | Wazir | Empty | Empty | Camel | Empty | Empty | Zebra | Empty | Empty | Ferz | Dummy |
+| Occupant | Dummy | Crab | Empty | Empty | Fake Horse | Empty | Empty | Duplantis | Empty | Empty | Shorty | Dummy |
 
 White's pawns occupy every square on Rank 3.
 
@@ -105,20 +105,20 @@ Black mirrors this deployment by rank: royal pieces on Rank 10, vanguard on Rank
 
 ### 1.4 Starting position in S.P.L.A.T.
 
-`D` represents a neutral Dummy. `O` represents an unclaimed Coupon.
+`X` represents a neutral Dummy. `O` represents an unclaimed Coupon.
 
 ```text
-== eirchess : splat v1.4 ==
-10 :: r n i a * q k o c g b s ::
-09 :: D w . . l . . z . . f D ::
+== eirchess : splat v1.5 ==
+10 :: r n e v + q k o a g b t ::
+09 :: X c . . m . . d . . s X ::
 08 :: p p p p p p p p p p p p ::
 07 :: . . . . . . . . . . . . ::
 06 :: . . . . . . O . . . . . ::
 05 :: . . . . . O . . . . . . ::
 04 :: . . . . . . . . . . . . ::
 03 :: P P P P P P P P P P P P ::
-02 :: D W . . L . . Z . . F D ::
-01 :: R ~ ! % * Q K @ & ^ B $ ::
+02 :: X C . . M . . D . . S X ::
+01 :: R ~ ! % * Q K @ & ^ B T ::
     a b c d e f g h i j k l
 == w2m KQkq z0 i0 c:f5ng6n ==
 ```
@@ -179,7 +179,7 @@ For example, after White plays **d3–d6**, the skipped squares are d4 and d5. A
 
 A White pawn reaching Rank 10 or a Black pawn reaching Rank 1 must promote as part of that move. It may become any army piece except a King or Dummy:
 
-Amazon, Queen, Chancellor, Prince, Archbishop, Immobilizer, Rook, Nightrider, Catapult, Grasshopper, Bishop, Knight, Camel, Zebra, Wazir or Ferz.
+Tax Collector, Queen, Andrés “N”, Sumo Guy, Leo XIV, Traffic Warden, Rook, Ninja, Klezmer Guy, Frog, Bishop, Cicada, Fake Horse, Duplantis, Crab or Shorty.
 
 A player may have multiple promoted copies of a piece. Promotion is not limited by the number of pieces in the initial setup; a suitable marker or substitute piece may be used if a physical set lacks the required piece.
 
@@ -189,7 +189,7 @@ The two Coupons are located at **f5** and **g6**.
 
 When a pawn ends its move on an unclaimed Coupon, its player may either:
 
-- Accept the Coupon and immediately promote the pawn to a Knight (H), Camel (L), Zebra (Z), Wazir (W) or Ferz (F); or
+- Accept the Coupon and immediately promote the pawn to a Cicada (I), Fake Horse (M), Duplantis (D), Crab (C) or Shorty (S); or
 - Decline it, leaving the pawn on the square and the Coupon unclaimed.
 
 When accepted, the pawn is replaced by the chosen piece and that Coupon is permanently consumed. A consumed Coupon can never be claimed again, even if the promoted piece later moves or is captured.
@@ -202,13 +202,13 @@ Promoted pieces immediately receive all normal movement and special abilities of
 
 ---
 
-## 3. Immobilizer and victory
+## 3. Traffic Warden and victory
 
-### 3.1 Immobilizer freezing
+### 3.1 Traffic Warden freezing
 
-The Immobilizer moves like a Queen but cannot capture.
+The Traffic Warden moves like a Queen but cannot capture.
 
-An Immobilizer freezes every opposing army piece in its **King's range**: the eight squares one step horizontally, vertically or diagonally from it. This includes the opposing King and another opposing Immobilizer.
+A Traffic Warden freezes every opposing army piece in its **King's range**: the eight squares one step horizontally, vertically or diagonally from it. This includes the opposing King and another opposing Traffic Warden.
 
 A frozen piece:
 
@@ -219,9 +219,9 @@ A frozen piece:
 - Can be captured normally by an unfrozen enemy piece.
 - Cannot be used as an active hopper hurdle.
 
-An Immobilizer that is frozen does not freeze other pieces.
+A Traffic Warden that is frozen does not freeze other pieces.
 
-A piece remains frozen while at least one opposing, unfrozen Immobilizer is adjacent to it. If one Immobilizer moves or is captured, the affected pieces immediately thaw unless another active opposing Immobilizer still freezes them. Freeze status is recalculated immediately after every move and capture.
+A piece remains frozen while at least one opposing, unfrozen Traffic Warden is adjacent to it. If one Traffic Warden moves or is captured, the affected pieces immediately thaw unless another active opposing Traffic Warden still freezes them. Freeze status is recalculated immediately after every move and capture.
 
 ### 3.2 Check
 
@@ -232,7 +232,7 @@ A player in check must make a legal move that removes the check. This can be don
 - Moving the King to a square that is not attacked.
 - Capturing the checking piece.
 - Blocking a sliding attack.
-- Freezing the checking piece with an Immobilizer, provided the Immobilizer's move is legal and the checking piece becomes frozen.
+- Freezing the checking piece with a Traffic Warden, provided the Traffic Warden's move is legal and the checking piece becomes frozen.
 
 A frozen checking piece no longer gives check. A player may not answer check with a move that leaves the King attacked by another piece.
 
@@ -264,98 +264,104 @@ Material values are approximate guide values, not guaranteed measures of balance
 | Piece | White / Black glyph | Move prefix | Movement | Approx. value |
 |---|---|---|---|---:|
 | King | K / k | `K` | One square in any direction; may castle | Royal |
-| Amazon | $ / s | `$` | Queen + Knight | 12–13 |
+| Tax Collector | T / t | `T` | Queen + Knight | 12–13 |
 | Queen | Q / q | `Q` | Any distance orthogonally or diagonally | 9 |
-| Chancellor | & / c | `&` | Rook + Knight | 8.5–9 |
-| Prince | @ / o | `@` | Any of 24 offsets within 2 files and 2 ranks | 7.5–8 |
-| Archbishop | % / a | `%` | Bishop + Knight | 6.5–7 |
-| Immobilizer | * / + | `*` | Queen movement; cannot capture; freezes adjacent enemies | 6–7 |
+| Andrés “N” | & / a | `&` | Rook + Knight | 8.5–9 |
+| Sumo Guy | @ / o | `@` | Any of 24 offsets within 2 files and 2 ranks | 7.5–8 |
+| Leo XIV | % / v | `%` | Bishop + Knight | 6.5–7 |
+| Traffic Warden | * / + | `*` | Queen movement; cannot capture; freezes adjacent enemies | 6–7 |
 | Rook | R / r | `R` | Any distance orthogonally | 5 |
-| Nightrider | ~ / n | `~` | Repeated Knight leaps along one fixed vector | 5 |
-| Catapult | ! / i | `!` | Diagonal hurdle hopper with extended landing | 4.5–5 |
-| Grasshopper | ^ / g | `^` | Queen-line hopper; lands immediately beyond hurdle | 4 |
+| Ninja | ~ / n | `~` | Repeated Knight leaps along one fixed vector | 5 |
+| Klezmer Guy | ! / e | `!` | Diagonal hurdle hopper with extended landing | 4.5–5 |
+| Frog | ^ / g | `^` | Queen-line hopper; lands immediately beyond hurdle | 4 |
 | Bishop | B / b | `B` | Any distance diagonally | 3 |
-| Knight | H / h | `H` | One 2×1 Knight leap | 3 |
-| Camel | L / l | `L` | One 3×1 leap | 2.5 |
-| Zebra | Z / z | `Z` | One 3×2 leap | 2 |
-| Wazir | W / w | `W` | One square orthogonally | 1.5 |
-| Ferz | F / f | `F` | One square diagonally | 1.5 |
+| Cicada | I / i | `I` | One 2×1 Knight leap | 3 |
+| Fake Horse | M / m | `M` | One 3×1 leap | 2.5 |
+| Duplantis | D / d | `D` | One 3×2 leap | 2 |
+| Crab | C / c | `C` | One square orthogonally | 1.5 |
+| Shorty | S / s | `S` | One square diagonally | 1.5 |
 | Pawn | P / p | — | Forward movement and diagonal capture | 1 |
-| Dummy | D | — | Immovable neutral obstacle | 0 |
+| Dummy | X | — | Immovable neutral obstacle | 0 |
 
-The Knight is not part of the initial deployment. It can enter play through promotion.
+The Cicada is not part of the initial deployment. It can enter play through promotion.
 
 ### 4.2 King
 
 The King moves one square in any direction, subject to the attacked-square rules. It cannot land on a friendly piece or Dummy and cannot be captured.
 
-### 4.3 Amazon
+### 4.3 Tax Collector
 
-The Amazon combines Queen and Knight movement. Its Queen component slides horizontally, vertically and diagonally. Its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+The Tax Collector combines Queen and Knight movement. Its Queen component slides horizontally, vertically and diagonally. Its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+
+It wears a tall top hat and carries a bold dollar sign cut into its body, which is a fair warning.
 
 ### 4.4 Queen
 
 The Queen slides any unobstructed distance horizontally, vertically or diagonally.
 
-### 4.5 Chancellor
+### 4.5 Andrés “N”
 
-The Chancellor combines Rook and Knight movement. Its Rook component slides orthogonally; its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+Andrés “N” combines Rook and Knight movement. Its Rook component slides orthogonally; its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
 
-### 4.6 Prince
+The scare quotes around the N are load-bearing. He is not a Knight.
 
-The Prince may leap to any destination with offsets:
+### 4.6 Sumo Guy
+
+The Sumo Guy may leap to any destination with offsets:
 
 `(Δfile, Δrank)`, where each offset is one of `−2, −1, 0, 1, 2`, except `(0, 0)`.
 
-This gives 24 possible offsets before board-edge restrictions. The Prince ignores all intervening pieces and captures only on its destination square.
+This gives 24 possible offsets before board-edge restrictions. The Sumo Guy ignores all intervening pieces and captures only on its destination square. He is noticeably wider than every other piece, and he does not move out of the way.
 
-### 4.7 Archbishop
+### 4.7 Leo XIV
 
-The Archbishop combines Bishop and Knight movement. Its Bishop component slides diagonally; its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
+Leo XIV combines Bishop and Knight movement. Its Bishop component slides diagonally; its Knight component leaps in a 2×1 pattern and ignores intervening pieces.
 
-### 4.8 Immobilizer
+### 4.8 Traffic Warden
 
-The Immobilizer slides like a Queen but cannot capture. Its freezing effect is defined in Section 3.1. It cannot land on a friendly piece or Dummy.
+The Traffic Warden slides like a Queen but cannot capture. Its freezing effect is defined in Section 3.1. It cannot land on a friendly piece or Dummy.
+
+Oi mate! You can't park here, bruv!
 
 ### 4.9 Rook
 
 The Rook slides any unobstructed distance horizontally or vertically.
 
-### 4.10 Nightrider
+### 4.10 Ninja
 
-The Nightrider makes repeated Knight-shaped leaps along one fixed vector. It cannot turn between leaps. Each intermediate landing square must be empty. It may capture an enemy piece on a later landing square, ending its move there. A friendly piece or Dummy on an intermediate landing square stops it.
+The Ninja makes repeated Knight-shaped leaps along one fixed vector. It cannot turn between leaps. Each intermediate landing square must be empty. It may capture an enemy piece on a later landing square, ending its move there. A friendly piece or Dummy on an intermediate landing square stops it.
 
-### 4.11 Catapult
+### 4.11 Klezmer Guy
 
-The Catapult moves diagonally and must hop over the **first occupied square** on the chosen diagonal. Any army piece or Dummy may serve as the hurdle, whether friendly or enemy. The Catapult may land on any empty square beyond the hurdle along the same diagonal, or capture an enemy piece on a square beyond the hurdle. It cannot land on a friendly piece or Dummy. It cannot pass over a second occupied square after the hurdle during the same move. A Catapult cannot move without a hurdle.
+The Klezmer Guy moves diagonally and must hop over the **first occupied square** on the chosen diagonal. Any army piece or Dummy may serve as the hurdle, whether friendly or enemy. The Klezmer Guy may land on any empty square beyond the hurdle along the same diagonal, or capture an enemy piece on a square beyond the hurdle. It cannot land on a friendly piece or Dummy. It cannot pass over a second occupied square after the hurdle during the same move. A Klezmer Guy cannot move without a hurdle.
 
-### 4.12 Grasshopper
+### 4.12 Frog
 
-The Grasshopper moves along any Queen line. It must hop over the first occupied square on that line and lands on the immediately following square. Any army piece or Dummy may serve as the hurdle. If the landing square is empty, the move is quiet; if it contains an enemy piece, that piece is captured. It cannot land on a friendly piece or Dummy. The Grasshopper cannot move without a hurdle.
+The Frog moves along any Queen line. It must hop over the first occupied square on that line and lands on the immediately following square. Any army piece or Dummy may serve as the hurdle. If the landing square is empty, the move is quiet; if it contains an enemy piece, that piece is captured. It cannot land on a friendly piece or Dummy. The Frog cannot move without a hurdle.
 
 ### 4.13 Bishop
 
 The Bishop slides any unobstructed distance diagonally.
 
-### 4.14 Knight
+### 4.14 Cicada
 
-The Knight leaps in a 2×1 L-shape, ignoring intervening pieces.
+The Cicada leaps in a 2×1 L-shape, ignoring intervening pieces. It enters play only through a Coupon or a back-rank promotion; it is never deployed at the start.
 
-### 4.15 Camel
+### 4.15 Fake Horse
 
-The Camel leaps in a 3×1 pattern, ignoring intervening pieces. It always lands on the same square colour from which it started.
+The Fake Horse leaps in a 3×1 pattern, ignoring intervening pieces. It always lands on the same square colour from which it started. It is a straight stick with a cardboard head, and it is doing its best.
 
-### 4.16 Zebra
+### 4.16 Duplantis
 
-The Zebra leaps in a 3×2 pattern, ignoring intervening pieces.
+The Duplantis leaps in a 3×2 pattern, ignoring intervening pieces.
 
-### 4.17 Wazir
+### 4.17 Crab
 
-The Wazir moves one square horizontally or vertically.
+The Crab moves one square horizontally or vertically.
 
-### 4.18 Ferz
+### 4.18 Shorty
 
-The Ferz moves one square diagonally.
+The Shorty moves one square diagonally. It is half height and wears a cap that is too big for it.
 
 ### 4.19 Pawn
 
@@ -363,7 +369,7 @@ Pawn movement, captures, promotion and en passant are defined in Section 2.
 
 ### 4.20 Dummy
 
-A Dummy is a neutral, immovable and uncapturable obstacle. The four starting Dummies are on a2, l2, a9 and l9. They do not attack, cannot be frozen and cannot move. They may be used as hurdles by the Catapult and Grasshopper.
+A Dummy is a neutral, immovable and uncapturable obstacle. The four starting Dummies are on a2, l2, a9 and l9. They do not attack, cannot be frozen and cannot move. They may be used as hurdles by the Klezmer Guy and the Frog. Each one is a low slate bollard with an X carved into the front.
 
 ---
 
@@ -373,7 +379,7 @@ A Dummy is a neutral, immovable and uncapturable obstacle. The four starting Dum
 
 Each player has two castling options, each available at most once:
 
-- **Kingside Royal Escort:** King with Chancellor.
+- **Kingside Royal Escort:** King with Andrés “N”.
 - **Queenside Castling:** King with Rook.
 
 The King and relevant partner must not have moved previously. The King and partner must both be unfrozen. The King may not start in check, cross an attacked square or finish on an attacked square. The required path and destination squares must be clear, except for the participating partner where specified.
@@ -389,10 +395,10 @@ The King travels through f, e and d on its rank. Squares b, c, d, e and f must b
 
 ### 5.3 Kingside Royal Escort
 
-White: King g1 to i1; Chancellor i1 to h1.  
-Black: King g10 to i10; Chancellor i10 to h10.
+White: King g1 to i1; Andrés “N” i1 to h1.  
+Black: King g10 to i10; Andrés “N” i10 to h10.
 
-The King travels through h and i. The Chancellor initially occupies the King's destination square and moves to h as part of the same atomic castling move. The Prince's square h must be empty before castling; the Chancellor's starting square i is the sole partner-piece exception. The King may not start in check, cross an attacked square or finish on an attacked square.
+The King travels through h and i. Andrés “N” initially occupies the King's destination square and moves to h as part of the same atomic castling move. The Sumo Guy's square h must be empty before castling; Andrés “N”'s starting square i is the sole partner-piece exception. The King may not start in check, cross an attacked square or finish on an attacked square.
 
 No intermediate board position is evaluated: the King and partner move as one combined action. Both must be unfrozen before castling.
 
@@ -400,7 +406,7 @@ No intermediate board position is evaluated: the King and partner move as one co
 
 Use the following notation:
 
-- `C-K` — Kingside Royal Escort with the Chancellor.
+- `C-K` — Kingside Royal Escort with Andrés “N”.
 - `C-Q` — Queenside castling with the Rook.
 
 The footer castling field uses:
@@ -424,9 +430,9 @@ Use the uppercase primary glyph for every piece, regardless of colour, followed 
 Examples:
 
 - `Qf4` — Queen to f4.
-- `@h6` — Prince to h6.
-- `~c8` — Nightrider to c8.
-- `Hj5` — Knight to j5.
+- `@h6` — Sumo Guy to h6.
+- `~c8` — Ninja to c8.
+- `Ij5` — Cicada to j5.
 - `d6` — Pawn to d6.
 
 ### 6.2 Captures
@@ -434,16 +440,16 @@ Examples:
 Use `x` before the destination:
 
 - `Qxf5`
-- `Hxe6`
+- `Ixe6`
 - `exd5` — Pawn from file e captures on d5.
 
 ### 6.3 Disambiguation
 
 If two identical pieces can reach the same destination, add the origin file, origin rank or full origin square immediately after the piece glyph. Use the shortest form that uniquely identifies the mover.
 
-- `Hbf4` — Knight from file b to f4.
-- `H2f4` — Knight from Rank 2 to f4.
-- `Hb2f4` — Knight from b2 to f4.
+- `Ibf4` — Cicada from file b to f4.
+- `I2f4` — Cicada from Rank 2 to f4.
+- `Ib2f4` — Cicada from b2 to f4.
 
 ### 6.4 En passant
 
@@ -456,13 +462,13 @@ Use ordinary pawn-capture notation followed by `e.p.`:
 
 Use `=` followed by the promoted piece glyph:
 
-- `f10=$` — Pawn promotes to Amazon.
-- `e1=H` — Pawn promotes to Knight.
+- `f10=T` — Pawn promotes to Tax Collector.
+- `e1=I` — Pawn promotes to Cicada.
 
 Coupon promotion records the destination and selected piece:
 
-- `f5(=L)`
-- `g6(=H)`
+- `f5(=D)`
+- `g6(=I)`
 
 A declined Coupon promotion is recorded as an ordinary pawn move.
 
@@ -474,11 +480,11 @@ A declined Coupon promotion is recorded as an ordinary pawn move.
 
 Examples: `Qf7+`, `Rxf10#`, `*f9‡`.
 
-The board glyph for a Dummy is `D`; `#` is never used for a board square.
+The board glyph for a Dummy is `X`; `#` is never used for a board square.
 
 ---
 
-## 7. S.P.L.A.T. v1.4 board-state format
+## 7. S.P.L.A.T. v1.5 board-state format
 
 S.P.L.A.T. means **Sovereign Pictorial Ledger of Absurd Tactics**. It records the board and the additional state needed to resume a game.
 
@@ -488,7 +494,7 @@ S.P.L.A.T. means **Sovereign Pictorial Ledger of Absurd Tactics**. It records th
 |---|---|
 | Uppercase piece glyph | White piece |
 | Lowercase piece glyph | Black piece |
-| `D` | Neutral Dummy |
+| `X` | Neutral Dummy |
 | `O` | Unclaimed Coupon on an otherwise empty square |
 | `.` | Empty square |
 | `#` | Checkmate marker in move notation only |
@@ -501,7 +507,7 @@ When a piece occupies a Coupon square, its piece glyph appears on the board. The
 A multi-line position contains a header, ten rank rows, a file-coordinate line and a footer. Ranks are listed from 10 down to 1. Each row has exactly twelve cells.
 
 ```text
-== eirchess : splat v1.4 ==
+== eirchess : splat v1.5 ==
 10 :: [12 cells] ::
 09 :: [12 cells] ::
 08 :: [12 cells] ::
@@ -521,7 +527,7 @@ A multi-line position contains a header, ten rank rows, a file-coordinate line a
 The compact format contains ten slash-separated rank strings, each exactly twelve symbols long, followed by the footer.
 
 ```text
-== eirchess : splat v1.4 == rnia*qkocgbs/Dw..l..z..fD/pppppppppppp/............ /......O...../.....O....../............ /PPPPPPPPPPPP/DW..L..Z..FD/R~!%*QK@&^B$ == w2m KQkq z0 i0 c:f5ng6n ==
+== eirchess : splat v1.5 == rnev+qkoagbt/Xc..m..d..sX/pppppppppppp/............/......O...../.....O....../............/PPPPPPPPPPPP/XC..M..D..SX/R~!%*QK@&^BT == w2m KQkq z0 i0 c:f5ng6n ==
 ```
 
 Do not insert spaces inside a rank string. The ten rank strings are separated by `/`. (The illustrative spaces above are not part of the encoding.)
@@ -554,9 +560,9 @@ Targets exist only for the immediately following opposing turn and must match th
 **Ice**
 
 - `i0` — no frozen pieces.
-- `i:He5,pf6` — Knight on e5 and Pawn on f6 are frozen.
+- `i:Ie5,pe6` — Cicada on e5 and Pawn on e6 are frozen.
 
-List every frozen piece by its colour-specific board glyph and square, separated by commas. Recalculate this field after every move or capture that changes Immobilizer adjacency.
+List every frozen piece by its colour-specific board glyph and square, separated by commas. Recalculate this field after every move or capture that changes Traffic Warden adjacency.
 
 **Coupons**
 
@@ -587,9 +593,9 @@ A valid starting position has:
 
 ### 8.1 Coupon promotion
 
-White advances a pawn from f3 to f5. If f5 is unclaimed, White may accept the Coupon and promote to a Camel:
+White advances a pawn from f3 to f5. If f5 is unclaimed, White may accept the Coupon and promote to a Duplantis:
 
-`f5(=L)`
+`f5(=D)`
 
 The footer changes from `c:f5ng6n` to `c:f5xg6n`. If White declines, the pawn remains on f5 and the footer remains unchanged.
 
@@ -600,13 +606,13 @@ After White plays `d3–d6`, the targets are d4 and d5. A Black pawn on e6 can p
 ### 8.3 Castling
 
 - `C-Q` moves the King from g-file to d-file and the Rook from a-file to e-file.
-- `C-K` moves the King from g-file to i-file and the Chancellor from i-file to h-file.
+- `C-K` moves the King from g-file to i-file and Andrés “N” from i-file to h-file.
 
 The relevant path, safety and castling-right conditions in Section 5 must all be satisfied.
 
-### 8.4 Immobilizer example
+### 8.4 Traffic Warden example
 
-If a White Immobilizer is on e5, it freezes enemy pieces on d4, e4, f4, d5, f5, d6, e6 and f6. It does not freeze White pieces. If the Immobilizer is frozen by an opposing Immobilizer, its freezing effect is inactive.
+If a White Traffic Warden is on e5, it freezes enemy pieces on d4, e4, f4, d5, f5, d6, e6 and f6. It does not freeze White pieces. If the Traffic Warden is frozen by an opposing Traffic Warden, its freezing effect is inactive.
 
 ---
 
@@ -615,4 +621,3 @@ If a White Immobilizer is on e5, it freezes enemy pieces on d4, e4, f4, d5, f5, 
 Material values in the roster are approximate reference values. They are not guarantees of competitive balance. Eirchess combines unusual movement and special rules, so practical value depends on the position.
 
 For balance testing, record the number of games, player colours, game length, result, victory type, player feedback and notable tactical issues. Treat proposed value or movement changes as experiments until playtesting supports them.
-

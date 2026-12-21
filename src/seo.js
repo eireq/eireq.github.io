@@ -67,12 +67,12 @@ export const pages = [
     path: "/eirchess",
     title: "eirchess — a grand silly fairy chess variant",
     description:
-      "play eirchess, a 12×10 fairy chess variant with custom pieces, pawn zooms, coupon promotions, the immobilizer, and dual castling.",
+      "play eirchess, a 12×10 fairy chess variant with custom pieces, pawn zooms, coupon promotions, the traffic warden, and dual castling.",
     fallback: `
       <h1>eirchess</h1>
       <p>play eirchess on a 12×10 board. pick a piece to see its legal moves, then pick a square. play with a mate or have a silly practice rival.</p>
-      <p>includes pawn zooms, en passant, coupon promotions, the immobilizer freeze rule, two kinds of castling, and a bunch of fairy pieces.</p>
-      <p><a href="/eirchess?rules=md">read the rules</a> · <a href="/eirchess?rules=pdf">pdf rules</a> · <a href="/eirchess/eirchess_master_rulebook_v1_6.md">markdown file</a> · <a href="/eirchess/eirchess_master_rulebook_v1_6.pdf">pdf file</a></p>`,
+      <p>includes pawn zooms, en passant, coupon promotions, the traffic warden freeze rule, two kinds of castling, and a bunch of fairy pieces.</p>
+      <p><a href="/eirchess?rules=md">read the rules</a> · <a href="/eirchess?rules=pdf">pdf rules</a> · <a href="/eirchess/eirchess_master_rulebook_v1_7.md">markdown file</a> · <a href="/eirchess/eirchess_master_rulebook_v1_7.pdf">pdf file</a></p>`,
   },
   {
     path: "/me",

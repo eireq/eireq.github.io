@@ -1,15 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { RULEBOOK_MD, RULEBOOK_NAME, RULEBOOK_PDF, renderRulebook, rulebookFormat } from "../../src/eirchess/rulebook.js";
+import {
+  RULEBOOK_MD,
+  RULEBOOK_NAME,
+  RULEBOOK_PDF,
+  RULEBOOK_VERSION,
+  renderRulebook,
+  rulebookFormat,
+} from "../../src/eirchess/rulebook.js";
 
-const source = readFileSync("public/eirchess/eirchess_master_rulebook_v1_6.md", "utf8");
+const source = readFileSync("public/eirchess/eirchess_master_rulebook_v1_7.md", "utf8");
+const local = readFileSync("src/eirchess/eirchess_rulebook_v1.7.md", "utf8");
 
 test("the master rulebook renders in page html", () => {
   const html = renderRulebook(source);
   assert.match(html, /<h1 id="eirchess-official-master-rulebook">EIRCHESS/);
-  assert.match(html, /<strong>Version 1\.6<\/strong>/);
-  assert.match(html, /<pre><code[^>]*>[^<]*eirchess : splat v1\.4/);
+  assert.match(html, /<strong>Version 1\.7<\/strong>/);
+  assert.match(html, /<pre><code[^>]*>[^<]*eirchess : splat v1\.5/);
   assert.match(html, /<table>/);
   assert.match(html, /<strong>Slider:<\/strong>/);
   assert.match(html, /<p>Examples:<\/p>/);
@@ -39,12 +47,54 @@ test("every rulebook table of contents link lands on a heading", () => {
 });
 
 test("the published rulebook files exist under both public names", () => {
-  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v1_6.md");
-  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v1_6.pdf");
-  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_6.md"));
-  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_6.pdf"));
-  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_3.md"));
-  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v1_6");
+  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v1_7.md");
+  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v1_7.pdf");
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_7.md"));
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_7.pdf"));
+  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_6.md"));
+  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_6.pdf"));
+  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v1_7");
+  assert.equal(RULEBOOK_VERSION, "1.7");
+});
+
+test("the source and public rulebooks stay byte-identical", () => {
+  assert.equal(local, source);
+});
+
+test("the rulebook uses the v1.7 piece names everywhere", () => {
+  for (const retired of [
+    "Amazon",
+    "Chancellor",
+    "Archbishop",
+    "Immobilizer",
+    "Nightrider",
+    "Catapult",
+    "Grasshopper",
+    "Camel",
+    "Zebra",
+    "Wazir",
+    "Ferz",
+    "Prince",
+  ]) {
+    assert.doesNotMatch(source, new RegExp(`\\b${retired}\\b`), retired);
+  }
+  for (const name of [
+    "Tax Collector",
+    "Andrés “N”",
+    "Sumo Guy",
+    "Leo XIV",
+    "Traffic Warden",
+    "Ninja",
+    "Klezmer Guy",
+    "Frog",
+    "Cicada",
+    "Fake Horse",
+    "Duplantis",
+    "Crab",
+    "Shorty",
+  ]) {
+    assert.match(source, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), name);
+  }
 });
 
 test("markup in the rulebook stays text, except table line breaks", () => {

@@ -9,7 +9,7 @@
       <header class="bar">
         <div>
           <h2 id="rulebook-title">rules</h2>
-          <p>master rulebook v1.6</p>
+          <p>master rulebook v{{ RULEBOOK_VERSION }}</p>
         </div>
         <div class="bar-actions">
           <button type="button" :aria-pressed="format === 'md'" @click="emit('format', 'md')">markdown</button>
@@ -33,7 +33,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { RULEBOOK_MD, RULEBOOK_NAME, RULEBOOK_PDF, renderRulebook } from "./rulebook.js";
+import { RULEBOOK_MD, RULEBOOK_NAME, RULEBOOK_PDF, RULEBOOK_VERSION, renderRulebook } from "./rulebook.js";
 
 const html = ref("");
 const failed = ref(false);

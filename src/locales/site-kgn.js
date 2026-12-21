@@ -118,7 +118,7 @@ export const siteKgn = {
     hexchessText:
       "Glinski chess. 91 Dochmey, wej SuvwI'pu', Hut mavjop.",
     eirchess: "eirchess",
-    eirchessText: "12×10 chess. Qujmey latlh.",
+    eirchessText: "12×10 chess. Qujmey latlh. sumo, klezmer, traffic warden.",
     actuallyworstfish: "actuallyworstfish",
     actuallyworstfishText: "chess, 'ach qabqu'.",
     otrio: "Otrio",
