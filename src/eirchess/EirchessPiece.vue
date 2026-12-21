@@ -20,7 +20,15 @@
         <path d="M34 34h12" class="piece-detail" />
       </g>
 
-      <!-- shorty: half-height squashed pawn under an oversized tilted cap -->
+      <!-- knight: the classic horse head, back in the starting lineup -->
+      <g v-else-if="kind === 'knight'">
+        <path d="M25 72c4-9 3-18-1-26l9-6 3-15 9 8 11 1-4 14c-1 8 1 16 5 24z" class="piece-body" />
+        <path d="m36 27 5-11 8 11m-10 11 8 2" class="piece-detail" />
+        <circle cx="47" cy="37" r="2" class="piece-jewel" />
+        <path d="m30 54 7-4 7 4" class="piece-detail" />
+      </g>
+
+      <!-- shorty: retired in v1.9, kept so an old position still draws -->
       <g v-else-if="kind === 'shorty'">
         <path d="M30 72c3-6 2-10-3-14l8-6h10l8 6c-5 4-6 8-3 14z" class="piece-body" />
         <circle cx="40" cy="50" r="7.5" class="piece-body" />

@@ -1,7 +1,7 @@
 export const FILES = "abcdefghijkl";
 
-// v1.7 renamed twelve fairy pieces. the kinds below are the new names, and the
-// movement each one keeps is unchanged from v1.6.
+// v1.7 renamed twelve fairy pieces. v1.9 brings the Knight back as a starting
+// piece and hands the 1-square diagonal step to the Cicada, retiring the Shorty.
 export const PROMOTION_KINDS = [
   "taxCollector",
   "queen",
@@ -18,9 +18,9 @@ export const PROMOTION_KINDS = [
   "fakeHorse",
   "duplantis",
   "crab",
-  "shorty",
+  "knight",
 ];
-export const COUPON_KINDS = ["cicada", "fakeHorse", "duplantis", "crab", "shorty"];
+export const COUPON_KINDS = ["knight", "fakeHorse", "duplantis", "crab", "cicada"];
 
 // the collision-free glyph table of section 3, white then black. the Dummy is
 // neutral and the Pawn carries no move prefix, so only the uppercase form is
@@ -42,7 +42,7 @@ export const PIECE_GLYPHS = {
   fakeHorse: ["M", "m"],
   duplantis: ["D", "d"],
   crab: ["C", "c"],
-  shorty: ["S", "s"],
+  knight: ["H", "h"],
   pawn: ["P", "p"],
   dummy: ["X", "X"],
 };
@@ -78,12 +78,12 @@ const ZEBRA_STEPS = [
 ];
 const MATERIAL = {
   pawn: 1,
-  shorty: 1.5,
   crab: 1.5,
+  cicada: 1.5,
   duplantis: 2,
   fakeHorse: 2.5,
-  cicada: 3,
   bishop: 3,
+  knight: 3,
   frog: 4,
   klezmerGuy: 4.75,
   rook: 5,
@@ -139,12 +139,15 @@ const ROYAL_RANK = [
   "taxCollector",
 ];
 
-// v1.7 vanguard, only these four files are occupied
+// v1.9 vanguard: two Knights plus one each of Crab, Duplantis, Cicada and Fake
+// Horse, mirrored across the d/e seam. six pieces per side.
 const VANGUARD = [
-  ["b", "crab"],
-  ["e", "fakeHorse"],
-  ["h", "duplantis"],
-  ["k", "shorty"],
+  ["c", "knight"],
+  ["e", "crab"],
+  ["f", "duplantis"],
+  ["g", "cicada"],
+  ["h", "fakeHorse"],
+  ["j", "knight"],
 ];
 
 export const DUMMY_SQUARES = ["a2", "l2", "a9", "l9"];
@@ -492,7 +495,7 @@ function pseudoMoves(pos, from, attacking = false) {
     if (!attacking) castleMoves(pos, from, piece, moves);
     return moves;
   }
-  if (piece.kind === "cicada") {
+  if (piece.kind === "knight") {
     addLeaps(pos, from, piece, KNIGHT_STEPS, moves, attacking);
     return moves;
   }
@@ -508,7 +511,7 @@ function pseudoMoves(pos, from, attacking = false) {
     addLeaps(pos, from, piece, ROOK_DIRS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "shorty") {
+  if (piece.kind === "cicada") {
     addLeaps(pos, from, piece, BISHOP_DIRS, moves, attacking);
     return moves;
   }

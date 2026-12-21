@@ -1,6 +1,6 @@
 # EIRCHESS — OFFICIAL MASTER RULEBOOK
 
-**Version 1.7**  
+**Version 1.9**  
 *A 12×10 grand fairy-chess variant featuring the Sumo Guy, Klezmer Guy, Coupon Squares, Traffic Warden and S.P.L.A.T. notation.*
 
 <details>
@@ -72,18 +72,18 @@ White's home ranks are 1–3. Black's home ranks are 8–10. The two Coupon Squa
 
 ### 1.2 Army composition
 
-Each player begins with **28 army pieces**:
+Each player begins with **30 army pieces**:
 
 | Category | Pieces |
 |---|---:|
 | Pawns | 12 |
 | Royal-rank pieces | 12 |
-| Vanguard pieces | 4 |
-| **Total per player** | **28** |
+| Vanguard pieces | 6 |
+| **Total per player** | **30** |
 
 There are also four neutral Dummies. They are not part of either army.
 
-The starting position therefore contains 56 army pieces and four Dummies: **60 occupied squares**. The two Coupon Squares are unoccupied terrain.
+The starting position therefore contains 60 army pieces and four Dummies: **64 occupied squares**. The two Coupon Squares are unoccupied terrain.
 
 ### 1.3 Deployment
 
@@ -97,7 +97,7 @@ White's vanguard is Rank 2:
 
 | File | a | b | c | d | e | f | g | h | i | j | k | l |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Occupant | Dummy | Crab | Empty | Empty | Fake Horse | Empty | Empty | Duplantis | Empty | Empty | Shorty | Dummy |
+| Occupant | Dummy | Empty | Knight | Empty | Crab | Duplantis | Cicada | Fake Horse | Empty | Knight | Empty | Dummy |
 
 White's pawns occupy every square on Rank 3.
 
@@ -110,14 +110,14 @@ Black mirrors this deployment by rank: royal pieces on Rank 10, vanguard on Rank
 ```text
 == eirchess : splat v1.5 ==
 10 :: r n e v + q k o a g b t ::
-09 :: X c . . m . . d . . s X ::
+09 :: X . h . c d i m . h . X ::
 08 :: p p p p p p p p p p p p ::
 07 :: . . . . . . . . . . . . ::
 06 :: . . . . . . O . . . . . ::
 05 :: . . . . . O . . . . . . ::
 04 :: . . . . . . . . . . . . ::
 03 :: P P P P P P P P P P P P ::
-02 :: X C . . M . . D . . S X ::
+02 :: X . H . C D I M . H . X ::
 01 :: R ~ ! % * Q K @ & ^ B T ::
     a b c d e f g h i j k l
 == w2m KQkq z0 i0 c:f5ng6n ==
@@ -179,7 +179,7 @@ For example, after White plays **d3–d6**, the skipped squares are d4 and d5. A
 
 A White pawn reaching Rank 10 or a Black pawn reaching Rank 1 must promote as part of that move. It may become any army piece except a King or Dummy:
 
-Tax Collector, Queen, Andrés “N”, Sumo Guy, Leo XIV, Traffic Warden, Rook, Ninja, Klezmer Guy, Frog, Bishop, Cicada, Fake Horse, Duplantis, Crab or Shorty.
+Tax Collector, Queen, Andrés “N”, Sumo Guy, Leo XIV, Traffic Warden, Rook, Ninja, Klezmer Guy, Frog, Bishop, Knight, Cicada, Fake Horse, Duplantis or Crab.
 
 A player may have multiple promoted copies of a piece. Promotion is not limited by the number of pieces in the initial setup; a suitable marker or substitute piece may be used if a physical set lacks the required piece.
 
@@ -189,7 +189,7 @@ The two Coupons are located at **f5** and **g6**.
 
 When a pawn ends its move on an unclaimed Coupon, its player may either:
 
-- Accept the Coupon and immediately promote the pawn to a Cicada (I), Fake Horse (M), Duplantis (D), Crab (C) or Shorty (S); or
+- Accept the Coupon and immediately promote the pawn to a Knight (H), Fake Horse (M), Duplantis (D), Crab (C) or Cicada (I); or
 - Decline it, leaving the pawn on the square and the Coupon unclaimed.
 
 When accepted, the pawn is replaced by the chosen piece and that Coupon is permanently consumed. A consumed Coupon can never be claimed again, even if the promoted piece later moves or is captured.
@@ -275,15 +275,15 @@ Material values are approximate guide values, not guaranteed measures of balance
 | Klezmer Guy | ! / e | `!` | Diagonal hurdle hopper with extended landing | 4.5–5 |
 | Frog | ^ / g | `^` | Queen-line hopper; lands immediately beyond hurdle | 4 |
 | Bishop | B / b | `B` | Any distance diagonally | 3 |
-| Cicada | I / i | `I` | One 2×1 Knight leap | 3 |
+| Cicada | I / i | `I` | One square diagonally | 1.5 |
 | Fake Horse | M / m | `M` | One 3×1 leap | 2.5 |
 | Duplantis | D / d | `D` | One 3×2 leap | 2 |
 | Crab | C / c | `C` | One square orthogonally | 1.5 |
-| Shorty | S / s | `S` | One square diagonally | 1.5 |
+| Knight | H / h | `H` | One 2×1 Knight leap | 3 |
 | Pawn | P / p | — | Forward movement and diagonal capture | 1 |
 | Dummy | X | — | Immovable neutral obstacle | 0 |
 
-The Cicada is not part of the initial deployment. It can enter play through promotion.
+Each side starts with two Knights on its vanguard rank, and a Knight is also available on back-rank and Coupon promotions.
 
 ### 4.2 King
 
@@ -343,9 +343,9 @@ The Frog moves along any Queen line. It must hop over the first occupied square 
 
 The Bishop slides any unobstructed distance diagonally.
 
-### 4.14 Cicada
+### 4.14 Knight
 
-The Cicada leaps in a 2×1 L-shape, ignoring intervening pieces. It enters play only through a Coupon or a back-rank promotion; it is never deployed at the start.
+The Knight leaps in a 2×1 L-shape, ignoring intervening pieces. Two Knights start on each side's vanguard rank, and a Knight is also available on back-rank and Coupon promotions.
 
 ### 4.15 Fake Horse
 
@@ -359,9 +359,9 @@ The Duplantis leaps in a 3×2 pattern, ignoring intervening pieces.
 
 The Crab moves one square horizontally or vertically.
 
-### 4.18 Shorty
+### 4.18 Cicada
 
-The Shorty moves one square diagonally. It is half height and wears a cap that is too big for it.
+The Cicada moves one square diagonally. It is the roster's only single-step diagonal mover, and it starts on the g-file of each vanguard rank.
 
 ### 4.19 Pawn
 
@@ -432,6 +432,7 @@ Examples:
 - `Qf4` — Queen to f4.
 - `@h6` — Sumo Guy to h6.
 - `~c8` — Ninja to c8.
+- `Hj5` — Knight to j5.
 - `Ij5` — Cicada to j5.
 - `d6` — Pawn to d6.
 
@@ -447,9 +448,9 @@ Use `x` before the destination:
 
 If two identical pieces can reach the same destination, add the origin file, origin rank or full origin square immediately after the piece glyph. Use the shortest form that uniquely identifies the mover.
 
-- `Ibf4` — Cicada from file b to f4.
-- `I2f4` — Cicada from Rank 2 to f4.
-- `Ib2f4` — Cicada from b2 to f4.
+- `Hbf4` — Knight from file b to f4.
+- `H2f4` — Knight from Rank 2 to f4.
+- `Hb2f4` — Knight from b2 to f4.
 
 ### 6.4 En passant
 
@@ -463,12 +464,12 @@ Use ordinary pawn-capture notation followed by `e.p.`:
 Use `=` followed by the promoted piece glyph:
 
 - `f10=T` — Pawn promotes to Tax Collector.
-- `e1=I` — Pawn promotes to Cicada.
+- `e1=H` — Pawn promotes to Knight.
 
 Coupon promotion records the destination and selected piece:
 
 - `f5(=D)`
-- `g6(=I)`
+- `g6(=H)`
 
 A declined Coupon promotion is recorded as an ordinary pawn move.
 
@@ -527,7 +528,7 @@ A multi-line position contains a header, ten rank rows, a file-coordinate line a
 The compact format contains ten slash-separated rank strings, each exactly twelve symbols long, followed by the footer.
 
 ```text
-== eirchess : splat v1.5 == rnev+qkoagbt/Xc..m..d..sX/pppppppppppp/............/......O...../.....O....../............/PPPPPPPPPPPP/XC..M..D..SX/R~!%*QK@&^BT == w2m KQkq z0 i0 c:f5ng6n ==
+== eirchess : splat v1.5 == rnev+qkoagbt/X.h.cdim.h.X/pppppppppppp/............/......O...../.....O....../............/PPPPPPPPPPPP/X.H.CDIM.H.X/R~!%*QK@&^BT == w2m KQkq z0 i0 c:f5ng6n ==
 ```
 
 Do not insert spaces inside a rank string. The ten rank strings are separated by `/`. (The illustrative spaces above are not part of the encoding.)
@@ -579,8 +580,8 @@ A valid starting position has:
 
 - 10 ranks and 12 files per rank.
 - 120 board cells.
-- 28 White army pieces.
-- 28 Black army pieces.
+- 30 White army pieces.
+- 30 Black army pieces.
 - Four Dummies.
 - Two unclaimed Coupons.
 - Castling rights `KQkq`.

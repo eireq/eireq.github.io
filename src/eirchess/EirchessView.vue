@@ -43,7 +43,7 @@
 
       <div v-if="showRules" class="rules">
         <p><strong>pawns</strong> move 1 forward, or zoom 2–3 from their starting rank. they capture diagonally forward, can be zoomed past (en passant), and promote on the far rank.</p>
-        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a cicada, fake horse, duplantis, crab, or shorty. accepting burns the coupon for good; declining leaves it open.</p>
+        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a knight, fake horse, duplantis, crab, or cicada. accepting burns the coupon for good; declining leaves it open.</p>
         <p><strong>traffic warden</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen warden freezes nothing, though two of them still hold each other. oi mate, you can't park here, bruv.</p>
         <p><strong>hoppers:</strong> the frog jumps the first hurdle and lands right behind it. the klezmer guy hops one diagonal hurdle, then slides on that diagonal.</p>
         <p><strong>castling:</strong> the king can escort left with the rook (<b>C-Q</b>) or right with andrés “n” (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
@@ -345,11 +345,11 @@ const PIECE_INFO = {
   klezmerGuy: ["klezmer guy", "hop+slide"],
   frog: ["frog", "hop over"],
   bishop: ["bishop", "diagonal"],
-  cicada: ["cicada", "2×1 leap"],
+  cicada: ["cicada", "1 diagonal"],
   fakeHorse: ["fake horse", "3×1 leap"],
   duplantis: ["duplantis", "3×2 leap"],
   crab: ["crab", "1 straight"],
-  shorty: ["shorty", "1 diagonal"],
+  knight: ["knight", "2×1 leap"],
   pawn: ["pawn", "zoom+nab"],
   king: ["king", "any 1"],
   dummy: ["dummy", "stone pillar"],

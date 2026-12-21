@@ -7,6 +7,16 @@ export const whatsNew = [
       {
         label: "eirchess",
         to: "/eirchess",
+        text: "v1.9 puts two knights back on the vanguard rank and hands the one-square diagonal step to the cicada, so each side now starts with thirty pieces. the rulebook and its pdf are v1.9.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-21",
+    items: [
+      {
+        label: "eirchess",
+        to: "/eirchess",
         text: "twelve fairy pieces got new names and new art for v1.7: the tax collector, andrés “n”, sumo guy, leo xiv, traffic warden, ninja, klezmer guy, frog, cicada, fake horse, duplantis, crab, and shorty. the rulebook and the board format are v1.5 now.",
       },
     ],

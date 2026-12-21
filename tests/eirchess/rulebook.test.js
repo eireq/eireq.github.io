@@ -10,13 +10,13 @@ import {
   rulebookFormat,
 } from "../../src/eirchess/rulebook.js";
 
-const source = readFileSync("public/eirchess/eirchess_master_rulebook_v1_7.md", "utf8");
-const local = readFileSync("src/eirchess/eirchess_rulebook_v1.7.md", "utf8");
+const source = readFileSync("public/eirchess/eirchess_master_rulebook_v1_9.md", "utf8");
+const local = readFileSync("src/eirchess/eirchess_rulebook_v1.9.md", "utf8");
 
 test("the master rulebook renders in page html", () => {
   const html = renderRulebook(source);
   assert.match(html, /<h1 id="eirchess-official-master-rulebook">EIRCHESS/);
-  assert.match(html, /<strong>Version 1\.7<\/strong>/);
+  assert.match(html, /<strong>Version 1\.9<\/strong>/);
   assert.match(html, /<pre><code[^>]*>[^<]*eirchess : splat v1\.5/);
   assert.match(html, /<table>/);
   assert.match(html, /<strong>Slider:<\/strong>/);
@@ -47,14 +47,15 @@ test("every rulebook table of contents link lands on a heading", () => {
 });
 
 test("the published rulebook files exist under both public names", () => {
-  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v1_7.md");
-  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v1_7.pdf");
-  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_7.md"));
-  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_7.pdf"));
+  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v1_9.md");
+  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v1_9.pdf");
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_9.md"));
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_9.pdf"));
+  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_7.md"));
+  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_7.pdf"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_6.md"));
-  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_6.pdf"));
-  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v1_7");
-  assert.equal(RULEBOOK_VERSION, "1.7");
+  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v1_9");
+  assert.equal(RULEBOOK_VERSION, "1.9");
 });
 
 test("the source and public rulebooks stay byte-identical", () => {
@@ -91,10 +92,25 @@ test("the rulebook uses the v1.7 piece names everywhere", () => {
     "Fake Horse",
     "Duplantis",
     "Crab",
-    "Shorty",
+    "Knight",
   ]) {
     assert.match(source, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), name);
   }
+});
+
+test("v1.9 retires the Shorty and restores the Knight as a starting piece", () => {
+  assert.doesNotMatch(source, /Shorty/);
+  assert.doesNotMatch(source, /promotion-only/);
+  // 30 army pieces per side
+  assert.match(source, /\*\*30 army pieces\*\*/);
+  assert.match(source, /30 White army pieces/);
+  assert.match(source, /30 Black army pieces/);
+  assert.match(source, /64 occupied squares/);
+  // the new vanguard rows in the S.P.L.A.T. block
+  assert.match(source, /09 :: X \. h \. c d i m \. h \. X ::/);
+  assert.match(source, /02 :: X \. H \. C D I M \. H \. X ::/);
+  // coupon options now lead with the Knight
+  assert.match(source, /Knight \(H\), Fake Horse \(M\), Duplantis \(D\), Crab \(C\) or Cicada \(I\)/);
 });
 
 test("markup in the rulebook stays text, except table line breaks", () => {
