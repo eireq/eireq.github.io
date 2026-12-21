@@ -94,7 +94,9 @@ export function useEirchessOnline() {
   });
   const turn = computed(() => positions.value.at(-1)?.turn || "w");
   const result = computed(() => {
-    if (!state.active || positions.value.length < 2) return null;
+    // one position is enough: a draw or a resignation can end a game before a
+    // single move is played. mate and immobilization need a position anyway.
+    if (!state.active || !positions.value.length) return null;
     return logResult(
       {
         resigned: state.resigned,
@@ -258,8 +260,8 @@ export function useEirchessOnline() {
           if (started.value) clearAnnouncement(state.code);
           broadcastSync();
         }
-        if (wantsWatch && !state.seat) countWatchers();
       }
+      countWatchers();
       if (!state.hostId && message.seat === "w") state.hostId = message.from;
       return;
     }
@@ -401,7 +403,7 @@ export function useEirchessOnline() {
     unsubRoomStatus = null;
   }
 
-  function attach(code, seat, tc, name) {
+  function attach(code, seat, tc, name, options = {}) {
     teardown();
     myName = name || "a guy";
     state.active = true;
@@ -414,7 +416,9 @@ export function useEirchessOnline() {
     state.drawOffer = null;
     state.agreedDraw = false;
     state.watching = false;
-    state.spectating = false;
+    // this has to be set before the status handler fires, or the first hello
+    // would claim a seat the spectator never wanted
+    state.spectating = Boolean(options.spectate);
     state.watchers = 0;
     state.seats = { w: null, b: null };
     state.epoch = 1;
@@ -461,9 +465,7 @@ export function useEirchessOnline() {
   // a spectator link: same room, but the browser says up front that it is only
   // here to watch, so it is never handed a free seat
   function spectate(code, name) {
-    attach(code, null, "none", name);
-    state.spectating = true;
-    hello();
+    attach(code, null, "none", name, { spectate: true });
     return code;
   }
 

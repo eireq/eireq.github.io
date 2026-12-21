@@ -256,7 +256,7 @@ export function parseMessage(text) {
 
   if (value.kind === "chat") {
     const text = String(value.text ?? "")
-      .replace(/s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim()
       .slice(0, MAX_CHAT);
     if (!text) return null;

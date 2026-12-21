@@ -7,7 +7,7 @@ export const whatsNew = [
       {
         label: "eirchess",
         to: "/eirchess",
-        text: "play online. host a room, share the five-letter code or the invite link, and pick the open challenge out of a list. bullet, blitz, rapid, or no clock at all, plus a rematch that swaps colours when the game ends.",
+        text: "play online. host a room, share the five-letter code or the invite link, and pick the open challenge out of a list. bullet, blitz, rapid, or no clock at all. presence dots show who is still connected, draws are by agreement, a rematch swaps colours, and there is a spectator link plus a small room chat.",
       },
     ],
   },
