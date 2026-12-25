@@ -1,26 +1,19 @@
 export const FILES = "abcdefghijkl";
 
-// v1.7 renamed twelve fairy pieces. v1.9 brings the Knight back as a starting
-// piece and hands the 1-square diagonal step to the Cicada, retiring the Shorty.
 export const PROMOTION_KINDS = [
   "taxCollector",
   "queen",
-  "andres",
   "sumoGuy",
-  "leoXiv",
   "trafficWarden",
   "rook",
   "ninja",
   "klezmerGuy",
   "frog",
   "bishop",
-  "cicada",
   "fakeHorse",
   "duplantis",
-  "crab",
   "knight",
 ];
-export const COUPON_KINDS = ["knight", "fakeHorse", "duplantis", "crab", "cicada"];
 
 // the collision-free glyph table of section 3, white then black. the Dummy is
 // neutral and the Pawn carries no move prefix, so only the uppercase form is
@@ -29,22 +22,17 @@ export const PIECE_GLYPHS = {
   king: ["K", "k"],
   taxCollector: ["T", "t"],
   queen: ["Q", "q"],
-  andres: ["&", "a"],
   sumoGuy: ["@", "o"],
-  leoXiv: ["%", "v"],
   trafficWarden: ["*", "+"],
   rook: ["R", "r"],
   ninja: ["~", "n"],
   klezmerGuy: ["!", "e"],
   frog: ["^", "g"],
   bishop: ["B", "b"],
-  cicada: ["I", "i"],
   fakeHorse: ["M", "m"],
   duplantis: ["D", "d"],
-  crab: ["C", "c"],
   knight: ["H", "h"],
   pawn: ["P", "p"],
-  dummy: ["X", "X"],
 };
 
 export const PIECE_GLYPH = Object.fromEntries(
@@ -78,8 +66,6 @@ const ZEBRA_STEPS = [
 ];
 const MATERIAL = {
   pawn: 1,
-  crab: 1.5,
-  cicada: 1.5,
   duplantis: 2,
   fakeHorse: 2.5,
   bishop: 3,
@@ -89,13 +75,10 @@ const MATERIAL = {
   rook: 5,
   ninja: 5,
   trafficWarden: 6.5,
-  leoXiv: 6.75,
   sumoGuy: 7.75,
-  andres: 8.75,
   queen: 9,
   taxCollector: 12.5,
   king: 100,
-  dummy: 0,
 };
 
 export function opposite(side) {
@@ -122,35 +105,30 @@ function place(board, square, kind, side, moved = false) {
   board[square] = { kind, side, moved };
 }
 
-// v1.7 royal rank, files a to l: Rook, Ninja, Klezmer Guy, Leo XIV, Traffic
-// Warden, Queen, King, Sumo Guy, Andres "N", Frog, Bishop, Tax Collector
+// Streamlined royal rank: Rook, Ninja, Klezmer Guy, Bishop, Traffic Warden,
+// Queen, King, Sumo Guy, Tax Collector, Frog, Bishop, Rook.
 const ROYAL_RANK = [
   "rook",
   "ninja",
   "klezmerGuy",
-  "leoXiv",
+  "bishop",
   "trafficWarden",
   "queen",
   "king",
   "sumoGuy",
-  "andres",
+  "taxCollector",
   "frog",
   "bishop",
-  "taxCollector",
+  "rook",
 ];
 
-// v1.9 vanguard: two Knights plus one each of Crab, Duplantis, Cicada and Fake
-// Horse, mirrored across the d/e seam. six pieces per side.
+// Streamlined vanguard: two Knights, Duplantis and Fake Horse.
 const VANGUARD = [
   ["c", "knight"],
-  ["e", "crab"],
   ["f", "duplantis"],
-  ["g", "cicada"],
   ["h", "fakeHorse"],
   ["j", "knight"],
 ];
-
-export const DUMMY_SQUARES = ["a2", "l2", "a9", "l9"];
 
 export function startPosition() {
   const board = {};
@@ -167,15 +145,10 @@ export function startPosition() {
     place(board, `${file}2`, kind, "w");
     place(board, `${file}9`, kind, "b");
   }
-  for (const square of DUMMY_SQUARES) {
-    place(board, square, "dummy", "n");
-  }
-
   return {
     board,
     turn: "w",
     epTargets: [],
-    coupons: { f5: true, g6: true },
     castle: {
       w: { queen: true, king: true },
       b: { queen: true, king: true },
@@ -193,7 +166,6 @@ export function makePosition(pieces, turn = "w", extra = {}) {
     board,
     turn,
     epTargets: extra.epTargets || [],
-    coupons: extra.coupons || { f5: true, g6: true },
     castle: extra.castle || {
       w: { queen: false, king: false },
       b: { queen: false, king: false },
@@ -263,7 +235,6 @@ function makeMove(from, to, piece, extra = {}) {
     enPassant: null,
     castle: null,
     promotion: null,
-    coupon: Boolean(piece.kind === "pawn" && (to === "f5" || to === "g6")),
     ...extra,
   };
 }
@@ -384,7 +355,7 @@ function addPawnMoves(pos, from, piece, moves, attacking) {
     const startRank = piece.side === "w" ? 3 : 8;
     if (!piece.moved && point.rank === startRank) {
       let next = forward;
-      for (let distance = 2; distance <= 3; distance += 1) {
+      for (let distance = 2; distance <= 2; distance += 1) {
         next = step(next, 0, direction);
         if (!next || pos.board[next]) break;
         const zoomMove = makeMove(from, next, piece);
@@ -452,12 +423,12 @@ function castleMoves(pos, from, piece, moves) {
     },
     {
       side: "king",
-      partnerSquare: `i${rank}`,
-      partnerKind: "andres",
-      to: `i${rank}`,
-      partnerTo: `h${rank}`,
-      between: [`h${rank}`],
-      transit: [`h${rank}`, `i${rank}`],
+      partnerSquare: `l${rank}`,
+      partnerKind: "rook",
+      to: `j${rank}`,
+      partnerTo: `i${rank}`,
+      between: ["h", "i", "j", "k"].map((file) => `${file}${rank}`),
+      transit: ["h", "i", "j"].map((file) => `${file}${rank}`),
     },
   ];
 
@@ -507,14 +478,6 @@ function pseudoMoves(pos, from, attacking = false) {
     addLeaps(pos, from, piece, ZEBRA_STEPS, moves, attacking);
     return moves;
   }
-  if (piece.kind === "crab") {
-    addLeaps(pos, from, piece, ROOK_DIRS, moves, attacking);
-    return moves;
-  }
-  if (piece.kind === "cicada") {
-    addLeaps(pos, from, piece, BISHOP_DIRS, moves, attacking);
-    return moves;
-  }
   if (piece.kind === "sumoGuy") {
     const offsets = [];
     for (let dx = -2; dx <= 2; dx += 1) {
@@ -537,10 +500,10 @@ function pseudoMoves(pos, from, attacking = false) {
     addHoppers(pos, from, piece, BISHOP_DIRS, moves, attacking, true);
     return moves;
   }
-  if (piece.kind === "rook" || piece.kind === "andres") {
+  if (piece.kind === "rook") {
     addSlides(pos, from, piece, ROOK_DIRS, moves, attacking);
   }
-  if (piece.kind === "bishop" || piece.kind === "leoXiv") {
+  if (piece.kind === "bishop") {
     addSlides(pos, from, piece, BISHOP_DIRS, moves, attacking);
   }
   if (piece.kind === "queen" || piece.kind === "taxCollector" || piece.kind === "trafficWarden") {
@@ -548,7 +511,7 @@ function pseudoMoves(pos, from, attacking = false) {
     addSlides(pos, from, piece, ROOK_DIRS, moves, attacking, cannotCapture);
     addSlides(pos, from, piece, BISHOP_DIRS, moves, attacking, cannotCapture);
   }
-  if (piece.kind === "andres" || piece.kind === "leoXiv" || piece.kind === "taxCollector") {
+  if (piece.kind === "taxCollector") {
     addLeaps(pos, from, piece, KNIGHT_STEPS, moves, attacking);
   }
   return moves;
@@ -565,18 +528,11 @@ export function applyMove(pos, move, options = {}) {
   const piece = board[move.from];
   const capturedAt = move.enPassant || move.to;
   const captured = board[capturedAt];
-  const couponPromotion =
-    move.coupon &&
-    pos.coupons[move.to] &&
-    COUPON_KINDS.includes(options.couponPromotion)
-      ? options.couponPromotion
-      : null;
   delete board[move.from];
   if (move.enPassant) delete board[move.enPassant];
 
   const nextPiece = { ...piece, moved: true };
   if (move.promotion) nextPiece.kind = move.promotion;
-  else if (couponPromotion) nextPiece.kind = couponPromotion;
 
   if (move.castle) {
     const partner = board[move.partnerFrom];
@@ -597,18 +553,16 @@ export function applyMove(pos, move, options = {}) {
   if (piece.kind === "rook" && move.from === `a${rankFor(piece.side)}`) {
     castle[piece.side].queen = false;
   }
-  if (piece.kind === "andres" && move.from === `i${rankFor(piece.side)}`) {
+  if (piece.kind === "rook" && move.from === `l${rankFor(piece.side)}`) {
     castle[piece.side].king = false;
   }
   if (captured?.kind === "rook" && capturedAt === `a${rankFor(captured.side)}`) {
     castle[captured.side].queen = false;
   }
-  if (captured?.kind === "andres" && capturedAt === `i${rankFor(captured.side)}`) {
+  if (captured?.kind === "rook" && capturedAt === `l${rankFor(captured.side)}`) {
     castle[captured.side].king = false;
   }
 
-  const coupons = { ...pos.coupons };
-  if (couponPromotion) coupons[move.to] = false;
   const pointFrom = coordinates(move.from);
   const pointTo = coordinates(move.to);
   const direction = piece.side === "w" ? 1 : -1;
@@ -623,7 +577,6 @@ export function applyMove(pos, move, options = {}) {
     board,
     turn: opposite(piece.side),
     epTargets,
-    coupons,
     castle,
   };
 }
@@ -668,9 +621,7 @@ export function notation(before, move, after, options = {}) {
   const destination = `${move.to}${move.enPassant ? " e.p." : ""}`;
   const promotion = move.promotion
     ? `=${PIECE_GLYPH[move.promotion]}`
-    : options.couponPromotion
-      ? `(=${PIECE_GLYPH[options.couponPromotion]})`
-      : "";
+    : "";
   return withSuffix(`${prefix}${capture}${destination}${promotion}`, after);
 }
 

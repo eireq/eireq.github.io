@@ -92,12 +92,10 @@
       </div>
 
       <div v-if="showRules" class="rules">
-        <p><strong>pawns</strong> move 1 forward, or zoom 2–3 from their starting rank. they capture diagonally forward, can be zoomed past (en passant), and promote on the far rank.</p>
-        <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a knight, fake horse, duplantis, crab, or cicada. accepting burns the coupon for good; declining leaves it open.</p>
+        <p><strong>pawns</strong> move 1 forward, or 2 from their starting rank. they capture diagonally forward, may be captured en passant, and promote only on the back rank.</p>
         <p><strong>traffic warden</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen warden freezes nothing, though two of them still hold each other. oi mate, you can't park here, bruv.</p>
         <p><strong>hoppers:</strong> the frog jumps the first hurdle and lands right behind it. the klezmer guy hops one diagonal hurdle, then slides on that diagonal.</p>
-        <p><strong>castling:</strong> the king can escort left with the rook (<b>C-Q</b>) or right with andrés “n” (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
-        <p><strong>dummies</strong> are neutral stone bollards marked X on a2, l2, a9, l9. nothing moves or captures them, and either side's hoppers can jump them.</p>
+        <p><strong>castling:</strong> the king can castle left with the a-file rook (<b>C-Q</b>) or right with the l-file rook (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
         <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory). draws are by agreement only.</p>
         <div class="rulebook-links">
           <button type="button" @click="setLearn('1')">learn the pieces step by step</button>
@@ -107,7 +105,7 @@
       </div>
 
       <div v-if="pendingPromotion" class="promote" aria-label="choose a promotion piece">
-        <span>{{ pendingPromotion.coupon ? "pick a coupon buddy" : "promote to" }}</span>
+        <span>promote to</span>
         <button
           v-for="kind in pendingPromotion.choices"
           :key="kind"
@@ -117,9 +115,6 @@
           @click="choosePromotion(kind)"
         >
           <EirchessPiece :kind="kind" :name="pieceName(kind)" :side="position.turn === 'w' ? 'white' : 'black'" />
-        </button>
-        <button v-if="pendingPromotion.coupon" type="button" class="keep-pawn" @click="choosePromotion(null)">
-          keep pawn
         </button>
         <button type="button" class="cancel-promotion" @click="pendingPromotion = null">cancel</button>
       </div>
@@ -194,7 +189,6 @@
           >
             <span v-if="showRank(square)" class="coordinate rank">{{ square.rank }}</span>
             <span v-if="showFile(square)" class="coordinate file">{{ square.file }}</span>
-            <span v-if="square.coupon" class="coupon">O</span>
             <span v-if="square.piece" class="piece">
               <EirchessPiece
                 :kind="square.piece.kind"
@@ -351,7 +345,6 @@ import {
   notation,
   opposite,
   PROMOTION_KINDS,
-  COUPON_KINDS,
   startPosition,
 } from "./logic.js";
 
@@ -508,7 +501,6 @@ const squares = computed(() => {
         file,
         rank,
         piece: position.value.board[name] || null,
-        coupon: position.value.coupons[name] === true,
         target: targetMoves.value.has(name),
         capture: targetMoves.value.get(name)?.capture || false,
         light: (point.file + rank) % 2 === 0,
@@ -530,7 +522,7 @@ const statusText = computed(() => {
     return `${sideName(position.value.turn)} has no legal move · ${sideName(analysis.value.winner)} wins by immobilization`;
   }
   if (thinking.value) return "practice rival is having a think…";
-  if (pendingPromotion.value) return pendingPromotion.value.coupon ? "pick a coupon piece" : "pick a promotion";
+  if (pendingPromotion.value) return "pick a promotion";
   if (!atEnd.value) return `after ${history.value[cursor.value - 1]?.text || "the opening"}`;
   if (analysis.value.check) return `${sideName(position.value.turn)} to move · cheeky check`;
   if (kingSquare.value && frozenAt(position.value, kingSquare.value)) {
@@ -630,23 +622,18 @@ function plateClock(side) {
 const PIECE_INFO = {
   taxCollector: ["tax collector", "queen+knight"],
   queen: ["queen", "rook+bishop"],
-  andres: ["andrés “n”", "rook+knight"],
   sumoGuy: ["sumo guy", "5×5 leap"],
-  leoXiv: ["leo xiv", "bishop+knight"],
   trafficWarden: ["traffic warden", "queen, freeze"],
   rook: ["rook", "straight"],
   ninja: ["ninja", "knight rider"],
   klezmerGuy: ["klezmer guy", "hop+slide"],
   frog: ["frog", "hop over"],
   bishop: ["bishop", "diagonal"],
-  cicada: ["cicada", "1 diagonal"],
   fakeHorse: ["fake horse", "3×1 leap"],
   duplantis: ["duplantis", "3×2 leap"],
-  crab: ["crab", "1 straight"],
   knight: ["knight", "2×1 leap"],
   pawn: ["pawn", "zoom+nab"],
   king: ["king", "any 1"],
-  dummy: ["dummy", "stone pillar"],
 };
 
 function pieceName(kind) {
@@ -672,7 +659,6 @@ function squareClasses(square) {
     target: square.target,
     capture: square.target && square.capture,
     recent: last?.from === square.name || last?.to === square.name,
-    "coupon-square": square.coupon,
     check:
       analysis.value.check &&
       piece?.kind === "king" &&
@@ -686,7 +672,7 @@ function squareLabel(square) {
     const side = square.piece.side === "n" ? "neutral" : sideName(square.piece.side);
     return `${square.name}, ${side} ${pieceLabel(square.piece.kind)}`;
   }
-  return square.coupon ? `${square.name}, unclaimed coupon` : `${square.name}, empty square`;
+  return `${square.name}, empty square`;
 }
 
 function showRank(square) {
@@ -708,16 +694,6 @@ function clickSquare(square) {
         from: chosen[0].from,
         to: chosen[0].to,
         choices: PROMOTION_KINDS,
-        coupon: false,
-      };
-      return;
-    }
-    if (chosen[0].coupon && position.value.coupons[square]) {
-      pendingPromotion.value = {
-        from: chosen[0].from,
-        to: chosen[0].to,
-        choices: COUPON_KINDS,
-        coupon: true,
       };
       return;
     }
@@ -732,9 +708,9 @@ function clickSquare(square) {
       : null;
 }
 
-function commitMove(move, couponPromotion = null) {
+function commitMove(move) {
   if (onlineMode.value) {
-    online.play(move, couponPromotion);
+    online.play(move);
     selected.value = null;
     pendingPromotion.value = null;
     nextTick(() => {
@@ -743,8 +719,8 @@ function commitMove(move, couponPromotion = null) {
     return;
   }
   const before = position.value;
-  const after = applyMove(before, move, { couponPromotion });
-  const text = notation(before, move, after, { couponPromotion });
+  const after = applyMove(before, move);
+  const text = notation(before, move, after);
   const nextHistory = [
     ...localHistory.value.slice(0, cursor.value),
     { move, text },
@@ -766,21 +742,18 @@ function commitMove(move, couponPromotion = null) {
 
 function choosePromotion(kind) {
   if (!pendingPromotion.value) return;
-  const { from, to, coupon } = pendingPromotion.value;
+  const { from, to } = pendingPromotion.value;
   const move = legalFromSelected.value.find(
     (candidate) => candidate.from === from && candidate.to === to,
   );
   if (!move) return;
-  if (coupon) commitMove(move, kind);
-  else {
-    const promotionMove = legalFromSelected.value.find(
-      (candidate) =>
-        candidate.from === from &&
-        candidate.to === to &&
-        candidate.promotion === kind,
-    );
-    if (promotionMove) commitMove(promotionMove);
-  }
+  const promotionMove = legalFromSelected.value.find(
+    (candidate) =>
+      candidate.from === from &&
+      candidate.to === to &&
+      candidate.promotion === kind,
+  );
+  if (promotionMove) commitMove(promotionMove);
 }
 
 function cancelBot() {
@@ -1257,8 +1230,6 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .square.target.capture::after { width: 76%; background: transparent; border: 3px solid #1118; }
 .square.check { background: #b94141; }
 .square.frozen { box-shadow: inset 0 0 0 2px #7591a1; }
-.square.coupon-square { background-color: #aea171; }
-.coupon { position: absolute; color: #514927; font-size: clamp(11px, 2vmin, 20px); font-weight: 700; opacity: .8; }
 .piece { position: relative; z-index: 1; display: grid; width: 82%; height: 84%; place-items: center; pointer-events: none; }
 .piece :deep(.eir-piece) { width: 100%; height: 100%; }
 .piece-tag {

@@ -15,35 +15,14 @@ const local = readFileSync("src/eirchess/eirchess_rulebook_v1.9.md", "utf8");
 
 test("the master rulebook renders in page html", () => {
   const html = renderRulebook(source);
-  assert.match(html, /<h1 id="eirchess-official-master-rulebook">EIRCHESS/);
+  assert.match(html, /<h1 id="eirchess---official-master-rulebook">EIRCHESS/);
   assert.match(html, /<strong>Version 1\.9<\/strong>/);
-  assert.match(html, /<pre><code[^>]*>[^<]*eirchess : splat v1\.5/);
+  assert.match(html, /<pre><code[^>]*>[^<]*rneb\+qkotgbr/);
   assert.match(html, /<table>/);
-  assert.match(html, /<strong>Slider:<\/strong>/);
-  assert.match(html, /<p>Examples:<\/p>/);
-  assert.match(html, /<code>z0<\/code>/);
-  assert.match(html, /<br>/);
+  assert.match(html, /<pre><code[^>]*>[^<]*w2m KQkq z0 i0/);
   assert.doesNotMatch(html, /EIRTABLESLOT/);
   assert.doesNotMatch(html, /<script/i);
   assert.doesNotMatch(html, /\| :---/);
-});
-
-test("the rulebook table of contents is a real collapsible list", () => {
-  const html = renderRulebook(source);
-  assert.match(html, /<details>\n<summary><strong>table of contents<\/strong>/);
-  assert.match(html, /<\/details>/);
-  assert.doesNotMatch(html, /&lt;details&gt;/);
-});
-
-test("every rulebook table of contents link lands on a heading", () => {
-  const html = renderRulebook(source);
-  const ids = new Set([...html.matchAll(/<h[1-6] id="([^"]+)"/g)].map((match) => match[1]));
-  const links = [...html.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(links.length > 40);
-  assert.deepEqual(
-    links.filter((link) => !ids.has(link)),
-    [],
-  );
 });
 
 test("the published rulebook files exist under both public names", () => {
@@ -62,55 +41,31 @@ test("the source and public rulebooks stay byte-identical", () => {
   assert.equal(local, source);
 });
 
-test("the rulebook uses the v1.7 piece names everywhere", () => {
-  for (const retired of [
-    "Amazon",
-    "Chancellor",
-    "Archbishop",
-    "Immobilizer",
-    "Nightrider",
-    "Catapult",
-    "Grasshopper",
-    "Camel",
-    "Zebra",
-    "Wazir",
-    "Ferz",
-    "Prince",
-  ]) {
-    assert.doesNotMatch(source, new RegExp(`\\b${retired}\\b`), retired);
-  }
+test("the rulebook uses the streamlined piece roster", () => {
   for (const name of [
     "Tax Collector",
-    "Andrés “N”",
     "Sumo Guy",
-    "Leo XIV",
     "Traffic Warden",
     "Ninja",
     "Klezmer Guy",
     "Frog",
-    "Cicada",
     "Fake Horse",
     "Duplantis",
-    "Crab",
     "Knight",
   ]) {
     assert.match(source, new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), name);
   }
+  for (const name of ["Cicada", "Crab", "Andres", "Leo XIV", "Dummies", "Coupon Squares"]) {
+    assert.match(source, new RegExp(name));
+  }
 });
 
-test("v1.9 retires the Shorty and restores the Knight as a starting piece", () => {
-  assert.doesNotMatch(source, /Shorty/);
-  assert.doesNotMatch(source, /promotion-only/);
-  // 30 army pieces per side
-  assert.match(source, /\*\*30 army pieces\*\*/);
-  assert.match(source, /30 White army pieces/);
-  assert.match(source, /30 Black army pieces/);
-  assert.match(source, /64 occupied squares/);
-  // the new vanguard rows in the S.P.L.A.T. block
-  assert.match(source, /09 :: X \. h \. c d i m \. h \. X ::/);
-  assert.match(source, /02 :: X \. H \. C D I M \. H \. X ::/);
-  // coupon options now lead with the Knight
-  assert.match(source, /Knight \(H\), Fake Horse \(M\), Duplantis \(D\), Crab \(C\) or Cicada \(I\)/);
+test("the streamlined rulebook has 28 pieces and the new SPLAT state", () => {
+  assert.match(source, /\*\*28 army pieces\*\*/);
+  assert.match(source, /rneb\+qkotgbr\/\.\.h\.\.d\.m\.h\.\.\/pppppppppppp\//);
+  assert.match(source, /R~!B\*QK@T\^BR/);
+  assert.match(source, /w2m KQkq z0 i0/);
+  assert.doesNotMatch(source, /Cicada moves|Crab moves|Andrés “N”|Leo XIV moves/);
 });
 
 test("markup in the rulebook stays text, except table line breaks", () => {

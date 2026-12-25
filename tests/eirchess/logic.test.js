@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   analyze,
   applyMove,
-  COUPON_KINDS,
   frozenAt,
   glyphFor,
   legalMoves,
@@ -15,22 +14,22 @@ import {
   startPosition,
 } from "../../src/eirchess/logic.js";
 
-test("starting position matches the splat v1.5 setup", () => {
+test("starting position matches the streamlined SPLAT setup", () => {
   const position = startPosition();
-  assert.equal(Object.keys(position.board).length, 64);
+  assert.equal(Object.keys(position.board).length, 56);
   assert.equal(
     Object.values(position.board).filter((piece) => piece.side === "w").length,
-    30,
+    28,
   );
   assert.equal(
     Object.values(position.board).filter((piece) => piece.side === "b").length,
-    30,
+    28,
   );
 
   // royal rank, a to l
   const royal = [
-    "rook", "ninja", "klezmerGuy", "leoXiv", "trafficWarden", "queen",
-    "king", "sumoGuy", "andres", "frog", "bishop", "taxCollector",
+    "rook", "ninja", "klezmerGuy", "bishop", "trafficWarden", "queen",
+    "king", "sumoGuy", "taxCollector", "frog", "bishop", "rook",
   ];
   const files = "abcdefghijkl";
   royal.forEach((kind, index) => {
@@ -38,22 +37,18 @@ test("starting position matches the splat v1.5 setup", () => {
     assert.equal(position.board[`${files[index]}10`].kind, kind, `${files[index]}10`);
   });
 
-  // v1.9 vanguard: two Knights plus Crab, Duplantis, Cicada and Fake Horse
+  // streamlined vanguard: two Knights, Duplantis and Fake Horse
   assert.equal(position.board.c2.kind, "knight");
-  assert.equal(position.board.e2.kind, "crab");
   assert.equal(position.board.f2.kind, "duplantis");
-  assert.equal(position.board.g2.kind, "cicada");
   assert.equal(position.board.h2.kind, "fakeHorse");
   assert.equal(position.board.j2.kind, "knight");
   assert.equal(position.board.b2, undefined);
   assert.equal(position.board.k2, undefined);
 
-  // dummies are neutral and sit on the four corners of the vanguard
-  for (const square of ["a2", "l2", "a9", "l9"]) {
-    assert.equal(position.board[square].kind, "dummy");
-    assert.equal(position.board[square].side, "n");
-  }
-  assert.equal(position.board.f5, undefined);
+  assert.equal(position.board.a2, undefined);
+  assert.equal(position.board.l2, undefined);
+  assert.equal(position.board.a9, undefined);
+  assert.equal(position.board.l9, undefined);
 });
 
 test("the two Knights sit symmetrically on the vanguard rank", () => {
@@ -63,10 +58,10 @@ test("the two Knights sit symmetrically on the vanguard rank", () => {
     assert.equal(position.board[`${left}2`].kind, "knight");
     assert.equal(position.board[`${right}2`].kind, "knight");
   }
-  // the four middle pieces read left to right: crab, duplantis, cicada, fake horse
+  // the middle pieces read left to right: Duplantis and Fake Horse
   assert.deepEqual(
-    ["e", "f", "g", "h"].map((file) => position.board[`${file}2`].kind),
-    ["crab", "duplantis", "cicada", "fakeHorse"],
+    ["f", "h"].map((file) => position.board[`${file}2`].kind),
+    ["duplantis", "fakeHorse"],
   );
   // and the black vanguard mirrors the white one by rank
   for (const file of "abcdefghijkl") {
@@ -78,7 +73,7 @@ test("the two Knights sit symmetrically on the vanguard rank", () => {
   }
 });
 
-test("the v1.9 board string round-trips through the glyph table", () => {
+test("the streamlined board string round-trips through the glyph table", () => {
   const position = startPosition();
   const rank = (number) =>
     "abcdefghijkl"
@@ -86,19 +81,16 @@ test("the v1.9 board string round-trips through the glyph table", () => {
       .map((file) => {
         const piece = position.board[`${file}${number}`];
         if (!piece) {
-          if (file === "f" && number === 5) return "O";
-          if (file === "g" && number === 6) return "O";
           return ".";
         }
-        if (piece.side === "n") return "X";
         return glyphFor(piece.kind, piece.side);
       })
       .join("");
 
-  assert.equal(rank(10), "rnev+qkoagbt");
-  assert.equal(rank(9), "X.h.cdim.h.X");
-  assert.equal(rank(2), "X.H.CDIM.H.X");
-  assert.equal(rank(1), "R~!%*QK@&^BT");
+  assert.equal(rank(10), "rneb+qkotgbr");
+  assert.equal(rank(9), "..h..d.m.h..");
+  assert.equal(rank(2), "..H..D.M.H..");
+  assert.equal(rank(1), "R~!B*QK@T^BR");
 });
 
 test("every piece has a collision-free glyph pair", () => {
@@ -110,20 +102,18 @@ test("every piece has a collision-free glyph pair", () => {
       seen.set(glyph, kind);
     }
   }
-  assert.equal(PIECE_GLYPHS.dummy[0], "X");
   assert.equal(PIECE_GLYPHS.knight[0], "H");
-  assert.equal(PIECE_GLYPHS.cicada[0], "I");
 });
 
-test("the Shorty is retired in v1.9", () => {
-  assert.ok(!("shorty" in PIECE_GLYPHS));
-  assert.ok(!PROMOTION_KINDS.includes("shorty"));
-  assert.ok(!COUPON_KINDS.includes("shorty"));
+test("removed pieces are absent from the ruleset", () => {
+  for (const kind of ["dummy", "shorty", "cicada", "crab", "andres", "leoXiv"]) {
+    assert.ok(!(kind in PIECE_GLYPHS));
+  }
   const position = startPosition();
   assert.ok(!Object.values(position.board).some((piece) => piece.kind === "shorty"));
 });
 
-test("a first-move pawn zoom records every skipped en-passant square", () => {
+test("a first-move pawn advance is limited to two squares and records en passant", () => {
   const position = makePosition([
     ["g1", "w", "king"],
     ["g10", "b", "king"],
@@ -131,13 +121,15 @@ test("a first-move pawn zoom records every skipped en-passant square", () => {
     ["e5", "b", "pawn"],
   ]);
   const zoom = movesFrom(position, "d3").find((move) => move.to === "d6");
-  assert.ok(zoom);
-  const afterZoom = applyMove(position, zoom);
+  assert.equal(zoom, undefined);
+  const twoSquare = movesFrom(position, "d3").find((move) => move.to === "d5");
+  assert.ok(twoSquare);
+  const afterZoom = applyMove(position, twoSquare);
   const enPassant = movesFrom(afterZoom, "e5").find((move) => move.to === "d4");
-  assert.equal(enPassant?.enPassant, "d6");
+  assert.equal(enPassant?.enPassant, "d5");
   const afterCapture = applyMove(afterZoom, enPassant);
   assert.equal(notation(afterZoom, enPassant, afterCapture), "exd4 e.p.");
-  assert.equal(afterCapture.board.d6, undefined);
+  assert.equal(afterCapture.board.d5, undefined);
   assert.equal(afterCapture.board.d4.kind, "pawn");
 });
 
@@ -148,43 +140,12 @@ test("back-rank promotions offer every non-royal piece", () => {
     ["c9", "w", "pawn"],
   ]);
   const promotions = movesFrom(position, "c9").filter((move) => move.to === "c10");
-  assert.equal(promotions.length, 16);
+  assert.equal(promotions.length, 12);
   assert.equal(promotions.length, PROMOTION_KINDS.length);
   assert.ok(promotions.some((move) => move.promotion === "taxCollector"));
   assert.ok(promotions.some((move) => move.promotion === "knight"));
   assert.ok(!promotions.some((move) => move.promotion === "king"));
   assert.ok(!promotions.some((move) => move.promotion === "dummy"));
-});
-
-test("accepting a Coupon promotes the pawn and consumes that tile", () => {
-  const position = makePosition([
-    ["g1", "w", "king"],
-    ["g10", "b", "king"],
-    ["f4", "w", "pawn"],
-  ]);
-  const couponMove = movesFrom(position, "f4").find((move) => move.to === "f5");
-  assert.equal(couponMove?.coupon, true);
-  const after = applyMove(position, couponMove, { couponPromotion: "duplantis" });
-  assert.equal(after.board.f5.kind, "duplantis");
-  assert.equal(after.coupons.f5, false);
-});
-
-test("coupon promotions are knight, fake horse, duplantis, crab and cicada", () => {
-  assert.deepEqual(COUPON_KINDS, ["knight", "fakeHorse", "duplantis", "crab", "cicada"]);
-  const position = makePosition([
-    ["g1", "w", "king"],
-    ["g10", "b", "king"],
-    ["g5", "w", "pawn"],
-  ]);
-  const couponMove = movesFrom(position, "g5").find((move) => move.to === "g6");
-  for (const kind of COUPON_KINDS) {
-    const after = applyMove(position, couponMove, { couponPromotion: kind });
-    assert.equal(after.board.g6.kind, kind);
-  }
-  // a piece that is not a coupon option is refused
-  const refused = applyMove(position, couponMove, { couponPromotion: "queen" });
-  assert.equal(refused.board.g6.kind, "pawn");
-  assert.equal(refused.coupons.g6, true);
 });
 
 test("the Traffic Warden freezes adjacent enemies and cannot capture", () => {
@@ -203,7 +164,7 @@ test("castling moves the correct partner with the King", () => {
     [
       ["g1", "w", "king"],
       ["a1", "w", "rook"],
-      ["i1", "w", "andres"],
+      ["l1", "w", "rook"],
       ["g10", "b", "king"],
     ],
     "w",
@@ -222,8 +183,8 @@ test("castling moves the correct partner with the King", () => {
 
   const escort = castles.find((move) => move.castle === "king");
   const afterEscort = applyMove(position, escort);
-  assert.equal(afterEscort.board.i1.kind, "king");
-  assert.equal(afterEscort.board.h1.kind, "andres");
+  assert.equal(afterEscort.board.j1.kind, "king");
+  assert.equal(afterEscort.board.i1.kind, "rook");
 
   const queenside = castles.find((move) => move.castle === "queen");
   const afterQueenside = applyMove(position, queenside);
@@ -231,7 +192,7 @@ test("castling moves the correct partner with the King", () => {
   assert.equal(afterQueenside.board.e1.kind, "rook");
 });
 
-test("the kingside escort needs Andres, not a generic partner", () => {
+test("the kingside castle needs the l-file rook", () => {
   const position = makePosition(
     [
       ["g1", "w", "king"],
@@ -310,25 +271,18 @@ test("the Ninja repeats one Knight vector until blocked", () => {
   assert.ok(!moves.some((move) => move.to === "h5"));
 });
 
-test("the vanguard leapers keep their leaps", () => {
+test("the remaining vanguard leapers keep their leaps", () => {
   const leapers = makePosition([
     ["a1", "w", "king"],
     ["l10", "b", "king"],
     ["b2", "w", "duplantis"],
-    ["e2", "w", "crab"],
-    ["h2", "w", "cicada"],
+    ["h2", "w", "fakeHorse"],
   ]);
 
   const duplantis = movesFrom(leapers, "b2").map((move) => move.to);
   assert.ok(duplantis.includes("d5"));
   assert.ok(duplantis.includes("e4"));
 
-  const crab = movesFrom(leapers, "e2").map((move) => move.to).sort();
-  assert.deepEqual(crab, ["d2", "e1", "e3", "f2"]);
-
-  // v1.9: the cicada is the 1-square diagonal stepper
-  const cicada = movesFrom(leapers, "h2").map((move) => move.to).sort();
-  assert.deepEqual(cicada, ["g1", "g3", "i1", "i3"]);
 });
 
 test("the fake horse is the 3x1 leaper, the knight the 2x1", () => {
@@ -359,7 +313,7 @@ test("castling is written C-K and C-Q", () => {
     [
       ["g1", "w", "king"],
       ["a1", "w", "rook"],
-      ["i1", "w", "andres"],
+      ["l1", "w", "rook"],
       ["g10", "b", "king"],
     ],
     "w",
@@ -382,8 +336,8 @@ test("a frozen partner blocks castling", () => {
     [
       ["g1", "w", "king"],
       ["a1", "w", "rook"],
-      ["i1", "w", "andres"],
-      ["i2", "b", "trafficWarden"],
+      ["l1", "w", "rook"],
+      ["l2", "b", "trafficWarden"],
       ["g10", "b", "king"],
     ],
     "w",
@@ -394,7 +348,7 @@ test("a frozen partner blocks castling", () => {
       },
     },
   );
-  assert.equal(frozenAt(position, "i1"), true);
+  assert.equal(frozenAt(position, "l1"), true);
   const castles = movesFrom(position, "g1").filter((move) => move.castle);
   assert.deepEqual(
     castles.map((move) => move.castle),
@@ -469,24 +423,18 @@ test("a frozen piece cannot be used as a hopper hurdle", () => {
   assert.ok(movesFrom(thawed, "d1").some((move) => move.to === "d4"));
 });
 
-test("the new glyphs reach move notation", () => {
+test("streamlined glyphs reach move notation", () => {
   const position = makePosition([
     ["a1", "w", "king"],
     ["l10", "b", "king"],
     ["e2", "w", "taxCollector"],
-    ["j4", "w", "andres"],
-    ["b2", "w", "crab"],
     ["d2", "w", "knight"],
-    ["f2", "w", "cicada"],
+    ["f2", "w", "bishop"],
   ]);
   const tax = movesFrom(position, "e2").find((move) => move.to === "e4");
   assert.equal(notation(position, tax, applyMove(position, tax)), "Te4");
-  const andres = movesFrom(position, "j4").find((move) => move.to === "j5");
-  assert.equal(notation(position, andres, applyMove(position, andres)), "&j5");
-  const crab = movesFrom(position, "b2").find((move) => move.to === "b3");
-  assert.equal(notation(position, crab, applyMove(position, crab)), "Cb3");
   const knight = movesFrom(position, "d2").find((move) => move.to === "e4");
   assert.equal(notation(position, knight, applyMove(position, knight)), "He4");
-  const cicada = movesFrom(position, "f2").find((move) => move.to === "e3");
-  assert.equal(notation(position, cicada, applyMove(position, cicada)), "Ie3");
+  const bishop = movesFrom(position, "f2").find((move) => move.to === "e3");
+  assert.equal(notation(position, bishop, applyMove(position, bishop)), "Be3+");
 });
