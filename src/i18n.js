@@ -168,7 +168,7 @@ export const messages = {
       hexchessText: "glinski hexagonal chess",
       eirchess: "eirchess",
       eirchessText:
-        "a 12 × 10 fairy chess variant with sumo guys, klezmer guys, traffic wardens, coupons, and other silly business.",
+        "a 12 × 10 fairy chess variant with sumo guys, klezmer guys, traffic wardens, and other silly business.",
       actuallyworstfish: "actuallyworstfish",
       actuallyworstfishText:
         "chess, played as badly as possible. challenge it or watch two bots.",
@@ -1443,7 +1443,7 @@ export const messages = {
       hexchessText: "glinski-schach. 91 felder, drei läufer, neun bauern.",
       eirchess: "eirchess",
       eirchessText:
-        "feenschach auf 12×10, mit prinzen, katapulten, einem immobilisierer, coupons und anderem unsinn.",
+        "feenschach auf 12×10, mit prinzen, katapulten, einem immobilisierer und anderem unsinn.",
       actuallyworstfish: "actuallyworstfish",
       actuallyworstfishText:
         "schach, so schlecht wie möglich. fordere es heraus oder sieh zwei bots zu.",

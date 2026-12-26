@@ -120,7 +120,7 @@ Gliński's hexagonal chess. 91 cells, files a–l without j, three bishops and n
 
 ### eirchess
 
-`/eirchess`. a 12×10 fairy-chess variant with thirty pieces a side: a royal rank, a vanguard rank of knights and leapers, and twelve pawns that may zoom two or three squares on their first move. coupon squares, two kinds of castling, and the traffic warden's freeze rule are all in the master rulebook.
+`/eirchess`. a 12×10 fairy-chess variant with 28 pieces a side: a royal rank, a vanguard rank of knights and leapers, and twelve pawns that may advance one or two squares from their starting rank. pawns promote only on the back rank, and the l-file rook pairs with the king for kingside castling.
 
 `/eirchess?learn=1` opens **learn the pieces**: eighteen click-along lessons, one per piece, grouped into classics, leapers, hoppers, the odd one out, and heavyweights. each lesson is a single move to a marked square, with the piece's legal destinations dotted. the positions in [`src/eirchess/lessons.js`](src/eirchess/lessons.js) are checked against the real engine by `tests/eirchess/learn.test.js`, so the dots can never disagree with the game. progress is saved as `eireEirchessLearn`. `/eirchess?learn=ninja` jumps straight to one lesson.
 
