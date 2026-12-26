@@ -15,15 +15,15 @@ bfakehorse.jpg    wtaxcollector.png    bsumoguy.webp
 ```
 
 - `w` = white, `b` = black.
-- The neutral dummy is stone and answers to **`ndummy`** or **`sdummy`**.
 - Extensions are tried in this order and the first one that exists wins:
   `png`, `jpg`, `jpeg`, `webp`. So `wking.png` beats `wking.jpg` if you somehow
   have both.
 
 Anything missing keeps its drawn svg piece, so you can add art a few pieces at a
-time and the board never breaks.
+time and the board never breaks. A line under the board names exactly which
+pieces are still drawn.
 
-## The full list
+## The full list (v2.0 roster, 30 slots)
 
 | piece | white | black |
 | --- | --- | --- |
@@ -34,24 +34,30 @@ time and the board never breaks.
 | knight | `wknight` | `bknight` |
 | pawn | `wpawn` | `bpawn` |
 | tax collector | `wtaxcollector` | `btaxcollector` |
-| andrés “n” | `wandres` | `bandres` |
 | sumo guy | `wsumoguy` | `bsumoguy` |
-| leo xiv | `wleoxiv` | `bleoxiv` |
 | traffic warden | `wtrafficwarden` | `btrafficwarden` |
 | ninja | `wninja` | `bninja` |
 | klezmer guy | `wklezmerguy` | `bklezmerguy` |
 | frog | `wfrog` | `bfrog` |
-| cicada | `wcicada` | `bcicada` |
 | fake horse | `wfakehorse` | `bfakehorse` |
 | duplantis | `wduplantis` | `bduplantis` |
-| crab | `wcrab` | `bcrab` |
-| dummy (stone) | `ndummy` or `sdummy` | — |
-| shorty (retired in v1.9) | `wshorty` | `bshorty` |
+
+The dummy is gone in v2.0. If a piece is added back to the engine later,
+`tests/eirchess/pieceImages.test.js` fails until it gets a slot here.
+
+## Art tips
 
 Square is best: the board draws each piece into a slightly taller cell and fits
 the picture inside it with `object-fit: contain`, so a non-square file is
-letterboxed rather than stretched. Transparent backgrounds look best on both
-board colours — a jpg has no transparency, so its background square will show.
+letterboxed rather than stretched.
 
-The names come from `src/eirchess/pieceImages.js`; `tests/eirchess/pieceImages.test.js`
-fails if a piece is added to the engine without a slot here.
+**Use png with a transparent background.** A jpg has no transparency, so its
+background fills the whole cell as a coloured square on the board. Several
+pieces here are jpgs and show as blocks because of it.
+
+Watch the file extension: `btrafficwarden.png` is actually a **webp** file
+(`RIFF....WEBP`), so browsers refuse it. The extension must match the real
+format — or just rename it to `.webp`, which the resolver already tries.
+
+Keep the files small. A few of these are 1–2 MB, and the board asks for every
+piece at once.
