@@ -177,44 +177,48 @@
     </aside>
 
     <main class="board-area">
-      <div class="board-frame">
-        <div class="board" role="grid" aria-label="eirchess board">
-          <button
-            v-for="square in squares"
-            :key="square.name"
-            type="button"
-            role="gridcell"
-            class="square"
-            :class="squareClasses(square)"
-            :aria-label="squareLabel(square)"
-            :disabled="!canPlay"
-            @click="clickSquare(square.name)"
-          >
-            <span v-if="showRank(square)" class="coordinate rank">{{ square.rank }}</span>
-            <span v-if="showFile(square)" class="coordinate file">{{ square.file }}</span>
-            <span v-if="square.piece" class="piece">
-              <EirchessPiece
-                :kind="square.piece.kind"
-                :name="pieceName(square.piece.kind)"
-                :side="square.piece.side === 'n' ? 'stone' : square.piece.side === 'w' ? 'white' : 'black'"
-              />
-              <span v-if="showLabels" class="piece-tag">
-                <b>{{ pieceName(square.piece.kind) }}</b>
-                <small>{{ pieceBlurb(square.piece.kind) }}</small>
+      <div class="board-stage">
+        <div class="board-frame">
+          <div class="board" role="grid" aria-label="eirchess board">
+            <button
+              v-for="square in squares"
+              :key="square.name"
+              type="button"
+              role="gridcell"
+              class="square"
+              :class="squareClasses(square)"
+              :aria-label="squareLabel(square)"
+              :disabled="!canPlay"
+              @click="clickSquare(square.name)"
+            >
+              <span v-if="showRank(square)" class="coordinate rank">{{ square.rank }}</span>
+              <span v-if="showFile(square)" class="coordinate file">{{ square.file }}</span>
+              <span v-if="square.piece" class="piece">
+                <EirchessPiece
+                  :kind="square.piece.kind"
+                  :name="pieceName(square.piece.kind)"
+                  :side="square.piece.side === 'n' ? 'stone' : square.piece.side === 'w' ? 'white' : 'black'"
+                />
+                <span v-if="showLabels" class="piece-tag">
+                  <b>{{ pieceName(square.piece.kind) }}</b>
+                  <small>{{ pieceBlurb(square.piece.kind) }}</small>
+                </span>
               </span>
-            </span>
-            <span v-if="square.target && !square.piece" class="target-dot"></span>
-          </button>
+              <span v-if="square.target && !square.piece" class="target-dot"></span>
+            </button>
+          </div>
         </div>
       </div>
-      <p class="board-note">
-        {{ boardNote }}
-      </p>
-      <p v-if="imageMode" class="board-note image-note">
-        {{ imageNote }}
-        <button type="button" @click="refreshPieceImages">check the folder again</button>
-        <button type="button" @click="toggleImageMode">back to drawn pieces</button>
-      </p>
+      <div class="board-notes">
+        <p class="board-note">
+          {{ boardNote }}
+        </p>
+        <p v-if="imageMode" class="board-note image-note">
+          {{ imageNote }}
+          <button type="button" @click="refreshPieceImages">check the folder again</button>
+          <button type="button" @click="toggleImageMode">back to drawn pieces</button>
+        </p>
+      </div>
     </main>
 
     <Teleport v-if="shell" :to="shell">
@@ -457,8 +461,8 @@ const imageNote = computed(() => {
   if (!missing.length) {
     return `showing all ${stats.total} piece ${label} from ${folder}.`;
   }
-  const shown = missing.slice(0, 8).join(", ");
-  const rest = missing.length > 8 ? `, and ${missing.length - 8} more` : "";
+  const shown = missing.slice(0, 5).join(", ");
+  const rest = missing.length > 5 ? `, and ${missing.length - 5} more` : "";
   return `showing ${stats.found} of ${stats.total} piece ${label} from ${folder}. still drawn: ${shown}${rest}.`;
 });
 
@@ -1279,8 +1283,34 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .empty { margin: 10px 0; color: #777; font-size: 13px; }
 .notation-note { margin: 12px 0 0; color: #666; font-size: 11px; line-height: 1.6; }
 
-.board-area { display: grid; place-content: center; justify-items: center; min-width: 0; min-height: 0; padding: 18px; }
-.board-frame { width: min(100%, calc((100dvh - 52px) * 1.2), 1040px); aspect-ratio: 1.2; }
+.board-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 18px 14px;
+  overflow: hidden;
+}
+/* the stage is the only thing allowed to grow: the notes under the board keep
+   their own row, so a long note shrinks the board instead of hiding it */
+.board-stage {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  container-type: size;
+}
+.board-frame {
+  /* fallback for browsers without container units: guess the note height */
+  width: min(100%, calc((100dvh - 96px) * 1.2), 1040px);
+  width: min(100cqw, calc(100cqh * 1.2), 1040px);
+  aspect-ratio: 1.2;
+}
 .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); width: 100%; height: 100%; border: 1px solid #555; }
 .square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: #343434; color: #fff; }
 .square.light { background: #c9c9c9; color: #111; }
@@ -1328,8 +1358,10 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .coordinate.file { right: 4px; bottom: 3px; }
 .square:not(.light) .coordinate { color: #eee; }
 .square.light .coordinate { color: #222; }
-.board-note { margin: 11px 0 0; color: #777; font-size: 12px; }
-.image-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 60ch; text-align: center; }
+.board-notes { width: 100%; max-width: 1040px; min-width: 0; max-height: 22dvh; overflow: auto; text-align: center; }
+.board-note { margin: 0; color: #777; font-size: 12px; line-height: 1.4; }
+.board-note + .board-note { margin-top: 4px; }
+.image-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-width: 100%; margin-inline: auto; text-align: center; }
 .image-note button {
   min-height: 0;
   padding: 0;
@@ -1387,9 +1419,11 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 
 @media (max-width: 760px) {
   .eir-game { height: auto; min-height: 100dvh; grid-template-columns: 1fr; overflow: visible; }
-  .board-area { grid-row: 1; padding: 13px 3px 8px; }
-  .board-frame { width: min(98vw, calc((100dvh - 370px) * 1.2), 960px); min-width: min(98vw, 280px); }
-  .board-note { margin-top: 7px; font-size: 11px; }
+  .board-area { grid-row: 1; grid-template-rows: auto auto; padding: 13px 3px 8px; overflow: visible; }
+  .board-stage { height: auto; container-type: normal; }
+  .board-frame { width: min(100%, calc((100dvh - 370px) * 1.2), 960px); min-width: min(100%, 280px); }
+  .board-note { font-size: 11px; }
+  .board-notes { margin-top: 7px; }
   .panel { grid-row: 2; border-top: 1px solid #222; border-right: 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
   .moves { max-height: 190px; }
   .rules { max-height: none; }
