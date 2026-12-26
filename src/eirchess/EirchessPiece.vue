@@ -1,5 +1,14 @@
 <template>
+  <img
+    v-if="image"
+    class="eir-piece eir-piece--image"
+    :class="`eir-piece--${side}`"
+    :src="image"
+    :alt="`${sideLabel} ${name}`"
+    draggable="false"
+  />
   <svg
+    v-else
     class="eir-piece"
     :class="`eir-piece--${side}`"
     viewBox="0 0 80 92"
@@ -212,6 +221,7 @@
 
 <script setup>
 import { computed } from "vue";
+import { pieceImage } from "./pieceImages.js";
 
 const props = defineProps({
   kind: { type: String, required: true },
@@ -223,6 +233,10 @@ const sideLabel = computed(() => {
   if (props.side === "stone") return "neutral";
   return props.side === "white" ? "white" : "black";
 });
+
+// image mode (beta) is opt-in; without a found png this stays null and the
+// drawn piece below is what renders
+const image = computed(() => pieceImage(props.kind, props.side));
 </script>
 
 <style scoped>
@@ -232,6 +246,15 @@ const sideLabel = computed(() => {
   height: 100%;
   overflow: visible;
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 24%));
+}
+
+/* square png in image mode: keep the whole picture, never stretch it */
+.eir-piece--image {
+  object-fit: contain;
+  object-position: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .piece-silhouette {

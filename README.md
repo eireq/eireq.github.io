@@ -130,6 +130,8 @@ each seat shows a presence dot, so you can tell a slow opponent from a disconnec
 
 the two browsers talk over a public MQTT broker in `src/eirchess/mqtt.js` — there is no server of mine in the middle, so it works on a static host. `src/eirchess/room.js` is the wire protocol: every move is broadcast as an event and both sides rebuild the position by replaying the log, so the engine is the referee and a corrupt move truncates the log rather than desyncing the board. the host owns the seat table and answers any `ask` with a full snapshot, which is how a player who dropped catches up. anything off the wire is untrusted and field-checked before use. rooms are public: the code is the only secret, so anyone holding it can walk in or watch.
 
+**image pieces (beta).** off by default: the board draws every piece with svg unless you press *image pieces (beta)* in the actions bar, and the choice is remembered in `eireEirchessImages`. when it is on, each piece looks for a picture of its own in [`public/eirchess/pieces/`](public/eirchess/pieces/README.md), named one side letter plus the lowercased piece id — `wking.png`, `bpawn.jpg`, `bfakehorse.jpeg`, `ndummy.png` — where `w` is white, `b` is black, and the neutral stone dummy answers to `ndummy` or `sdummy`. **the extension is free**: `png`, `jpg`, `jpeg` and `webp` are all tried in that order, so a folder that mixes them works. any piece without a file keeps its drawn svg, so the art can arrive a piece at a time. a line under the board says how many of the 39 slots were found and offers to check the folder again. the toggle is view-only: it changes nothing in a game, a room, or a saved position.
+
 ## KHT
 
 `/kht`. a 370-entry bracket. anyone can watch. i sign in with a supabase magic link and edit names and scores, and it saves as one JSON blob in `kht_bracket`. odd rounds give the last entry a bye.
@@ -325,13 +327,14 @@ src/
 
 public/                   served at the site root, one folder per site:
   eirchess/                 the rulebook .md and .pdf
+    pieces/                 optional piece pictures, one per side, png or jpg
   pumpernickel/             untitled-document.eire
   racing/                   optional lane runner music
   data/                     jWorld's geojson outlines
   icons/                     the pwa icons
 ```
 
-`public/` paths are real urls, so `/eirchess/eirchess_master_rulebook_v1_9.pdf` and
+`public/` paths are real urls, so `/eirchess/eirchess_master_rulebook_v2_0.pdf` and
 `/pumpernickel/untitled-document.eire` keep working. the folder layout under `src/` is
 independent of the routes, so moving a site between folders never changes its url.
 

@@ -54,6 +54,9 @@
         <button type="button" :aria-pressed="showLabels" @click="showLabels = !showLabels">
           {{ showLabels ? "hide names" : "piece names" }}
         </button>
+        <button type="button" class="image-toggle" :aria-pressed="imageMode" @click="toggleImageMode">
+          {{ imageMode ? "drawn pieces" : "image pieces (beta)" }}
+        </button>
         <button type="button" @click="showRules = !showRules">
           {{ showRules ? "hide rules" : "rules" }}
         </button>
@@ -95,7 +98,7 @@
         <p><strong>pawns</strong> move 1 forward, or zoom 2–3 from their starting rank. they capture diagonally forward, can be zoomed past (en passant), and promote on the far rank.</p>
         <p><strong>coupons</strong> at f5 and g6 can turn a pawn into a knight, fake horse, duplantis, crab, or cicada. accepting burns the coupon for good; declining leaves it open.</p>
         <p><strong>traffic warden</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen warden freezes nothing, though two of them still hold each other. oi mate, you can't park here, bruv.</p>
-        <p><strong>hoppers:</strong> the frog jumps the first hurdle and lands right behind it. the klezmer guy hops one diagonal hurdle, then slides on that diagonal.</p>
+        <p><strong>hoppers &amp; flyers:</strong> the frog jumps the first hurdle and lands right behind it. the klezmer guy is the infinite bishop: it flies down its diagonals and passes over any number of pieces, then lands on an empty square or takes an enemy anywhere along the way.</p>
         <p><strong>castling:</strong> the king can escort left with the rook (<b>C-Q</b>) or right with andrés “n” (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
         <p><strong>dummies</strong> are neutral stone bollards marked X on a2, l2, a9, l9. nothing moves or captures them, and either side's hoppers can jump them.</p>
         <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory). draws are by agreement only.</p>
@@ -212,6 +215,11 @@
       </div>
       <p class="board-note">
         {{ boardNote }}
+      </p>
+      <p v-if="imageMode" class="board-note image-note">
+        {{ imageNote }}
+        <button type="button" @click="refreshPieceImages">check the folder again</button>
+        <button type="button" @click="toggleImageMode">back to drawn pieces</button>
       </p>
     </main>
 
@@ -337,6 +345,15 @@ import FullscreenButton from "@/shared/FullscreenButton.vue";
 import { useFullscreen } from "@/shared/fullscreen.js";
 import { rulebookFormat } from "./rulebook.js";
 import { learnFromQuery } from "./lessons.js";
+import {
+  PIECE_IMAGE_DIR,
+  imageMode,
+  imageStats,
+  pieceImageStem,
+  probeAllPieceImages,
+  refreshPieceImages,
+  setImageMode,
+} from "./pieceImages.js";
 import { useEirchessOnline } from "./online.js";
 import { getPlayerName, setPlayerName } from "@/shared/profile.js";
 import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode } from "./room.js";
@@ -421,6 +438,26 @@ function setRulebook(format) {
   router.replace({ query });
 }
 const showLabels = ref(false);
+
+// image pieces (beta): off until the visitor asks for it, then remembered
+function toggleImageMode() {
+  setImageMode(!imageMode.value);
+}
+
+// a returning visitor who left it on should see the pngs straight away
+if (imageMode.value) probeAllPieceImages();
+
+// a short honest line about what the folder actually holds
+const imageNote = computed(() => {
+  const stats = imageStats.value;
+  const folder = PIECE_IMAGE_DIR.replace(/\/$/, "");
+  if (!stats.settled) return `looking for piece pictures in ${folder}…`;
+  if (!stats.found) {
+    return `no piece pictures found in ${folder}, so everything is still drawn. drop files like ${pieceImageStem("king", "white")}.png or ${pieceImageStem("fakeHorse", "black")}.jpg there and check again.`;
+  }
+  const label = stats.found === 1 ? "picture" : "pictures";
+  return `showing ${stats.found} of ${stats.total} piece ${label} from ${folder}. any piece without a file is still drawn.`;
+});
 const pendingPromotion = ref(null);
 const resigned = ref(null);
 const thinking = ref(false);
@@ -636,7 +673,7 @@ const PIECE_INFO = {
   trafficWarden: ["traffic warden", "queen, freeze"],
   rook: ["rook", "straight"],
   ninja: ["ninja", "knight rider"],
-  klezmerGuy: ["klezmer guy", "hop+slide"],
+  klezmerGuy: ["klezmer guy", "infinite bishop"],
   frog: ["frog", "hop over"],
   bishop: ["bishop", "diagonal"],
   cicada: ["cicada", "1 diagonal"],
@@ -1297,6 +1334,18 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .square:not(.light) .coordinate { color: #eee; }
 .square.light .coordinate { color: #222; }
 .board-note { margin: 11px 0 0; color: #777; font-size: 12px; }
+.image-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; max-width: 60ch; text-align: center; }
+.image-note button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #9ab;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.image-note button:hover { border: 0; color: #fff; }
 
 .setup-shade { position: absolute; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: #000b; }
 .setup-pop { width: min(100%, 430px); padding: 16px; border: 1px solid #555; background: #080808; box-shadow: 0 18px 80px #000; }

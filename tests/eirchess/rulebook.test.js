@@ -10,16 +10,17 @@ import {
   rulebookFormat,
 } from "../../src/eirchess/rulebook.js";
 
-const source = readFileSync("public/eirchess/eirchess_master_rulebook_v1_9.md", "utf8");
-const local = readFileSync("src/eirchess/eirchess_rulebook_v1.9.md", "utf8");
+const source = readFileSync("public/eirchess/eirchess_master_rulebook_v2_0.md", "utf8");
+const local = readFileSync("src/eirchess/eirchess_rulebook_v2.0.md", "utf8");
 
 test("the master rulebook renders in page html", () => {
   const html = renderRulebook(source);
   assert.match(html, /<h1 id="eirchess-official-master-rulebook">EIRCHESS/);
-  assert.match(html, /<strong>Version 1\.9<\/strong>/);
+  assert.match(html, /<strong>Version 2\.0<\/strong>/);
   assert.match(html, /<pre><code[^>]*>[^<]*eirchess : splat v1\.5/);
   assert.match(html, /<table>/);
   assert.match(html, /<strong>Slider:<\/strong>/);
+  assert.match(html, /<strong>Flyer:<\/strong>/);
   assert.match(html, /<p>Examples:<\/p>/);
   assert.match(html, /<code>z0<\/code>/);
   assert.match(html, /<br>/);
@@ -47,15 +48,24 @@ test("every rulebook table of contents link lands on a heading", () => {
 });
 
 test("the published rulebook files exist under both public names", () => {
-  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v1_9.md");
-  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v1_9.pdf");
-  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_9.md"));
-  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v1_9.pdf"));
+  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v2_0.md");
+  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v2_0.pdf");
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v2_0.md"));
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v2_0.pdf"));
+  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_9.md"));
+  assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_9.pdf"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_7.md"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_7.pdf"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_6.md"));
-  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v1_9");
-  assert.equal(RULEBOOK_VERSION, "1.9");
+  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v2_0");
+  assert.equal(RULEBOOK_VERSION, "2.0");
+});
+
+test("the published pdf is a real, non-trivial pdf", () => {
+  const pdf = readFileSync("public/eirchess/eirchess_master_rulebook_v2_0.pdf");
+  assert.ok(pdf.length > 100_000);
+  assert.equal(pdf.subarray(0, 5).toString("latin1"), "%PDF-");
+  assert.match(pdf.subarray(-1024).toString("latin1"), /%%EOF/);
 });
 
 test("the source and public rulebooks stay byte-identical", () => {
@@ -111,6 +121,24 @@ test("v1.9 retires the Shorty and restores the Knight as a starting piece", () =
   assert.match(source, /02 :: X \. H \. C D I M \. H \. X ::/);
   // coupon options now lead with the Knight
   assert.match(source, /Knight \(H\), Fake Horse \(M\), Duplantis \(D\), Crab \(C\) or Cicada \(I\)/);
+});
+
+test("v2.0 makes the Klezmer Guy an infinite bishop", () => {
+  assert.match(source, /infinite bishop/);
+  // the old hurdle rule is gone from the piece's own rule text
+  const section = source.slice(
+    source.indexOf("### 4.11 Klezmer Guy"),
+    source.indexOf("### 4.12 Frog"),
+  );
+  assert.ok(section.length > 200, "the Klezmer Guy section is missing");
+  const rule = section.slice(0, section.indexOf("*Changed in v2.0"));
+  assert.doesNotMatch(rule, /hurdle/i);
+  assert.doesNotMatch(rule, /must hop/i);
+  assert.match(rule, /any number of pieces/);
+  // the roster row describes a flyer, not a hopper
+  assert.match(source, /\| Klezmer Guy \| ! \/ e \| `!` \| Diagonal flyer/);
+  // and the worked example shows it flying through a crowd
+  assert.match(source, /### 8\.5 Klezmer Guy example/);
 });
 
 test("markup in the rulebook stays text, except table line breaks", () => {

@@ -270,18 +270,61 @@ test("the Frog lands just beyond its first hurdle", () => {
   assert.ok(!movesFrom(position, "d1").some((move) => move.to === "d5"));
 });
 
-test("the Klezmer Guy hops one diagonal hurdle, then slides", () => {
+test("the Klezmer Guy flies down its diagonals over any number of pieces", () => {
   const position = makePosition([
     ["a1", "w", "king"],
     ["l10", "b", "king"],
     ["d1", "w", "klezmerGuy"],
+    ["e2", "w", "pawn"],
     ["f3", "n", "dummy"],
+    ["g4", "b", "pawn"],
     ["i6", "b", "pawn"],
   ]);
   const moves = movesFrom(position, "d1");
-  assert.ok(moves.some((move) => move.to === "g4"));
+  const targets = moves.map((move) => move.to);
+  // no hurdle is needed at all: h5 is empty and four pieces away
+  assert.ok(targets.includes("h5"));
+  // every empty square on the diagonal is reachable, past friendly and enemy alike
+  for (const square of ["h5", "j7", "k8", "l9", "c2", "b3", "a4"]) {
+    assert.ok(targets.includes(square), square);
+  }
+  // enemy pieces beyond the crowd are captured, not blocked
+  assert.ok(moves.some((move) => move.to === "g4" && move.capture));
   assert.ok(moves.some((move) => move.to === "i6" && move.capture));
-  assert.ok(!moves.some((move) => move.to === "f3"));
+  // own pieces and bollards are still off limits
+  assert.ok(!targets.includes("e2"));
+  assert.ok(!targets.includes("f3"));
+  // it is a bishop: no orthogonal destinations at all
+  assert.ok(!targets.includes("d2"));
+  assert.ok(!targets.includes("c1"));
+});
+
+test("the Klezmer Guy still needs a diagonal to stand on", () => {
+  const position = makePosition([
+    ["a1", "w", "king"],
+    ["l10", "b", "king"],
+    ["a5", "w", "klezmerGuy"],
+  ]);
+  const targets = movesFrom(position, "a5").map((move) => move.to).sort();
+  // the long diagonal runs a5 to f10, and the short one to e1
+  assert.deepEqual(targets, ["b4", "b6", "c3", "c7", "d2", "d8", "e1", "e9", "f10"]);
+  // nothing orthogonal, ever
+  assert.ok(!targets.includes("a6"));
+  assert.ok(!targets.includes("b5"));
+});
+
+test("the Klezmer Guy flies over a frozen piece too", () => {
+  const position = makePosition([
+    ["a1", "w", "king"],
+    ["l10", "b", "king"],
+    ["d1", "w", "klezmerGuy"],
+    ["e2", "b", "pawn"],
+    ["f1", "w", "trafficWarden"],
+  ]);
+  assert.equal(frozenAt(position, "e2"), true);
+  const targets = movesFrom(position, "d1").map((move) => move.to);
+  assert.ok(targets.includes("e2"));
+  assert.ok(targets.includes("f3"));
 });
 
 test("the Sumo Guy leaps to any other square within five by five, over blockers", () => {

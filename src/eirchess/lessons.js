@@ -16,6 +16,7 @@ export const LESSON_GROUPS = [
   "the classics",
   "the leapers",
   "the hoppers",
+  "the flyers",
   "the odd one out",
   "the heavyweights",
 ];
@@ -229,17 +230,18 @@ export const LESSONS = [
   {
     id: "klezmerGuy",
     kind: "klezmerGuy",
-    group: "the hoppers",
+    group: "the flyers",
     title: "klezmer guy",
     blurb:
-      "the klezmer guy hops one diagonal hurdle, then keeps sliding along that same diagonal for as long as it is clear.",
-    task: "hop the klezmer guy and keep going.",
-    note: "the black pawn on i6 is fair game too: hop f3, then slide on and take it.",
+      "the klezmer guy is the infinite bishop. it flies down any diagonal and ignores everything in the way — it passes over any number of pieces, then lands on an empty square or takes an enemy.",
+    task: "fly the klezmer guy past all three pieces.",
+    note: "nothing on a diagonal can stop it. the crab, the bollard and the pawn are all flown over, and the pawn on g4 was takeable on the way.",
     pieces: [
       ...KINGS,
       ["d1", "w", "klezmerGuy"],
       ["f3", "n", "dummy"],
-      ["i6", "b", "pawn"],
+      ["g4", "b", "pawn"],
+      ["e2", "w", "crab"],
     ],
     from: "d1",
     target: "h5",

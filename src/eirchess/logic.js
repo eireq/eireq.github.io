@@ -2,6 +2,8 @@ export const FILES = "abcdefghijkl";
 
 // v1.7 renamed twelve fairy pieces. v1.9 brings the Knight back as a starting
 // piece and hands the 1-square diagonal step to the Cicada, retiring the Shorty.
+// v2.0 turns the Klezmer Guy into the infinite bishop: it flies down its
+// diagonals over any number of pieces.
 export const PROMOTION_KINDS = [
   "taxCollector",
   "queen",
@@ -85,7 +87,7 @@ const MATERIAL = {
   bishop: 3,
   knight: 3,
   frog: 4,
-  klezmerGuy: 4.75,
+  klezmerGuy: 5,
   rook: 5,
   ninja: 5,
   trafficWarden: 6.5,
@@ -323,7 +325,27 @@ function addRepeatedLeaps(pos, from, piece, moves, attacking) {
   }
 }
 
-function addHoppers(pos, from, piece, directions, moves, attacking, infinite) {
+// v2.0: the Klezmer Guy flies. every square on a diagonal is a destination,
+// no matter how many pieces stand between it and the mover — friendly, enemy
+// or bollard. it simply passes over all of them, and only the landing square
+// matters. a friendly piece or Dummy there is still off limits.
+function addFlyingSlides(pos, from, piece, directions, moves, attacking) {
+  for (const [dx, dy] of directions) {
+    let to = step(from, dx, dy);
+    while (to) {
+      const target = pos.board[to];
+      if (!target) moves.push(makeMove(from, to, piece));
+      else if (canLand(pos, piece.side, to, attacking, false)) {
+        moves.push(makeMove(from, to, piece, { capture: true }));
+      }
+      to = step(to, dx, dy);
+    }
+  }
+}
+
+// the frog is the only remaining hopper: it clears the first occupied square on
+// its line and lands on the square immediately behind it, no further.
+function addHoppers(pos, from, piece, directions, moves, attacking) {
   for (const [dx, dy] of directions) {
     let hurdle = step(from, dx, dy);
     while (hurdle && !pos.board[hurdle]) hurdle = step(hurdle, dx, dy);
@@ -331,25 +353,9 @@ function addHoppers(pos, from, piece, directions, moves, attacking, infinite) {
     // a frozen piece is still an obstacle but cannot serve as an active hurdle
     if (frozenAt(pos, hurdle)) continue;
 
-    let to = step(hurdle, dx, dy);
-    if (!infinite) {
-      if (to && canLand(pos, piece.side, to, attacking, false)) {
-        moves.push(makeMove(from, to, piece, { capture: Boolean(pos.board[to]) }));
-      }
-      continue;
-    }
-
-    while (to) {
-      const target = pos.board[to];
-      if (!target) {
-        moves.push(makeMove(from, to, piece));
-        to = step(to, dx, dy);
-        continue;
-      }
-      if (canLand(pos, piece.side, to, attacking, false)) {
-        moves.push(makeMove(from, to, piece, { capture: true }));
-      }
-      break;
+    const to = step(hurdle, dx, dy);
+    if (to && canLand(pos, piece.side, to, attacking, false)) {
+      moves.push(makeMove(from, to, piece, { capture: Boolean(pos.board[to]) }));
     }
   }
 }
@@ -530,11 +536,11 @@ function pseudoMoves(pos, from, attacking = false) {
     return moves;
   }
   if (piece.kind === "frog") {
-    addHoppers(pos, from, piece, [...ROOK_DIRS, ...BISHOP_DIRS], moves, attacking, false);
+    addHoppers(pos, from, piece, [...ROOK_DIRS, ...BISHOP_DIRS], moves, attacking);
     return moves;
   }
   if (piece.kind === "klezmerGuy") {
-    addHoppers(pos, from, piece, BISHOP_DIRS, moves, attacking, true);
+    addFlyingSlides(pos, from, piece, BISHOP_DIRS, moves, attacking);
     return moves;
   }
   if (piece.kind === "rook" || piece.kind === "andres") {

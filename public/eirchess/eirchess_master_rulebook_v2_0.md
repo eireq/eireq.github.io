@@ -1,6 +1,6 @@
 # EIRCHESS — OFFICIAL MASTER RULEBOOK
 
-**Version 1.9**  
+**Version 2.0**  
 *A 12×10 grand fairy-chess variant featuring the Sumo Guy, Klezmer Guy, Coupon Squares, Traffic Warden and S.P.L.A.T. notation.*
 
 <details>
@@ -50,6 +50,7 @@
    - [En passant](#82-en-passant)
    - [Castling](#83-castling)
    - [Traffic Warden example](#84-traffic-warden-example)
+   - [Klezmer Guy example](#85-klezmer-guy-example)
 9. [Material values and balance](#9-material-values-and-balance)
 
 </details>
@@ -130,7 +131,7 @@ Unless a piece's rule says otherwise:
 1. A piece cannot land on a square occupied by a friendly piece or a Dummy.
 2. A piece captures an enemy piece by landing on its square. The captured piece is removed.
 3. A piece may not make a move that leaves its own King in check.
-4. Sliding pieces cannot pass through occupied squares.
+4. Sliding pieces cannot pass through occupied squares. A flyer ignores this rule and passes over anything.
 5. Leapers ignore intervening pieces.
 6. Hoppers follow their individual hurdle and landing rules.
 7. Frozen pieces remain on the board and continue to block sliding paths. They may be captured by an enemy piece in the normal way, unless the capturing piece is itself frozen.
@@ -144,6 +145,8 @@ Kings are never captured. A King may not move to a square attacked by an opposin
 A square is attacked when an opposing piece, using its defined movement and capture pattern, could capture a piece on that square if it were occupied by an enemy piece. A piece pinned to its own King still attacks squares for King-safety and castling purposes. Frozen pieces do not attack squares and cannot give check. A frozen King can be in check from another unfrozen enemy piece.
 
 Hopper attacks follow the relevant hurdle rules. A hopper attacks only squares on which it could legally land, not the hurdle square itself.
+
+A flyer attacks every square on its lines that it could legally land on, ignoring whatever stands between. A Klezmer Guy attacks straight through a wall of pieces.
 
 ---
 
@@ -216,6 +219,7 @@ A frozen piece:
 - Cannot give check or attack squares.
 - Remains on its square.
 - Continues to block sliding movement.
+- Does not block a flyer, which passes over it.
 - Can be captured normally by an unfrozen enemy piece.
 - Cannot be used as an active hopper hurdle.
 
@@ -255,6 +259,7 @@ Eirchess has no automatic repetition, move-count or insufficient-material draw r
 ### 4.1 Movement terms
 
 - **Slider:** travels along a straight line or diagonal until it stops or captures.
+- **Flyer:** travels along a line and ignores every piece on it, as though the squares in between were empty.
 - **Leaper:** moves directly to a destination, ignoring intervening squares.
 - **Hopper:** must cross an occupied hurdle according to its own rule.
 - **Compound piece:** combines two or more movement patterns.
@@ -272,7 +277,7 @@ Material values are approximate guide values, not guaranteed measures of balance
 | Traffic Warden | * / + | `*` | Queen movement; cannot capture; freezes adjacent enemies | 6–7 |
 | Rook | R / r | `R` | Any distance orthogonally | 5 |
 | Ninja | ~ / n | `~` | Repeated Knight leaps along one fixed vector | 5 |
-| Klezmer Guy | ! / e | `!` | Diagonal hurdle hopper with extended landing | 4.5–5 |
+| Klezmer Guy | ! / e | `!` | Diagonal flyer; passes over any number of pieces | 5–5.5 |
 | Frog | ^ / g | `^` | Queen-line hopper; lands immediately beyond hurdle | 4 |
 | Bishop | B / b | `B` | Any distance diagonally | 3 |
 | Cicada | I / i | `I` | One square diagonally | 1.5 |
@@ -333,7 +338,13 @@ The Ninja makes repeated Knight-shaped leaps along one fixed vector. It cannot t
 
 ### 4.11 Klezmer Guy
 
-The Klezmer Guy moves diagonally and must hop over the **first occupied square** on the chosen diagonal. Any army piece or Dummy may serve as the hurdle, whether friendly or enemy. The Klezmer Guy may land on any empty square beyond the hurdle along the same diagonal, or capture an enemy piece on a square beyond the hurdle. It cannot land on a friendly piece or Dummy. It cannot pass over a second occupied square after the hurdle during the same move. A Klezmer Guy cannot move without a hurdle.
+The Klezmer Guy is the **infinite bishop**. It travels any distance along any diagonal and ignores everything standing in the way: it may pass over any number of pieces, friendly or enemy, Dummies included. Nothing on the diagonal stops it or shortens its reach.
+
+It may land on any empty square on that diagonal, and it may capture any enemy piece on that diagonal — including one standing directly in line behind other pieces. It cannot land on a friendly piece or a Dummy, and it cannot capture a King. Capturing does not end its reach for later moves; each move simply picks one square on a diagonal.
+
+The Klezmer Guy is the only piece in the game for which a wall of bodies is not a wall. Only the board edge limits it.
+
+*Changed in v2.0: the Klezmer Guy used to be a hopper — it needed a hurdle and had to stop at the first occupied square beyond it. It now flies the whole diagonal.*
 
 ### 4.12 Frog
 
@@ -369,7 +380,7 @@ Pawn movement, captures, promotion and en passant are defined in Section 2.
 
 ### 4.20 Dummy
 
-A Dummy is a neutral, immovable and uncapturable obstacle. The four starting Dummies are on a2, l2, a9 and l9. They do not attack, cannot be frozen and cannot move. They may be used as hurdles by the Klezmer Guy and the Frog. Each one is a low slate bollard with an X carved into the front.
+A Dummy is a neutral, immovable and uncapturable obstacle. The four starting Dummies are on a2, l2, a9 and l9. They do not attack, cannot be frozen and cannot move. They may be used as hurdles by the Frog, and the Klezmer Guy flies over them like any other piece. Each one is a low slate bollard with an X carved into the front.
 
 ---
 
@@ -614,6 +625,18 @@ The relevant path, safety and castling-right conditions in Section 5 must all be
 ### 8.4 Traffic Warden example
 
 If a White Traffic Warden is on e5, it freezes enemy pieces on d4, e4, f4, d5, f5, d6, e6 and f6. It does not freeze White pieces. If the Traffic Warden is frozen by an opposing Traffic Warden, its freezing effect is inactive.
+
+### 8.5 Klezmer Guy example
+
+A White Klezmer Guy on c1 looks up the long diagonal. Suppose e3 holds a White Crab, f4 a Black Knight, g5 a Dummy and h6 a Black Pawn. All four stand on that diagonal, and none of them slows it down:
+
+- `!e3` is illegal — it is White's own Crab.
+- `!f4` captures the Knight.
+- `!g5` is illegal — the Dummy is neutral and can never be captured or occupied.
+- `!h6` captures the Pawn, flying over the Crab, the Knight and the Dummy to get there.
+- `!i7`, `!j8`, `!k9` and `!l10` are all quiet moves, past all four pieces.
+
+The same four pieces would stop a Bishop dead at f4.
 
 ---
 

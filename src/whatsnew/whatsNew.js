@@ -2,6 +2,21 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-26",
+    items: [
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "image pieces, in beta. press “image pieces (beta)” in the actions bar and the board swaps each drawn piece for a picture of its own, if one is sitting in the pieces folder — name them like wking.png or bfakehorse.jpg, pngs and jpgs both fine. off by default, remembered in your browser, and any piece without a picture stays drawn, so it works a piece at a time.",
+      },
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "the klezmer guy is the infinite bishop now. it flies down its diagonals and passes over any number of pieces — no hurdle, no stopping at the first body — and it can take an enemy standing anywhere on that diagonal. the rulebook and its pdf are v2.0.",
+      },
+    ],
+  },
+  {
     date: "2026-12-21",
     items: [
       {
