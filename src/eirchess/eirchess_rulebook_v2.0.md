@@ -1,6 +1,5 @@
-# EIRCHESS - OFFICIAL MASTER RULEBOOK
+# EIRCHESS — OFFICIAL MASTER RULEBOOK
 
-<<<<<<< HEAD:src/eirchess/eirchess_rulebook_v2.0.md
 **Version 2.0**  
 *A 12×10 grand fairy-chess variant featuring the Sumo Guy, Klezmer Guy, Coupon Squares, Traffic Warden and S.P.L.A.T. notation.*
 
@@ -57,46 +56,78 @@
 </details>
 
 ---
-=======
-**Version 1.9**
-*A streamlined 12x10 fairy-chess variant.*
->>>>>>> dfd84b0943774ee6524a2cf31b432f3dc75f9d93:src/eirchess/eirchess_rulebook_v1.9.md
 
 ## 1. Board and starting position
 
-Eirchess is played on 12 files, labelled a-l, and 10 ranks, labelled 1-10. White begins at Rank 1 and moves toward Rank 10. Black begins at Rank 10 and moves toward Rank 1.
+### 1.1 The board
 
-Each player begins with **28 army pieces**: 12 pawns, 12 royal-rank pieces, and 4 vanguard pieces.
+Eirchess is played on a rectangular board of 120 squares:
 
-The royal rank is, from a through l:
+- 12 files, labelled **a–l**.
+- 10 ranks, labelled **1–10**.
+- White begins at the lower end; Black begins at the upper end.
+- White pawns move toward increasing rank numbers.
+- Black pawns move toward decreasing rank numbers.
 
-| White Rank 1 | R | ~ | ! | B | * | Q | K | @ | T | ^ | B | R |
+White's home ranks are 1–3. Black's home ranks are 8–10. The two Coupon Squares are **f5** and **g6**.
+
+### 1.2 Army composition
+
+Each player begins with **30 army pieces**:
+
+| Category | Pieces |
+|---|---:|
+| Pawns | 12 |
+| Royal-rank pieces | 12 |
+| Vanguard pieces | 6 |
+| **Total per player** | **30** |
+
+There are also four neutral Dummies. They are not part of either army.
+
+The starting position therefore contains 60 army pieces and four Dummies: **64 occupied squares**. The two Coupon Squares are unoccupied terrain.
+
+### 1.3 Deployment
+
+White's royal rank is Rank 1:
+
+| File | a | b | c | d | e | f | g | h | i | j | k | l |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Piece | Rook | Ninja | Klezmer Guy | Bishop | Traffic Warden | Queen | King | Sumo Guy | Tax Collector | Frog | Bishop | Rook |
+| Piece | Rook | Ninja | Klezmer Guy | Leo XIV | Traffic Warden | Queen | King | Sumo Guy | Andrés “N” | Frog | Bishop | Tax Collector |
 
-Black mirrors the rank on Rank 10.
+White's vanguard is Rank 2:
 
-The vanguard contains two Knights, one Duplantis and one Fake Horse per side:
-
-| Rank | a | b | c | d | e | f | g | h | i | j | k | l |
+| File | a | b | c | d | e | f | g | h | i | j | k | l |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| White Rank 2 | . | . | H | . | . | D | . | M | . | H | . | . |
-| Black Rank 9 | . | . | h | . | . | d | . | m | . | h | . | . |
+| Occupant | Dummy | Empty | Knight | Empty | Crab | Duplantis | Cicada | Fake Horse | Empty | Knight | Empty | Dummy |
 
-White pawns occupy Rank 3 and Black pawns occupy Rank 8. There are no neutral Dummies, Coupon Squares, Crab, Cicada, Andres "N", or Leo XIV pieces.
+White's pawns occupy every square on Rank 3.
 
-## 2. Starting S.P.L.A.T.
+Black mirrors this deployment by rank: royal pieces on Rank 10, vanguard on Rank 9 and pawns on Rank 8. Black uses the same file assignments. The Dummies are on **a2, l2, a9 and l9**.
+
+### 1.4 Starting position in S.P.L.A.T.
+
+`X` represents a neutral Dummy. `O` represents an unclaimed Coupon.
 
 ```text
-rneb+qkotgbr/..h..d.m.h../pppppppppppp/............/............/............/............/PPPPPPPPPPPP/..H..D.M.H../R~!B*QK@T^BR
-w2m KQkq z0 i0
+== eirchess : splat v1.5 ==
+10 :: r n e v + q k o a g b t ::
+09 :: X . h . c d i m . h . X ::
+08 :: p p p p p p p p p p p p ::
+07 :: . . . . . . . . . . . . ::
+06 :: . . . . . . O . . . . . ::
+05 :: . . . . . O . . . . . . ::
+04 :: . . . . . . . . . . . . ::
+03 :: P P P P P P P P P P P P ::
+02 :: X . H . C D I M . H . X ::
+01 :: R ~ ! % * Q K @ & ^ B T ::
+    a b c d e f g h i j k l
+== w2m KQkq z0 i0 c:f5ng6n ==
 ```
 
-## 3. Pawn movement
+### 1.5 General movement rules
 
-White pawns move toward increasing ranks. Black pawns move toward decreasing ranks.
+Unless a piece's rule says otherwise:
 
-<<<<<<< HEAD:src/eirchess/eirchess_rulebook_v2.0.md
 1. A piece cannot land on a square occupied by a friendly piece or a Dummy.
 2. A piece captures an enemy piece by landing on its square. The captured piece is removed.
 3. A piece may not make a move that leaves its own King in check.
@@ -104,73 +135,51 @@ White pawns move toward increasing ranks. Black pawns move toward decreasing ran
 5. Leapers ignore intervening pieces.
 6. Hoppers follow their individual hurdle and landing rules.
 7. Frozen pieces remain on the board and continue to block sliding paths. They may be captured by an enemy piece in the normal way, unless the capturing piece is itself frozen.
-=======
-- A pawn moves one square straight forward into an empty square.
-- A pawn may move two squares straight forward only from its starting rank, and only if every square on the route is empty.
-- Pawns cannot move three squares on their initial move.
-- A pawn captures one square diagonally forward onto an enemy piece.
-- En passant applies to a two-square pawn advance: the opponent may capture the advancing pawn onto the skipped square on the immediately following turn.
-- Pawns promote only when they reach the back rank: White on Rank 10 and Black on Rank 1.
->>>>>>> dfd84b0943774ee6524a2cf31b432f3dc75f9d93:src/eirchess/eirchess_rulebook_v1.9.md
 
-A pawn may promote to every remaining non-royal army piece: Tax Collector, Queen, Sumo Guy, Traffic Warden, Rook, Ninja, Klezmer Guy, Frog, Bishop, Fake Horse, Duplantis, or Knight. A player may also have multiple copies of promoted pieces.
+A move that would expose or leave the moving player's King in check is illegal.
 
-## 4. Castling
+### 1.6 Kings and attacked squares
 
-Castling is written C-K or C-Q. Castling is allowed only if the King and chosen rook have not moved, the King is not in check, every transit square is safe, and every square needed for castling is clear.
+Kings are never captured. A King may not move to a square attacked by an opposing piece. The two Kings may not occupy adjacent squares.
 
-Queenside castling pairs the King with the a-file rook:
+A square is attacked when an opposing piece, using its defined movement and capture pattern, could capture a piece on that square if it were occupied by an enemy piece. A piece pinned to its own King still attacks squares for King-safety and castling purposes. Frozen pieces do not attack squares and cannot give check. A frozen King can be in check from another unfrozen enemy piece.
 
-- White: King g1 to d1; rook a1 to e1.
-- Black: King g10 to d10; rook a10 to e10.
+Hopper attacks follow the relevant hurdle rules. A hopper attacks only squares on which it could legally land, not the hurdle square itself.
 
-<<<<<<< HEAD:src/eirchess/eirchess_rulebook_v2.0.md
 A flyer attacks every square on its lines that it could legally land on, ignoring whatever stands between. A Klezmer Guy attacks straight through a wall of pieces.
 
 ---
-=======
-Kingside castling pairs the King with the l-file rook:
->>>>>>> dfd84b0943774ee6524a2cf31b432f3dc75f9d93:src/eirchess/eirchess_rulebook_v1.9.md
 
-- White: King g1 to j1; rook l1 to i1.
-- Black: King g10 to j10; rook l10 to i10.
+## 2. Pawns, promotions and Coupons
 
-Both the King and its rook must be unfrozen.
+### 2.1 Pawn movement
 
-## 5. General movement
+White pawns move toward higher ranks; Black pawns move toward lower ranks.
 
-Sliding pieces cannot pass through occupied squares. Leapers ignore intervening pieces. Hoppers jump hurdles as described by their individual rules.
+A pawn:
 
-The following pieces remain in the streamlined ruleset:
+- Moves one square straight forward into an empty square.
+- On its first move from its starting rank only, may move two or three squares straight forward.
+- Must have every intervening square and its destination clear when advancing two or three squares.
+- Captures one square diagonally forward onto an enemy piece.
+- Cannot capture straight forward or move backwards.
 
-| Piece | Glyph | Movement |
-|---|---|---|
-| King | K/k | One square in any direction |
-| Queen | Q/q | Any distance orthogonally or diagonally |
-| Rook | R/r | Any distance orthogonally |
-| Bishop | B/b | Any distance diagonally |
-| Knight | H/h | 2x1 leap |
-| Ninja | ~ / n | Repeated Knight vector until blocked |
-| Fake Horse | M/m | 3x1 leap |
-| Duplantis | D/d | 3x2 leap |
-| Sumo Guy | @ / o | Any square within five-by-five excluding its origin |
-| Frog | ^ / g | Hops over the first hurdle and lands beyond it |
-| Klezmer Guy | ! / e | Hops one diagonal hurdle, then slides |
-| Traffic Warden | * / + | Queen-line movement, cannot capture |
-| Tax Collector | T/t | Queen movement and Knight leaps |
-| Pawn | P/p | Forward movement and diagonal capture |
+A pawn may move forward onto an unclaimed Coupon Square. Doing so does not automatically claim the Coupon; the player may decide whether to accept its promotion after the pawn arrives.
 
-The King is never captured. A move that leaves or exposes its own King to attack is illegal.
+### 2.2 En passant (Zoom capture)
 
-## 6. Traffic Warden
+A two- or three-square initial pawn advance can be captured en passant on the opponent's immediately following turn.
 
-The Traffic Warden slides like a queen but cannot capture. It freezes every opposing army piece in its eight neighboring squares. A frozen piece cannot move, capture, attack, or give check, but remains on the board and blocks sliding movement.
+- A two-square advance creates one skipped-square target.
+- A three-square advance creates two skipped-square targets.
+- An opposing pawn may capture onto a skipped square if that square is one of its legal forward-diagonal destinations.
+- The capturing pawn lands on the skipped square, and the advancing pawn is removed from its final square.
+- The right expires after the immediately following opposing turn.
 
-If a frozen Traffic Warden is adjacent to an opposing Traffic Warden, it freezes nothing beyond holding the opposing Warden. Frozen pieces cannot serve as active hopper hurdles.
+For example, after White plays **d3–d6**, the skipped squares are d4 and d5. A Black pawn on e6 may capture onto d5; a Black pawn on e5 may capture onto d4. Both targets are recorded after the three-square advance, but each capture must be made by a pawn adjacent to and able to move diagonally onto that target.
 
-## 7. Victory
+### 2.3 Back-rank promotion
 
-<<<<<<< HEAD:src/eirchess/eirchess_rulebook_v2.0.md
 A White pawn reaching Rank 10 or a Black pawn reaching Rank 1 must promote as part of that move. It may become any army piece except a King or Dummy:
 
 Tax Collector, Queen, Andrés “N”, Sumo Guy, Leo XIV, Traffic Warden, Rook, Ninja, Klezmer Guy, Frog, Bishop, Knight, Cicada, Fake Horse, Duplantis or Crab.
@@ -636,6 +645,3 @@ The same four pieces would stop a Bishop dead at f4.
 Material values in the roster are approximate reference values. They are not guarantees of competitive balance. Eirchess combines unusual movement and special rules, so practical value depends on the position.
 
 For balance testing, record the number of games, player colours, game length, result, victory type, player feedback and notable tactical issues. Treat proposed value or movement changes as experiments until playtesting supports them.
-=======
-Checkmate wins. A side with no legal moves while not in check also loses by immobilization. Draws are by agreement only.
->>>>>>> dfd84b0943774ee6524a2cf31b432f3dc75f9d93:src/eirchess/eirchess_rulebook_v1.9.md

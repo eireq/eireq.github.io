@@ -5,6 +5,9 @@ import { precacheUrls } from "./precacheList.js";
 export function offlineWorker(swEntry) {
   let outDir = "";
   let root = "";
+  // rollup still calls closeBundle when the build aborts, so a failed build would
+  // otherwise hit the "missing index.html" guard and hide the real error behind it
+  let buildFailed = false;
 
   return {
     name: "offline-worker",
@@ -13,8 +16,13 @@ export function offlineWorker(swEntry) {
       outDir = config.build.outDir;
       root = config.root;
     },
+    buildEnd(error) {
+      if (error) buildFailed = true;
+    },
     async closeBundle() {
       if (this.environment && this.environment.name !== "client") return;
+      // the build already threw; let that error through untouched
+      if (buildFailed) return;
 
       const urls = precacheUrls(outDir);
       if (!urls.includes("/index.html")) {

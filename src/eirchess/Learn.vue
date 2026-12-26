@@ -127,6 +127,8 @@ const NAMES = {
   bishop: "bishop",
   queen: "queen",
   king: "king",
+  crab: "crab",
+  cicada: "cicada",
   fakeHorse: "fake horse",
   duplantis: "duplantis",
   ninja: "ninja",
@@ -134,7 +136,10 @@ const NAMES = {
   frog: "frog",
   klezmerGuy: "klezmer guy",
   trafficWarden: "traffic warden",
+  andres: "andrés “n”",
+  leoXiv: "leo xiv",
   taxCollector: "tax collector",
+  dummy: "dummy",
 };
 
 function nameFor(kind) {
