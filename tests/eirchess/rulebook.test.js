@@ -11,13 +11,13 @@ import {
   rulebookSections,
 } from "../../src/eirchess/rulebook.js";
 
-const source = readFileSync("public/eirchess/eirchess_master_rulebook_v2_0.md", "utf8");
-const local = readFileSync("src/eirchess/eirchess_rulebook_v2.0.md", "utf8");
+const source = readFileSync("public/eirchess/eirchess_master_rulebook_v2_1.md", "utf8");
+const local = readFileSync("src/eirchess/eirchess_rulebook_v2.1.md", "utf8");
 
 test("the master rulebook renders in page html", () => {
   const html = renderRulebook(source);
   assert.match(html, /<h1 id="eirchess---official-rulebook">EIRCHESS/);
-  assert.match(html, /<strong>Version 2\.0<\/strong>/);
+  assert.match(html, /<strong>Version 2\.1<\/strong>/);
   assert.match(html, /<pre><code[^>]*>[^<]*rneb\+qkotgbr/);
   assert.match(html, /<table>/);
   assert.match(html, /<pre><code[^>]*>[^<]*w2m KQkq z0 i0/);
@@ -27,8 +27,10 @@ test("the master rulebook renders in page html", () => {
 });
 
 test("the published rulebook files exist under both public names", () => {
-  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v2_0.md");
-  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v2_0.pdf");
+  assert.equal(RULEBOOK_MD, "/eirchess/eirchess_master_rulebook_v2_1.md");
+  assert.equal(RULEBOOK_PDF, "/eirchess/eirchess_master_rulebook_v2_1.pdf");
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v2_1.md"));
+  assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v2_1.pdf"));
   assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v2_0.md"));
   assert.ok(existsSync("public/eirchess/eirchess_master_rulebook_v2_0.pdf"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_9.md"));
@@ -36,8 +38,8 @@ test("the published rulebook files exist under both public names", () => {
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_7.md"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_7.pdf"));
   assert.ok(!existsSync("public/eirchess/eirchess_master_rulebook_v1_6.md"));
-  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v2_0");
-  assert.equal(RULEBOOK_VERSION, "2.0");
+  assert.equal(RULEBOOK_NAME, "eirchess_master_rulebook_v2_1");
+  assert.equal(RULEBOOK_VERSION, "2.1");
 });
 
 test("the source and public rulebooks stay byte-identical", () => {
@@ -63,11 +65,16 @@ test("the rulebook uses the streamlined piece roster", () => {
   }
 });
 
-test("the rulebook has 28 pieces and the v2 SPLAT state", () => {
+test("the rulebook has 28 pieces and restored algebraic and S.P.L.A.T. notation", () => {
   assert.match(source, /\*\*28 army pieces\*\*/);
-  assert.match(source, /rneb\+qkotgbr\/\.\.h\.\.d\.m\.h\.\.\/pppppppppppp\//);
+  assert.match(source, /S\.P\.L\.A\.T\. v1\.5 board-state format/);
+  assert.match(source, /Algebraic move notation/);
+  assert.match(source, /Hbf4/);
+  assert.match(source, /\[turn\] \[castling\] \[en-passant\] \[ice\]/);
+  assert.match(source, /10 :: r n e b \+ q k o t g b r ::/);
   assert.match(source, /R~!B\*QK@T\^BR/);
   assert.match(source, /w2m KQkq z0 i0/);
+  assert.doesNotMatch(source, /side active-mode castle-rights ep-state move-counter/);
   assert.doesNotMatch(source, /Cicada moves|Crab moves|Andrés “N”|Leo XIV moves/);
 });
 

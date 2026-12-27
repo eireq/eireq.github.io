@@ -1,9 +1,9 @@
 import { renderMarkdown } from "../markdown.js";
 
-export const RULEBOOK_MD = "/eirchess/eirchess_master_rulebook_v2_0.md";
-export const RULEBOOK_PDF = "/eirchess/eirchess_master_rulebook_v2_0.pdf";
-export const RULEBOOK_NAME = "eirchess_master_rulebook_v2_0";
-export const RULEBOOK_VERSION = "2.0";
+export const RULEBOOK_MD = "/eirchess/eirchess_master_rulebook_v2_1.md";
+export const RULEBOOK_PDF = "/eirchess/eirchess_master_rulebook_v2_1.pdf";
+export const RULEBOOK_NAME = "eirchess_master_rulebook_v2_1";
+export const RULEBOOK_VERSION = "2.1";
 
 // the rulebook is plain markdown; the renderer itself lives in src/markdown.js
 // so pumpernickel and the other docs can use it without reaching into eirchess

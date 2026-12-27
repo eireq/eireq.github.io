@@ -73,7 +73,7 @@ export const pages = [
       <p>play eirchess on a 12×10 board. pick a piece to see its legal moves, then pick a square. play with a mate, host an online room and share the code, or have a silly practice rival.</p>
       <p>includes two-square pawn advances, en passant, back-rank promotion, the traffic warden freeze rule, two kinds of castling, and a bunch of fairy pieces.</p>
       <p><a href="/eirchess?learn=1">learn how every piece moves</a> · <a href="/eirchess">play online</a></p>
-      <p><a href="/eirchess?rules=md">read the rules</a> · <a href="/eirchess?rules=pdf">pdf rules</a> · <a href="/eirchess/eirchess_master_rulebook_v2_0.md">markdown file</a> · <a href="/eirchess/eirchess_master_rulebook_v2_0.pdf">pdf file</a></p>`,
+      <p><a href="/eirchess?rules=md">read the rules</a> · <a href="/eirchess?rules=pdf">pdf rules</a> · <a href="/eirchess/eirchess_master_rulebook_v2_1.md">markdown file</a> · <a href="/eirchess/eirchess_master_rulebook_v2_1.pdf">pdf file</a></p>`,
   },
   {
     path: "/me",
