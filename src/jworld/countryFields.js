@@ -40,6 +40,7 @@ export function emptyCountryPayload() {
       terrain: "",
       climate: "",
       maritime_zones: "",
+      map_markers: [],
     },
     symbols: {
       emblem: "",

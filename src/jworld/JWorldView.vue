@@ -315,6 +315,24 @@
           <span v-if="banner" class="jworld-toast">{{ banner }}</span>
           <div class="jworld-map-actions">
             <button
+              v-if="mapMarkerMode === 'river'"
+              class="jw-btn"
+              type="button"
+              :disabled="saving"
+              @click="finishMapRiver"
+            >
+              Finish river
+            </button>
+            <button
+              v-if="mapMarkerMode"
+              class="jw-btn jw-btn--ghost"
+              type="button"
+              :disabled="saving"
+              @click="cancelMapMarkerMode"
+            >
+              Cancel marker
+            </button>
+            <button
               v-if="selected && canEdit(selected)"
               class="jw-btn jw-btn--ghost"
               type="button"
@@ -383,6 +401,33 @@
                   @click="clearCapital(selected)"
                 >
                   Clear capital
+                </button>
+                <button
+                  v-if="canEdit(selected)"
+                  class="jw-btn jw-btn--ghost"
+                  type="button"
+                  :disabled="saving"
+                  @click="beginMapLabel"
+                >
+                  Add label
+                </button>
+                <button
+                  v-if="canEdit(selected)"
+                  class="jw-btn jw-btn--ghost"
+                  type="button"
+                  :disabled="saving"
+                  @click="beginMapRiver"
+                >
+                  Add river
+                </button>
+                <button
+                  v-if="canEdit(selected)"
+                  class="jw-btn jw-btn--ghost"
+                  type="button"
+                  :disabled="saving"
+                  @click="clearMapMarkers"
+                >
+                  Clear map markers
                 </button>
                 <button
                   v-if="canEdit(selected) && canMerge(selected)"
@@ -542,6 +587,11 @@ import {
   countryToPayload,
   emptyCountryPayload,
 } from "./countryFields.js";
+import {
+  mapMarkersOf,
+  withMapLabel,
+  withMapRiver,
+} from "./mapMarkers.js";
 import { withCalculatedArea } from "./geometryArea.js";
 import { savableGeometryError } from "./geometry.js";
 import { coveredCountryNames } from "./overlap.js";
@@ -623,6 +673,7 @@ const touchSession = ref(false);
 const polygonActive = ref(false);
 const gesture = ref("off");
 const drawPointCount = ref(0);
+const mapMarkerMode = ref("");
 let placingCountryId = null;
 let territoryNameWait = null;
 let pollTimer = null;
@@ -1345,6 +1396,131 @@ async function onOwnershipTransferred(result) {
   const owner = result?.owner_display_name || "new owner";
   banner.value = `${name} now belongs to ${owner}.`;
   await refreshCountries();
+}
+
+function cancelMapMarkerMode() {
+  mapMarkerMode.value = "";
+  mapApi?.cancelMapMarkerMode?.();
+  banner.value = "map marker cancelled.";
+}
+
+function beginMapLabel() {
+  const country = selected.value;
+  if (!country || !canEdit(country) || saving.value) return;
+  const label = window.prompt("Label to show on the map:");
+  if (!label?.trim()) return;
+  mapMarkerMode.value = "label";
+  banner.value = `Click the map to place ${label.trim()}.`;
+  mapApi?.beginPlaceMapLabel((point) => {
+    mapMarkerMode.value = "";
+    saveMapLabel(country.id, label.trim(), point);
+  });
+}
+
+async function saveMapLabel(countryId, label, point) {
+  if (!session.value || !countryId) return;
+  saving.value = true;
+  try {
+    const full = await ensureFullCountry(countryId);
+    if (!canEdit(full)) throw new Error("you can only add markers to your own country.");
+    const next = withMapLabel(full, label, point);
+    const payload = countryToPayload(next);
+    const { error } = await updateCountry(
+      session.value.token,
+      full.id,
+      payload,
+      null,
+      full.updated_at || null,
+    );
+    if (error) throw new Error(error);
+    banner.value = `${label} saved on the map.`;
+    await refreshCountries();
+  } catch (err) {
+    banner.value = err.message || "couldn't save the map label.";
+  } finally {
+    saving.value = false;
+  }
+}
+
+function beginMapRiver() {
+  const country = selected.value;
+  if (!country || !canEdit(country) || saving.value) return;
+  mapMarkerMode.value = "river";
+  banner.value = "Click the map for each river point, then choose Finish river.";
+  mapApi?.beginAddMapRiver();
+}
+
+async function finishMapRiver() {
+  const country = selected.value;
+  if (!country || !session.value) return;
+  const points = mapApi?.finishMapRiver?.() || [];
+  mapMarkerMode.value = "";
+  if (points.length < 2) {
+    banner.value = "A river needs at least two points.";
+    return;
+  }
+  const label = window.prompt("River name:")?.trim();
+  if (!label) {
+    banner.value = "River cancelled.";
+    return;
+  }
+  saving.value = true;
+  try {
+    const full = await ensureFullCountry(country.id);
+    if (!canEdit(full)) throw new Error("you can only add markers to your own country.");
+    const next = withMapRiver(full, label, points);
+    const payload = countryToPayload(next);
+    const { error } = await updateCountry(
+      session.value.token,
+      full.id,
+      payload,
+      null,
+      full.updated_at || null,
+    );
+    if (error) throw new Error(error);
+    banner.value = `${label} saved on the map.`;
+    await refreshCountries();
+  } catch (err) {
+    banner.value = err.message || "couldn't save the river.";
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function clearMapMarkers() {
+  const country = selected.value;
+  if (!country || !canEdit(country) || saving.value) return;
+  if (!mapMarkersOf(country).length) {
+    banner.value = "This country has no map markers.";
+    return;
+  }
+  if (!confirm(`Clear map markers from ${country.official_name}?`)) return;
+  saving.value = true;
+  try {
+    const full = await ensureFullCountry(country.id);
+    const next = {
+      ...full,
+      geography: {
+        ...(full.geography && typeof full.geography === "object" ? full.geography : {}),
+        map_markers: [],
+      },
+    };
+    const payload = countryToPayload(next);
+    const { error } = await updateCountry(
+      session.value.token,
+      full.id,
+      payload,
+      null,
+      full.updated_at || null,
+    );
+    if (error) throw new Error(error);
+    banner.value = "Map markers cleared.";
+    await refreshCountries();
+  } catch (err) {
+    banner.value = err.message || "couldn't clear map markers.";
+  } finally {
+    saving.value = false;
+  }
 }
 
 function togglePlaceCapital() {

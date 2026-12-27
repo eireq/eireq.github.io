@@ -26,6 +26,7 @@ import {
   resolveTouchDrawEnd,
   vertexSize,
 } from "./touchDraw.js";
+import { mapMarkersOf } from "./mapMarkers.js";
 
 export { normalizeGeometry };
 
@@ -349,6 +350,7 @@ export function createJworldMap(container, options = {}) {
 
   const countriesLayer = L.featureGroup().addTo(map);
   const drawLayer = new L.FeatureGroup().addTo(map);
+  const mapMarkersLayer = L.featureGroup().addTo(map);
 
   const countryLayers = new Map();
   let drawControl = null;
@@ -635,6 +637,66 @@ export function createJworldMap(container, options = {}) {
     setCountryHitTesting(true);
   }
 
+  let mapMarkerClickHandler = null;
+  let mapRiverPoints = null;
+  let mapRiverLayer = null;
+
+  function cancelMapMarkerMode() {
+    if (mapMarkerClickHandler) {
+      map.off("click", mapMarkerClickHandler);
+      mapMarkerClickHandler = null;
+    }
+    mapRiverPoints = null;
+    if (mapRiverLayer) {
+      mapMarkersLayer.removeLayer(mapRiverLayer);
+      mapRiverLayer = null;
+    }
+    map.getContainer()?.classList.remove(
+      "jworld-marker-cursor",
+      "jworld-river-cursor",
+    );
+    setCountryHitTesting(true);
+  }
+
+  function beginPlaceMapLabel(callback) {
+    cancelMapMarkerMode();
+    setCountryHitTesting(false);
+    map.getContainer()?.classList.add("jworld-marker-cursor");
+    mapMarkerClickHandler = (event) => {
+      L.DomEvent.stopPropagation(event);
+      cancelMapMarkerMode();
+      callback?.(event.latlng);
+    };
+    map.on("click", mapMarkerClickHandler);
+  }
+
+  function beginAddMapRiver() {
+    cancelMapMarkerMode();
+    setCountryHitTesting(false);
+    map.getContainer()?.classList.add("jworld-river-cursor");
+    mapRiverPoints = [];
+    mapRiverLayer = L.polyline([], {
+      color: "#66b5d7",
+      weight: 3,
+      opacity: 0.9,
+      dashArray: "8 5",
+    }).addTo(mapMarkersLayer);
+    mapMarkerClickHandler = (event) => {
+      L.DomEvent.stopPropagation(event);
+      mapRiverPoints.push({ lat: event.latlng.lat, lng: event.latlng.lng });
+      mapRiverLayer.setLatLngs(
+        mapRiverPoints.map((point) => [point.lat, point.lng]),
+      );
+    };
+    map.on("click", mapMarkerClickHandler);
+  }
+
+  function finishMapRiver() {
+    const points = (mapRiverPoints || []).slice();
+    cancelMapMarkerMode();
+    return points;
+  }
+
   function showCapital(point) {
     if (!Number.isFinite(point?.lat) || !Number.isFinite(point?.lng)) return;
     const zoom = Math.max(map.getZoom() || 0, CAPITAL_NAME_ZOOM);
@@ -677,6 +739,7 @@ export function createJworldMap(container, options = {}) {
     capitalSource = countries || [];
     countriesLayer.clearLayers();
     countryLayers.clear();
+    mapMarkersLayer.clearLayers();
 
     let rendered = 0;
     let skipped = 0;
@@ -732,6 +795,48 @@ export function createJworldMap(container, options = {}) {
         countriesLayer.addLayer(group);
         countryLayers.set(country.id, group);
         rendered += 1;
+
+        for (const marker of mapMarkersOf(country)) {
+          if (marker.type === "river") {
+            if (marker.points.length < 2) continue;
+            const river = L.polyline(
+              marker.points.map((point) => [point.lat, point.lng]),
+              {
+                color: "#66b5d7",
+                weight: 3,
+                opacity: 0.9,
+              },
+            );
+            river.bindTooltip(marker.label || "River", {
+              sticky: true,
+              direction: "top",
+              opacity: 0.9,
+            });
+            mapMarkersLayer.addLayer(river);
+          } else if (marker.point) {
+            const isCity = marker.type === "city";
+            const icon = L.divIcon({
+              className: "jw-map-marker-divicon",
+              html: isCity
+                ? '<span class="jw-map-city-marker" aria-hidden="true"></span>'
+                : `<span class="jw-map-marker-label">${escapeHtml(marker.label)}</span>`,
+              iconSize: isCity ? [14, 14] : [220, 30],
+              iconAnchor: isCity ? [7, 7] : [0, 15],
+            });
+            const point = L.marker([marker.point.lat, marker.point.lng], {
+              icon,
+              keyboard: false,
+            });
+            if (marker.label) {
+              point.bindTooltip(marker.label, {
+                permanent: marker.type === "label",
+                direction: "right",
+                opacity: 0.9,
+              });
+            }
+            mapMarkersLayer.addLayer(point);
+          }
+        }
 
         parts.forEach((part, index) => {
           updateFlagPattern(map, part, `${country.id}p${index}`, flagUrl);
@@ -1034,6 +1139,7 @@ export function createJworldMap(container, options = {}) {
     stopActiveTool();
     endSnapToShape();
     cancelPlaceCapital();
+    cancelMapMarkerMode();
     map.getContainer()?.removeEventListener("touchmove", onLockedTouchMove, true);
     setTouchGesture("off");
     capitals.destroy();
@@ -1070,6 +1176,10 @@ export function createJworldMap(container, options = {}) {
     focusCountry,
     beginPlaceCapital,
     cancelPlaceCapital,
+    beginPlaceMapLabel,
+    beginAddMapRiver,
+    finishMapRiver,
+    cancelMapMarkerMode,
     showCapital,
     clearDraw,
     setTouchGesture,
