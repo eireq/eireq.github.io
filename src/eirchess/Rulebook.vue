@@ -19,10 +19,24 @@
         </div>
       </header>
 
-      <div v-if="format === 'md'" ref="sheet" class="sheet" tabindex="-1">
-        <p v-if="failed" class="state">the rulebook didn't load.</p>
-        <p v-else-if="!html" class="state">loading the rulebook…</p>
-        <article v-else class="prose" v-html="html"></article>
+      <div v-if="format === 'md'" ref="sheet" class="sheet md-sheet" tabindex="-1" @scroll="updateActiveSection">
+        <aside v-if="sections.length" class="contents" aria-label="Rulebook table of contents">
+          <p class="contents-title">contents</p>
+          <a
+            v-for="section in sections"
+            :key="section.id"
+            :href="`#${section.id}`"
+            :class="{ on: activeSection === section.id, nested: section.level === 3 }"
+            @click.prevent="scrollToSection(section.id)"
+          >
+            {{ section.title }}
+          </a>
+        </aside>
+        <div class="document">
+          <p v-if="failed" class="state">the rulebook didn't load.</p>
+          <p v-else-if="!html" class="state">loading the rulebook…</p>
+          <article v-else class="prose" v-html="html"></article>
+        </div>
       </div>
       <div v-else ref="sheet" class="sheet pdf-sheet" tabindex="-1">
         <iframe :src="pdfSrc" title="eirchess master rulebook pdf"></iframe>
@@ -33,10 +47,12 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { RULEBOOK_MD, RULEBOOK_NAME, RULEBOOK_PDF, RULEBOOK_VERSION, renderRulebook } from "./rulebook.js";
+import { RULEBOOK_MD, RULEBOOK_NAME, RULEBOOK_PDF, RULEBOOK_VERSION, renderRulebook, rulebookSections } from "./rulebook.js";
 
 const html = ref("");
 const failed = ref(false);
+const sections = ref([]);
+const activeSection = ref("");
 
 const props = defineProps({
   format: { type: String, default: "md" },
@@ -58,13 +74,37 @@ async function focusSheet() {
   sheet.value?.focus();
 }
 
+function scrollToSection(id) {
+  const heading = sheet.value?.querySelector(`#${CSS.escape(id)}`);
+  if (!heading) return;
+  heading.scrollIntoView({ behavior: "smooth", block: "start" });
+  activeSection.value = id;
+  history.replaceState(null, "", `#${id}`);
+}
+
+function updateActiveSection() {
+  if (!sheet.value || props.format !== "md") return;
+  const offset = sheet.value.getBoundingClientRect().top;
+  let current = sections.value[0]?.id || "";
+  for (const section of sections.value) {
+    const heading = sheet.value.querySelector(`#${CSS.escape(section.id)}`);
+    if (!heading) continue;
+    if (heading.getBoundingClientRect().top <= offset + 48) current = section.id;
+  }
+  activeSection.value = current;
+}
+
 watch(() => props.format, focusSheet, { immediate: true });
 
 onMounted(async () => {
   try {
     const response = await fetch(RULEBOOK_MD);
     if (!response.ok) throw new Error(String(response.status));
-    html.value = renderRulebook(await response.text());
+    const source = await response.text();
+    sections.value = rulebookSections(source);
+    html.value = renderRulebook(source);
+    await nextTick();
+    updateActiveSection();
   } catch {
     failed.value = true;
   }
@@ -162,6 +202,61 @@ button:focus-visible,
   outline: none;
 }
 
+.sheet.md-sheet {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 860px);
+  align-items: start;
+  gap: 28px;
+  padding: 22px 22px 36px;
+  scroll-padding-top: 24px;
+}
+
+.contents {
+  position: sticky;
+  top: 22px;
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+  padding-right: 12px;
+  border-right: 1px solid #222;
+  scrollbar-color: #333 #080808;
+}
+
+.contents-title {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.contents a {
+  display: block;
+  margin: 2px 0;
+  padding: 5px 8px;
+  border-left: 2px solid transparent;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.contents a.nested {
+  padding-left: 16px;
+  color: #888;
+  font-size: 11px;
+}
+
+.contents a:hover,
+.contents a.on {
+  border-left-color: #ddd;
+  color: #fff;
+}
+
+.document {
+  min-width: 0;
+}
+
 .state {
   margin: 0;
   color: #aaa;
@@ -169,7 +264,6 @@ button:focus-visible,
 }
 
 .prose {
-  max-width: 860px;
   color: #ccc;
   font-size: 15px;
   line-height: 1.65;
@@ -357,6 +451,30 @@ button:focus-visible,
     padding-top: calc(14px + env(safe-area-inset-top));
   }
   .sheet { padding: 16px 14px calc(28px + env(safe-area-inset-bottom)); }
+  .sheet.md-sheet {
+    display: block;
+    padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .contents {
+    position: relative;
+    top: 0;
+    max-height: none;
+    margin: 0 0 18px;
+    padding: 10px 0;
+    border-right: 0;
+    border-bottom: 1px solid #222;
+  }
+  .contents a,
+  .contents a.nested {
+    display: inline-block;
+    margin: 3px 4px 3px 0;
+    padding: 5px 7px;
+    border: 1px solid #333;
+    border-left-width: 1px;
+  }
+  .contents a.on {
+    border-color: #ddd;
+  }
   .pdf-sheet { padding: 0; }
 }
 </style>
