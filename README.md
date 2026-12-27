@@ -333,7 +333,7 @@ public/                   served at the site root, one folder per site:
   icons/                     the pwa icons
 ```
 
-`public/` paths are real urls, so `/eirchess/eirchess_master_rulebook_v2_0.pdf` and
+`public/` paths are real urls, so `/eirchess/eirchess_master_rulebook_v2_1.pdf` and
 `/pumpernickel/untitled-document.eire` keep working. the folder layout under `src/` is
 independent of the routes, so moving a site between folders never changes its url.
 
