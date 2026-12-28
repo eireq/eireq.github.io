@@ -1,8 +1,8 @@
 # Issue priorities
 
-A proposed ordering of the 30 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 34 open; the difference is the one listed under "Not in the queue" plus #80, #60 and #49, claimed in the tree. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 30 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 34 open; the difference is the four listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
-Ranked 2026-12-28 13:40. Items are ordered within each tier; the first line of P1 is next.
+Ranked 2026-12-28 14:15. Items are ordered within each tier; the first line of P1 is next.
 
 ## How to claim an issue
 
@@ -19,29 +19,35 @@ Done and closed:
 - **#84** eirchess image pieces — closed as completed; the beta lives in `src/eirchess/pieceImages.js`.
 - **#54** hexo bot difficulties and opening book — `431e66a`. Three strengths in `chooseBotMove`, and `src/hexo/book.ts` for the opening stones.
 - **#79** eirchess premoves and drag to move — `263ab95`. `premove.js` plus pointer drag in the board.
-
-Done in the tree but still open on GitHub — close these:
-
-- **#78** eirchess: player panels with clocks and captured pieces — `4b942c6`. `panels.js` reads each side's haul off the move list (so a promotion is not mistaken for a capture and a review rewinds the material), `PlayerPlate.vue` draws one plate and is used twice, and the plates show presence, check and the active clock. Portrait gets a compact two-plate strip above the board with no board-height cost; sideways the strip is dropped and the lead moves into the bar. Tests in `tests/eirchess/panels.test.js` and `tests/eirchess/mobile.test.js`.
 - **#51** go: weak bot and beginner scoring help — `f98e0cb`. `chooseBotMove` with a `weak` level, dead-stone suggestions plus a one-sentence score breakdown in `GoView.vue`, locale keys in all four packs, tests in `tests/go/logic.test.js`.
 - **#63** flag quiz region filters, timer, skip-seen — `4844e44`. `flagRegions.js`, `quizTimer.js`, `seenFlags.js`.
 - **#64** flag of the week archive — `5d86b69`. Bigger flags and write-ups in `FlagWeeksView.vue`, week-over-week compare into `/compare`, tests in `tests/flags/flagOfTheWeek.test.js`.
 
+Done in the tree but still open on GitHub — close these:
+
+- **#78** eirchess: player panels with clocks and captured pieces — `4b942c6`. `panels.js` reads each side's haul off the move list (so a promotion is not mistaken for a capture and a review rewinds the material), `PlayerPlate.vue` draws one plate and is used twice, and the plates show presence, check and the active clock. Portrait gets a compact two-plate strip above the board with no board-height cost; sideways the strip is dropped and the lead moves into the bar. Tests in `tests/eirchess/panels.test.js` and `tests/eirchess/mobile.test.js`.
+- **#80** eirchess increment and richer time controls — `d83eff0`. Controls are now a base plus an increment (`5|2`, `15|10`) with a custom option, `MAX_INCREMENT` caps it, and the clock arithmetic moved into `src/eirchess/clock.js` so it is tested apart from the view (`tests/eirchess/clock.test.js`). The room protocol carries the increment, so a reconnecting game keeps the control it was played at.
+- **#60** tier list short share links — `92fe44f`. `src/flags/tierLinks.js` publishes a list to a `tier_lists` table and hands back `/tiers/s/<code>`; the hash and PNG paths stay as fallbacks. Tests in `tests/flags/tierLinks.test.js`.
+
+## Claimed, no code yet
+
+- **#49** otrio: share-link hotseat — claimed in `c6cb5fc`, which only removed the line from this file. Nothing in `src/otrio/` has changed since the folder cleanup, so the issue is still entirely open.
+
 ## P1 — Next
 
 1. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
+2. [#55 — lingo: export a language to anki / csv](https://github.com/eireq/eireq.github.io/issues/55) — `.lingo.json` download exists; add CSV and an Anki-importable format alongside it. Moved up from P2: it is the smallest item left that finishes something people already use, and it needs no new storage or transport.
 
 ## P2 — After the near-term work
 
 1. [#50 — hex chess: pgn-style export and an analysis board (SAME FOR EIRCHESS!!!)](https://github.com/eireq/eireq.github.io/issues/50) — `HexChessView` already has a move list and history stepping; export and a non-destructive variation board are the gap. Eirchess can reuse the same idea on top of `history.js`.
-2. [#55 — lingo: export a language to anki / csv](https://github.com/eireq/eireq.github.io/issues/55) — `.lingo.json` download exists; add CSV and an Anki-importable format alongside it.
-3. [#57 — lingo: share a language by code or short link](https://github.com/eireq/eireq.github.io/issues/57) — Same transport question as #60; pair the two when that decision is made.
-4. [#56 — lingo: more starters, or a generate-a-silly-language button](https://github.com/eireq/eireq.github.io/issues/56) — A new language starts empty; ship starters or a generator that still saves and downloads like any other language.
-5. [#59 — dum: progress overview, weak words, and a streak that can recover](https://github.com/eireq/eireq.github.io/issues/59) — Lessons, hearts, and streaks exist; there is no overview, no weak-word review, and the lesson screen is tight on a phone.
-6. [#58 — jworld: a way to find countries that aren't yours](https://github.com/eireq/eireq.github.io/issues/58) — Discovery is "know the link"; needs a featured strip and respect for existing privacy flags.
-7. [#61 — random country: weird button and add to tier list](https://github.com/eireq/eireq.github.io/issues/61) — `/rc` already filters by mode; add a "weird one" bias and a one-click drop into `/tiers`.
-8. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The new week-over-week compare from #64 lands in the same view.
-9. [#76 — Plan offline-ready mobile experience for the site sections](https://github.com/eireq/eireq.github.io/issues/76) — A planning issue: inventory routes, decide one install target vs many, mark network-only features. Do it after #75 and #74 have shown what offline actually costs.
+2. [#57 — lingo: share a language by code or short link](https://github.com/eireq/eireq.github.io/issues/57) — Same transport question #60 just answered: `src/flags/tierLinks.js` publishes to a table and returns a short code, and a lingo share could use the same shape rather than inventing a second one.
+3. [#56 — lingo: more starters, or a generate-a-silly-language button](https://github.com/eireq/eireq.github.io/issues/56) — A new language starts empty; ship starters or a generator that still saves and downloads like any other language.
+4. [#59 — dum: progress overview, weak words, and a streak that can recover](https://github.com/eireq/eireq.github.io/issues/59) — Lessons, hearts, and streaks exist; there is no overview, no weak-word review, and the lesson screen is tight on a phone.
+5. [#58 — jworld: a way to find countries that aren't yours](https://github.com/eireq/eireq.github.io/issues/58) — Discovery is "know the link"; needs a featured strip and respect for existing privacy flags.
+6. [#61 — random country: weird button and add to tier list](https://github.com/eireq/eireq.github.io/issues/61) — `/rc` already filters by mode; add a "weird one" bias and a one-click drop into `/tiers`.
+7. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The new week-over-week compare from #64 lands in the same view.
+8. [#76 — Plan offline-ready mobile experience for the site sections](https://github.com/eireq/eireq.github.io/issues/76) — A planning issue: inventory routes, decide one install target vs many, mark network-only features. Do it after #75 and #74 have shown what offline actually costs.
 
 ## P3 — Larger bets / later
 
