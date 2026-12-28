@@ -41,7 +41,17 @@ test("the tray calls the same handlers as the panel, not copies", () => {
 test("the phone bar shows the status and the clock", () => {
   const bar = template.slice(template.indexOf('class="phone-bar"'), template.indexOf('<aside id="eir-panel"'));
   assert.ok(bar.includes("statusText"), "the phone bar must show the game status");
-  assert.ok(bar.includes("formatClock"), "the phone bar must show online clocks");
+  // the bar and the plates read one clock formatter, so they cannot disagree
+  assert.ok(bar.includes("plateClock("), "the phone bar must show online clocks");
+  const script = source.slice(source.indexOf("<script setup>"), source.indexOf("</script>"));
+  assert.ok(
+    /function plateClock\(side\) \{[\s\S]*?formatClockPrecise\(/.test(script),
+    "the clock needs one definition, in tenths under ten seconds",
+  );
+  assert.ok(
+    /const clockRunning = computed\(\(\) => parseTc\(online\.state\.tc\)\.minutes > 0\)/.test(script),
+    "a clock is shown only when the room's control has a base",
+  );
 });
 
 test("there is exactly one live region, so the status is announced once", () => {

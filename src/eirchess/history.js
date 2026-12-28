@@ -9,7 +9,7 @@
 //     id: "g-1a2b3c-4d5e",       unique per finished game
 //     at: 1766916000000,          when the game ended
 //     mode: "hotseat" | "practice" | "online",
-//     tc: "none" | "bullet" | "blitz" | "rapid",
+//     tc: "none" | "1|0" | "5|2" | ... the time control spec the game was played at,
 //     names: { w, b },            who played each side
 //     human: "w" | "b" | null,    the side a practice player held
 //     code: "abcde" | null,       the room an online game was played in
@@ -19,7 +19,7 @@
 
 import { applyMove, notation, startPosition } from "./logic.js";
 import { describeResult } from "./result.js";
-import { TIME_CONTROLS } from "./room.js";
+import { parseTc, tcLabel } from "./room.js";
 
 export const HISTORY_KEY = "eireEirchessGames";
 export const HISTORY_VERSION = 1;
@@ -131,7 +131,7 @@ export function normalizeRecord(raw) {
     id: raw.id.slice(0, 64),
     at: Math.floor(at),
     mode: MODES.includes(raw.mode) ? raw.mode : "hotseat",
-    tc: TIME_CONTROLS[raw.tc] ? raw.tc : "none",
+    tc: parseTc(raw.tc).id,
     names: normalizeNames(raw.names),
     human: isSide(raw.human) ? raw.human : null,
     code: typeof raw.code === "string" && /^[a-z0-9]{3,24}$/.test(raw.code) ? raw.code : null,
@@ -313,9 +313,7 @@ export function modeLabel(mode) {
 }
 
 export function timeControlLabel(tc) {
-  const control = TIME_CONTROLS[tc];
-  if (!control || control.id === "none") return "no clock";
-  return control.label;
+  return tcLabel(tc);
 }
 
 // the same description the result card shows, so a saved game and the game

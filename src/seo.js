@@ -67,7 +67,7 @@ export const pages = [
     path: "/eirchess",
     title: "eirchess — a grand silly fairy chess variant",
     description:
-      "play eirchess, a 12×10 fairy chess variant with 28 pieces per side, custom pieces, two-square pawn advances, the traffic warden, and dual castling. play online by room code with bullet, blitz, or rapid clocks, and learn how every piece moves.",
+      "play eirchess, a 12×10 fairy chess variant with 28 pieces per side, custom pieces, two-square pawn advances, the traffic warden, and dual castling. play online by room code with bullet, blitz, rapid, or custom clocks that include an increment, or clock a two-player or practice game at home, and learn how every piece moves.",
     fallback: `
       <h1>eirchess</h1>
       <p>play eirchess on a 12×10 board. pick a piece to see its legal moves, then pick a square. play with a mate, host an online room and share the code, or have a silly practice rival.</p>

@@ -360,6 +360,12 @@ test("the stats line counts games and moves", () => {
 
 test("a time control reads the way the room labels it", () => {
   assert.equal(timeControlLabel("none"), "no clock");
-  assert.equal(timeControlLabel("blitz"), "blitz 5 min");
+  // a spec carries both numbers, and the class is read off the base
+  assert.equal(timeControlLabel("5|2"), "blitz 5|2");
+  assert.equal(timeControlLabel("3|2"), "blitz 3|2");
+  assert.equal(timeControlLabel("15|10"), "rapid 15|10");
+  assert.equal(timeControlLabel("1|0"), "bullet 1|0");
+  // a game saved before increments existed keeps the control it was played at
+  assert.equal(timeControlLabel("blitz"), "blitz 5|0");
   assert.equal(timeControlLabel("nonsense"), "no clock");
 });

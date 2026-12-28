@@ -3,11 +3,19 @@ import assert from "node:assert/strict";
 import {
   CHALLENGE_STALE_MS,
   MAX_CHAT,
+  MAX_INCREMENT,
+  MAX_LAG_MS,
+  MAX_MINUTES,
   TIME_CONTROLS,
+  addIncrement,
+  afterMoveTimes,
   claimableDraw,
   clockBudget,
   encodeMessage,
   formatClock,
+  formatClockPrecise,
+  freshTimes,
+  incrementMs,
   isRoomCode,
   liveChallenges,
   logResult,
@@ -15,9 +23,13 @@ import {
   newRoomCode,
   parseChallenge,
   parseMessage,
+  parseTc,
   replayLog,
   roomTopic,
+  specFrom,
   syncPayload,
+  tcClass,
+  tcLabel,
   trimLog,
 } from "../../src/eirchess/room.js";
 import { FIFTY_MOVE_PLIES } from "../../src/eirchess/draw.js";
@@ -40,13 +52,85 @@ test("room codes are short, lowercase and free of look-alike letters", () => {
   assert.ok(!isRoomCode("has space"));
 });
 
-test("every time control maps to a clock budget", () => {
+test("every time control maps to a clock budget and an increment", () => {
   assert.equal(clockBudget("none"), 0);
-  assert.equal(clockBudget("bullet"), 60000);
-  assert.equal(clockBudget("blitz"), 300000);
-  assert.equal(clockBudget("rapid"), 900000);
+  assert.equal(clockBudget("1|0"), 60000);
+  assert.equal(clockBudget("5|2"), 300000);
+  assert.equal(clockBudget("15|10"), 900000);
   assert.equal(clockBudget("nonsense"), 0);
-  assert.deepEqual(Object.keys(TIME_CONTROLS), ["none", "bullet", "blitz", "rapid"]);
+  assert.equal(incrementMs("5|2"), 2000);
+  assert.equal(incrementMs("none"), 0);
+  // the presets are the controls the setup box offers
+  assert.deepEqual(Object.keys(TIME_CONTROLS), ["none", "bullet", "blitz", "rapid", "custom"]);
+  assert.equal(TIME_CONTROLS.blitz.spec, "5|2");
+  assert.equal(TIME_CONTROLS.rapid.spec, "15|10");
+});
+
+test("a time control spec is read from whatever the room or the storage holds", () => {
+  // the canonical form
+  assert.deepEqual(parseTc("5|2"), { id: "5|2", minutes: 5, increment: 2 });
+  // a plus is the same control as a pipe, because a person types both
+  assert.deepEqual(parseTc("5+2"), { id: "5|2", minutes: 5, increment: 2 });
+  // whitespace and case do not matter
+  assert.equal(parseTc(" 15 | 10 ").id, "15|10");
+  // the ids that predate increments still mean what they meant
+  assert.equal(parseTc("bullet").id, "1|0");
+  assert.equal(parseTc("blitz").id, "5|0");
+  assert.equal(parseTc("rapid").id, "15|0");
+  // a zero base is no clock, since nobody could make a move
+  assert.equal(parseTc("0|30").minutes, 0);
+  assert.equal(parseTc("0|30").id, "none");
+  // and nonsense never invents a clock
+  for (const value of ["", null, undefined, "blitzz", "five", "-5|2", "5|", "|2", {}]) {
+    assert.equal(parseTc(value).minutes, 0, String(value));
+    assert.equal(parseTc(value).id, "none", String(value));
+  }
+});
+
+test("a control is clamped to something a game can be played at", () => {
+  assert.equal(parseTc("500|500").minutes, MAX_MINUTES);
+  assert.equal(parseTc("500|500").increment, MAX_INCREMENT);
+});
+
+test("a control is labelled with its class and both numbers", () => {
+  assert.equal(tcClass("1|0"), "bullet");
+  assert.equal(tcClass("2|1"), "bullet");
+  assert.equal(tcClass("3|2"), "blitz");
+  assert.equal(tcClass("10|5"), "blitz");
+  assert.equal(tcClass("15|10"), "rapid");
+  assert.equal(tcClass("none"), "none");
+  assert.equal(tcLabel("5|2"), "blitz 5|2");
+  assert.equal(tcLabel("15|10"), "rapid 15|10");
+  assert.equal(tcLabel("1|0"), "bullet 1|0");
+  assert.equal(tcLabel("none"), "no clock");
+  // the setup form builds the same spec the room travels with
+  assert.equal(specFrom(5, 2), "5|2");
+  assert.equal(specFrom("7", "3"), "7|3");
+  assert.equal(specFrom(0, 0), "none");
+});
+
+test("an increment is added to the mover and only the mover", () => {
+  const times = { w: 60000, b: 45000 };
+  assert.deepEqual(addIncrement(times, "w", 2000), { w: 62000, b: 45000 });
+  assert.deepEqual(addIncrement(times, "b", 2000), { w: 60000, b: 47000 });
+  // no increment leaves the clocks alone, and so does a nonsense side
+  assert.equal(addIncrement(times, "w", 0), times);
+  assert.equal(addIncrement(times, "x", 2000), times);
+});
+
+test("the side to move is charged transit time, capped so it cannot be farmed", () => {
+  const reported = { w: 62000, b: 45000 };
+  // the mover's report already holds their increment; the opponent loses the
+  // time the message spent getting here
+  assert.deepEqual(afterMoveTimes(reported, "b", 300), { w: 62000, b: 44700 });
+  // a slow connection is capped, so the clock is never credited past the cap
+  assert.deepEqual(afterMoveTimes(reported, "b", 60000), {
+    w: 62000,
+    b: 45000 - MAX_LAG_MS,
+  });
+  // a report that is not clocks is not trusted into the state
+  assert.equal(afterMoveTimes(null, "b", 100), null);
+  assert.equal(afterMoveTimes({ w: "x", b: 10 }, "b", 100), null);
 });
 
 test("clocks read like clocks and never go negative", () => {
@@ -57,6 +141,17 @@ test("clocks read like clocks and never go negative", () => {
   assert.equal(formatClock(300000), "5:00");
   assert.equal(formatClock(-5000), "0:00");
   assert.equal(formatClock(undefined), "0:00");
+});
+
+test("under ten seconds a clock shows the tenths being played on", () => {
+  assert.equal(formatClockPrecise(9999), "9.9");
+  assert.equal(formatClockPrecise(9500), "9.5");
+  assert.equal(formatClockPrecise(1000), "1.0");
+  assert.equal(formatClockPrecise(0), "0.0");
+  // at ten seconds and above it is the ordinary clock, so nothing jumps
+  assert.equal(formatClockPrecise(10000), "0:10");
+  assert.equal(formatClockPrecise(60000), "1:00");
+  assert.equal(formatClockPrecise(-5000), "0.0");
 });
 
 test("room and lobby topics hang off their own prefixes", () => {
@@ -166,11 +261,61 @@ test("a sync carries the log, the clocks and both seats", () => {
   const parsed = parseMessage(encodeMessage({ from: "host", ...syncPayload(log, seats) }));
   assert.equal(parsed.kind, "sync");
   assert.equal(parsed.epoch, 2);
-  assert.equal(parsed.tc, "blitz");
+  // the old preset id is normalised to the spec it stood for
+  assert.equal(parsed.tc, "5|0");
   assert.equal(parsed.moves.length, 1);
   assert.deepEqual(parsed.times, { w: 120000, b: 130000 });
   assert.equal(parsed.seats.w.name, "eire");
   assert.equal(parsed.seats.b, null);
+});
+
+test("an incremented room adds the increment on both sides of the wire", () => {
+  // what the mover does: charge the time they took, then take the increment
+  const control = parseTc("3|2");
+  const base = freshTimes(control.id);
+  const afterThinking = { ...base, w: base.w - 4000 };
+  const reported = addIncrement(afterThinking, "w", incrementMs(control.id));
+  // 180000 - 4000 spent, then + 2000 for the increment
+  assert.deepEqual(reported, { w: 178000, b: 180000 });
+
+  // what the opponent does with the report: charge the transit to the side now
+  // to move, and nothing to the mover
+  const received = afterMoveTimes(reported, "b", 250);
+  assert.deepEqual(received, { w: 178000, b: 179750 });
+
+  // and the same report survives the wire intact, so both browsers agree
+  const parsed = parseMessage(
+    encodeMessage({
+      from: "w",
+      kind: "move",
+      ply: 0,
+      move: { from: "c3", to: "c4" },
+      times: reported,
+    }),
+  );
+  assert.deepEqual(parsed.times, { w: 178000, b: 180000 });
+  assert.equal(parseTc("3|2").increment, 2);
+});
+
+test("a snapshot carries an incremented control and its clocks", () => {
+  const log = {
+    epoch: 1,
+    moves: [],
+    times: { w: 305000, b: 295000 },
+    resigned: null,
+    flagged: null,
+    tc: "5|3",
+  };
+  const parsed = parseMessage(encodeMessage({ from: "host", ...syncPayload(log, { w: null, b: null }) }));
+  assert.equal(parsed.tc, "5|3");
+  assert.equal(parseTc(parsed.tc).increment, 3);
+  assert.deepEqual(parsed.times, { w: 305000, b: 295000 });
+
+  // a snapshot with no usable clocks starts both sides at the base
+  const bare = parseMessage(
+    encodeMessage({ from: "host", kind: "sync", moves: [], tc: "3|2", times: null }),
+  );
+  assert.deepEqual(bare.times, { w: 180000, b: 180000 });
 });
 
 test("a seat with no id is not a seat", () => {
@@ -205,8 +350,18 @@ test("challenges are read from their retained lobby topic", () => {
   const parsed = parseChallenge(lobbyTopic("abcde"), text);
   assert.equal(parsed.code, "abcde");
   assert.equal(parsed.host, "eire");
-  assert.equal(parsed.tc, "rapid");
+  // a legacy preset id on the lobby topic reads as the control it stood for
+  assert.equal(parsed.tc, "15|0");
   assert.equal(parsed.seat, "w");
+
+  // a challenge that names its increment keeps both numbers, so the open list
+  // can print "blitz 3|2" instead of guessing
+  const custom = parseChallenge(
+    lobbyTopic("fghjk"),
+    encodeMessage({ kind: "challenge", from: "abc", host: "eire", tc: "3|2" }),
+  );
+  assert.equal(custom.tc, "3|2");
+  assert.equal(tcLabel(custom.tc), "blitz 3|2");
 
   // a cleared retained message means the room is gone
   assert.deepEqual(parseChallenge(lobbyTopic("abcde"), ""), {

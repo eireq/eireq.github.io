@@ -11,8 +11,11 @@ import { computed, reactive, ref } from "vue";
 import { randomId, sharedLink } from "./mqtt.js";
 import {
   CHALLENGE_STALE_MS,
-  clockBudget,
+  addIncrement,
+  afterMoveTimes,
   encodeMessage,
+  freshTimes,
+  incrementMs,
   liveChallenges,
   logResult,
   LOBBY_PATTERN,
@@ -21,6 +24,7 @@ import {
   newRoomCode,
   parseChallenge,
   parseMessage,
+  parseTc,
   replayLog,
   roomTopic,
   syncPayload,
@@ -32,7 +36,6 @@ const HEARTBEAT_MS = 4000;
 const PEER_TTL_MS = 12000;
 const TICK_MS = 200;
 const CHALLENGE_REFRESH_MS = 15000;
-const MAX_LAG_MS = 2500;
 const CHAT_HISTORY = 80;
 const EMPTY_POSITIONS = () => replayLog({ moves: [] }).positions;
 
@@ -112,7 +115,8 @@ export function useEirchessOnline() {
     );
   });
   const over = computed(() => Boolean(result.value));
-  const clocked = computed(() => state.tc !== "none");
+  const clocked = computed(() => parseTc(state.tc).minutes > 0);
+  const increment = computed(() => incrementMs(state.tc));
   const started = computed(() => Boolean(state.seats.w) && Boolean(state.seats.b));
   const myTurn = computed(
     () => state.active && !over.value && Boolean(state.seat) && state.seat === turn.value,
@@ -139,11 +143,11 @@ export function useEirchessOnline() {
     state.agreedDraw = Boolean(log.agreedDraw);
     state.claimedDraw = log.claimedDraw || null;
     state.autoDraw = log.autoDraw || null;
-    state.tc = log.tc || "none";
+    state.tc = parseTc(log.tc).id;
     state.times = log.times
       ? { ...log.times }
-      : { w: clockBudget(state.tc), b: clockBudget(state.tc) };
-    state.running = state.tc !== "none" && moves.value.length > 0 && !over.value;
+      : freshTimes(state.tc);
+    state.running = clocked.value && moves.value.length > 0 && !over.value;
   }
 
   function append(entry) {
@@ -311,14 +315,14 @@ export function useEirchessOnline() {
       const applied = append({ move: message.move, coupon: message.coupon });
       if (!applied) return;
       if (message.times && clocked.value) {
-        // credit back the transit time so the opponent's clock is not short
-        const lag = Math.min(MAX_LAG_MS, Math.max(0, Date.now() - (message.at || Date.now())));
-        const toMove = applied.turn;
-        state.times = {
-          w: message.times.w,
-          b: message.times.b,
-          [toMove]: Math.max(0, message.times[toMove] - lag),
-        };
+        // the mover's report already includes their increment. the side now
+        // to move is credited back the time the message spent in transit, so
+        // a slow connection is not charged to their clock.
+        state.times = afterMoveTimes(
+          message.times,
+          applied.turn,
+          Date.now() - (message.at || Date.now()),
+        );
       }
       settleDraws();
       state.running = clocked.value && !over.value;
@@ -447,7 +451,7 @@ export function useEirchessOnline() {
     state.active = true;
     state.code = code;
     state.seat = seat;
-    state.tc = tc || "none";
+    state.tc = parseTc(tc).id;
     state.hostId = seat === "w" ? id : "";
     state.peers = {};
     state.rematchOffer = null;
@@ -545,8 +549,24 @@ export function useEirchessOnline() {
     const after = append({ move, coupon });
     if (!after) return null;
 
-    // the mover stops their own clock and reports the exact remainder
-    if (clocked.value && state.running) tick();
+    // the mover stops their own clock, is given their increment, and reports
+    // the exact remainder. the clock stops before the increment lands, so a
+    // flag fall on the move itself still counts as a flag fall.
+    //
+    // the increment is earned by every move, including the first: a clocked
+    // room only starts charging once somebody has moved, and the mover has
+    // still made a move by the rules the control describes.
+    if (clocked.value) {
+      if (state.running) {
+        tick();
+        if (state.flagged) {
+          settleDraws();
+          state.running = false;
+          return after;
+        }
+      }
+      state.times = addIncrement(state.times, state.seat, increment.value);
+    }
     say({
       kind: "move",
       ply: moves.value.length - 1,
@@ -756,6 +776,7 @@ export function useEirchessOnline() {
     canWatch,
     claimable,
     clocked,
+    increment,
     started,
     host,
     join,

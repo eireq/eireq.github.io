@@ -12,27 +12,116 @@ export const ROOM_PREFIX = "eireq/eirchess/room";
 export const PROTOCOL = 1;
 export const MAX_CHAT = 240;
 
-// no increment, no delay. the flag falls, the game ends.
+// ---------------------------------------------------------------------------
+// time controls
+//
+// A control is a base and an increment: "5|2" is five minutes each, with two
+// seconds added to your clock every time you make a move. "none" is a game
+// with no clock at all. The spec string is what travels and what is stored,
+// so a room, a saved game and a challenge all describe the same control
+// without a lookup table having to agree with them.
+//
+// The old ids are still read, so a saved game or an open tab from before
+// increments existed keeps the control it was actually played at.
+
+export const MAX_MINUTES = 90;
+export const MAX_INCREMENT = 60;
+// how long a clock is allowed to credit back for a slow connection, in ms
+export const MAX_LAG_MS = 2500;
+
+// the presets the setup box offers. "custom" takes its numbers from the form
 export const TIME_CONTROLS = {
-  none: { id: "none", label: "no clock", minutes: 0 },
-  bullet: { id: "bullet", label: "bullet 1 min", minutes: 1 },
-  blitz: { id: "blitz", label: "blitz 5 min", minutes: 5 },
-  rapid: { id: "rapid", label: "rapid 15 min", minutes: 15 },
+  none: { id: "none", label: "no clock", minutes: 0, increment: 0, spec: "none" },
+  bullet: { id: "bullet", label: "bullet 1|0", minutes: 1, increment: 0, spec: "1|0" },
+  blitz: { id: "blitz", label: "blitz 5|2", minutes: 5, increment: 2, spec: "5|2" },
+  rapid: { id: "rapid", label: "rapid 15|10", minutes: 15, increment: 10, spec: "15|10" },
+  custom: { id: "custom", label: "custom", minutes: 5, increment: 2, spec: "" },
 };
 
 export const TIME_CONTROL_IDS = Object.keys(TIME_CONTROLS);
 
+// a control with no clock. every unreadable value lands here, because a game
+// that cannot describe its clock must not invent one.
+const NO_CLOCK = { id: "none", minutes: 0, increment: 0 };
+
+// what the old three ids meant, before there was an increment
+const LEGACY_CONTROLS = {
+  bullet: "1|0",
+  blitz: "5|0",
+  rapid: "15|0",
+};
+
+// anything off the wire, out of storage or out of the address bar is read
+// here: "5|2", "5+2", "blitz", or nonsense. a base of zero is no clock, since
+// a side with nothing on the clock could never make its first move.
+export function parseTc(value) {
+  const text = String(value ?? "").trim().toLowerCase();
+  if (!text || text === "none" || text === "null" || text === "undefined") return { ...NO_CLOCK };
+  const source = LEGACY_CONTROLS[text] || text;
+  const match = /^(\d{1,3})\s*[|+]\s*(\d{1,3})$/.exec(source);
+  if (!match) return { ...NO_CLOCK };
+  const minutes = Math.min(MAX_MINUTES, Math.max(0, Number(match[1])));
+  const increment = Math.min(MAX_INCREMENT, Math.max(0, Number(match[2])));
+  if (!minutes) return { ...NO_CLOCK };
+  return { id: `${minutes}|${increment}`, minutes, increment };
+}
+
+// the preset a control most looks like: bullet up to 2 minutes, blitz up to
+// 10, rapid above that
+export function tcClass(value) {
+  const { minutes } = parseTc(value);
+  if (!minutes) return "none";
+  if (minutes <= 2) return "bullet";
+  if (minutes <= 10) return "blitz";
+  return "rapid";
+}
+
+// "blitz 5|2", "rapid 15|10", "no clock"
+export function tcLabel(value) {
+  const control = parseTc(value);
+  if (!control.minutes) return "no clock";
+  return `${tcClass(control.id)} ${control.minutes}|${control.increment}`;
+}
+
+// what the setup form sends: two numbers in, one spec out
+export function specFrom(minutes, increment) {
+  return parseTc(`${Number(minutes) || 0}|${Number(increment) || 0}`).id;
+}
+
+export function clockBudget(value) {
+  return parseTc(value).minutes * 60 * 1000;
+}
+
+export function incrementMs(value) {
+  return parseTc(value).increment * 1000;
+}
+
+export function freshTimes(value) {
+  const base = clockBudget(value);
+  return { w: base, b: base };
+}
+
+// the mover earns their increment the moment the move is made
+export function addIncrement(times, side, increment) {
+  if (!times || !isSeat(side) || !increment) return times;
+  return { ...times, [side]: Math.max(0, Number(times[side]) || 0) + increment };
+}
+
+// The clocks after a move: the mover reports both remainders as they stood
+// when the move was sent, already including their increment. The side to move
+// is charged the time the message spent in transit, so a slow connection does
+// not silently eat their clock; the charge is capped, so a slow or dishonest
+// peer cannot mint time either.
+export function afterMoveTimes(reported, toMove, lag = 0) {
+  const times = safeTimes(reported);
+  if (!times || !isSeat(toMove)) return times;
+  const transit = Math.min(MAX_LAG_MS, Math.max(0, Number(lag) || 0));
+  return { ...times, [toMove]: Math.max(0, times[toMove] - transit) };
+}
+
 // no l, i, o, 0 or 1: they get misread when someone reads a code out loud
 const CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const CODE_LENGTH = 5;
-
-export function timeControl(id) {
-  return TIME_CONTROLS[id] || TIME_CONTROLS.none;
-}
-
-export function clockBudget(id) {
-  return timeControl(id).minutes * 60 * 1000;
-}
 
 export function newRoomCode() {
   const bytes = new Uint8Array(CODE_LENGTH);
@@ -60,21 +149,32 @@ export function formatClock(ms) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+// Under ten seconds a clock reads as 0:09.4, so a player can see the tenths
+// they are actually playing on. The tenth is truncated rather than rounded up,
+// so the display never shows time the player does not have.
+export function formatClockPrecise(ms) {
+  const safe = Math.max(0, Math.round(Number(ms) || 0));
+  if (safe >= 10000) return formatClock(safe);
+  const tenths = Math.floor(safe / 100);
+  const seconds = Math.floor(tenths / 10);
+  return `${seconds}.${tenths % 10}`;
+}
+
 // ---------------------------------------------------------------------------
 // the event log
 
 export function emptyLog(tc = "none") {
-  const control = TIME_CONTROLS[tc] ? tc : "none";
+  const control = parseTc(tc);
   return {
     moves: [],
-    times: { w: clockBudget(control), b: clockBudget(control) },
+    times: freshTimes(control.id),
     resigned: null,
     flagged: null,
     agreedDraw: false,
     // the threefold a player asked for, and the draws the engine declared
     claimedDraw: null,
     autoDraw: null,
-    tc: control,
+    tc: control.id,
     epoch: 1,
   };
 }
@@ -139,7 +239,7 @@ export function logResult(log, positions) {
 
 // the clock only ever runs once somebody has actually moved
 export function clockRuns(log) {
-  return log.tc !== "none" && log.moves.length > 0 && !logResult(log, replayLog(log).positions);
+  return parseTc(log.tc).minutes > 0 && log.moves.length > 0 && !logResult(log, replayLog(log).positions);
 }
 
 // what a player may claim right now: a threefold repetition, which the referee
@@ -245,14 +345,14 @@ export function parseMessage(text) {
           )
           .slice(0, 4000)
       : [];
-    const tc = TIME_CONTROLS[value.tc] ? value.tc : "none";
+    const tc = parseTc(value.tc).id;
     return {
       ...base,
       kind: "sync",
       // a rematch bumps the epoch, which is the one thing that may rewind a log
       epoch: Number.isFinite(value.epoch) && value.epoch > 0 ? Math.floor(value.epoch) : 1,
       moves,
-      times: safeTimes(value.times) || { w: clockBudget(tc), b: clockBudget(tc) },
+      times: safeTimes(value.times) || freshTimes(tc),
       resigned: isSeat(value.resigned) ? value.resigned : null,
       flagged: isSeat(value.flagged) ? value.flagged : null,
       agreedDraw: Boolean(value.agreedDraw),
@@ -340,7 +440,7 @@ export function parseChallenge(topic, text) {
     kind: "challenge",
     host: cleanName(value.host),
     seat: isSeat(value.seat) ? value.seat : "w",
-    tc: TIME_CONTROLS[value.tc] ? value.tc : "none",
+    tc: parseTc(value.tc).id,
     at: Number.isFinite(value.at) ? value.at : 0,
     id: typeof value.id === "string" ? value.id.slice(0, 40) : "",
   };

@@ -17,12 +17,12 @@
         ‹
       </button>
       <span class="phone-status" aria-hidden="true">{{ statusText }}</span>
-      <span v-if="onlineMode && online.state.tc !== 'none'" class="phone-clocks">
+      <span v-if="onlineMode && clockRunning" class="phone-clocks">
         <b :class="{ low: online.state.times.w < 20000 }">
-          <i aria-hidden="true">w</i>{{ formatClock(online.state.times.w) }}
+          <i aria-hidden="true">w</i>{{ plateClock('w') }}
         </b>
         <b :class="{ low: online.state.times.b < 20000 }">
-          <i aria-hidden="true">b</i>{{ formatClock(online.state.times.b) }}
+          <i aria-hidden="true">b</i>{{ plateClock('b') }}
         </b>
       </span>
       <span v-if="materialEdge(captures, 'w') || materialEdge(captures, 'b')" class="phone-material">
@@ -436,22 +436,47 @@
             <p class="hint">a silly little rival that hunts captures and checks.</p>
           </template>
 
+          <p class="kicker">clock</p>
+          <div class="choice wrap">
+            <button
+              v-for="id in TIME_CONTROL_IDS"
+              :key="id"
+              type="button"
+              :aria-pressed="draft.preset === id"
+              @click="pickPreset(id)"
+            >
+              {{ id === "custom" ? "custom" : TIME_CONTROLS[id].label }}
+            </button>
+          </div>
+          <div v-if="draft.preset === 'custom'" class="clock-custom">
+            <label>
+              <span>minutes</span>
+              <input
+                v-model.number="draft.minutes"
+                type="number"
+                min="1"
+                :max="MAX_MINUTES"
+                step="1"
+                aria-label="minutes each"
+              />
+            </label>
+            <label>
+              <span>increment, seconds</span>
+              <input
+                v-model.number="draft.increment"
+                type="number"
+                min="0"
+                :max="MAX_INCREMENT"
+                step="1"
+                aria-label="increment in seconds"
+              />
+            </label>
+          </div>
+          <p v-if="draft.preset !== 'none'" class="hint">{{ draftClockNote }}</p>
+
           <template v-if="draft.mode === 'online'">
             <p class="kicker">your name</p>
             <input v-model="playerName" class="name-field" maxlength="24" aria-label="your name" />
-
-            <p class="kicker">clock</p>
-            <div class="choice wrap">
-              <button
-                v-for="id in TIME_CONTROL_IDS"
-                :key="id"
-                type="button"
-                :aria-pressed="draft.tc === id"
-                @click="draft.tc = id"
-              >
-                {{ TIME_CONTROLS[id].label }}
-              </button>
-            </div>
 
             <p class="kicker">open a room</p>
             <button type="button" class="start host-start" @click="hostRoom">
@@ -486,7 +511,7 @@
               >
                 <span class="challenge-host">{{ challenge.host }}</span>
                 <span class="challenge-meta">
-                  {{ TIME_CONTROLS[challenge.tc].label }} · {{ challenge.code }}
+                  {{ tcLabel(challenge.tc) }} · {{ challenge.code }}
                 </span>
               </button>
             </div>
@@ -554,10 +579,22 @@ import {
   setImageMode,
 } from "./pieceImages.js";
 import { useEirchessOnline } from "./online.js";
+import { clockActive, flagIfExpired, liveTimes, recordMove, startClock, truncateClock } from "./clock.js";
 import { describeResult } from "./result.js";
 import { formatMaterial, materialEdge, SIDES, sideCaptures } from "./panels.js";
 import { getPlayerName, setPlayerName } from "@/shared/profile.js";
-import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode, logResult } from "./room.js";
+import {
+  MAX_INCREMENT,
+  MAX_MINUTES,
+  TIME_CONTROL_IDS,
+  TIME_CONTROLS,
+  formatClockPrecise,
+  isRoomCode,
+  logResult,
+  parseTc,
+  specFrom,
+  tcLabel,
+} from "./room.js";
 import { claimableRepetition, FIFTY_MOVE_PLIES, FIVEFOLD } from "./draw.js";
 import { newGameId, readGames, saveGame } from "./history.js";
 import {
@@ -582,6 +619,29 @@ const online = useEirchessOnline();
 const localPositions = ref([startPosition()]);
 const localHistory = ref([]);
 const cursor = ref(0);
+// a hotseat or practice game can have a clock too. it keeps one snapshot per
+// ply, so undo and review see the clocks as they stood at the move on screen.
+const localClock = ref(startClock("none"));
+// what the local clock is charged against, and what re-renders it while it runs
+const clockNow = ref(0);
+let clockTicker = 0;
+const clockStartedAt = () => performance.now();
+function startClockTicker() {
+  window.clearInterval(clockTicker);
+  clockTicker = 0;
+  if (!clockActive(localClock.value) || onlineMode.value) return;
+  clockTicker = window.setInterval(() => {
+    clockNow.value = performance.now();
+    // running out of time ends the game where it happens, not on the next click
+    if (localClock.value.flagged) return;
+    const flagged = flagIfExpired(localClock.value, clockNow.value, cursor.value);
+    if (flagged.flagged) {
+      localClock.value = flagged;
+      window.clearInterval(clockTicker);
+      clockTicker = 0;
+    }
+  }, 200);
+}
 // a finished game can be stepped through without touching it: reviewing keeps
 // the result card in the panel but lets the board show any earlier position
 const reviewing = ref(false);
@@ -742,7 +802,14 @@ const listEl = ref(null);
 const stripEl = ref(null);
 const mode = ref("hotseat");
 const human = ref("w");
-const draft = reactive({ mode: "hotseat", human: "w", tc: "none" });
+const draft = reactive({
+  mode: "hotseat",
+  human: "w",
+  // the clock the setup box is building: a preset id, or "custom" plus numbers
+  preset: "none",
+  minutes: TIME_CONTROLS.blitz.minutes,
+  increment: TIME_CONTROLS.blitz.increment,
+});
 const playerName = ref(getPlayerName());
 const joinCode = ref("");
 const joinError = ref("");
@@ -756,6 +823,33 @@ const botGeneration = ref(0);
 let botTimer;
 
 const onlineMode = computed(() => online.state.active);
+// a room only has a clock when its spec says so, and the plates only show one
+// when it does
+const clockRunning = computed(() => parseTc(online.state.tc).minutes > 0);
+// the local game's clock, as it stands at the move on screen
+const localClocked = computed(() => clockActive(localClock.value));
+const localTimes = computed(() => liveTimes(localClock.value, clockNow.value, cursor.value));
+// the clock the setup box would open a room with
+const draftSpec = computed(() =>
+  draft.preset === "custom" ? specFrom(draft.minutes, draft.increment) : parseTc(draft.preset).id,
+);
+const draftClockNote = computed(() => {
+  const control = parseTc(draftSpec.value);
+  if (!control.minutes) return "";
+  const inc = control.increment
+    ? `${control.increment} seconds added to your clock every move`
+    : "no increment: when the clock runs out the game is over";
+  return `${tcLabel(control.id)} · ${control.minutes} minutes each, ${inc}`;
+});
+// picking a preset fills the custom numbers, so the form shows what it means
+function pickPreset(id) {
+  draft.preset = id;
+  const control = TIME_CONTROLS[id];
+  if (id !== "custom" && control) {
+    draft.minutes = control.minutes;
+    draft.increment = control.increment;
+  }
+}
 // in an online game the live ply is always the end of the log; reviewing moves
 // a separate index so the live board is never mistaken for the one on screen
 const livePly = computed(() => online.positions.value.length - 1);
@@ -792,7 +886,7 @@ const gameResult = computed(() => {
   return logResult(
     {
       resigned: resigned.value,
-      flagged: null,
+      flagged: localClock.value.flagged,
       agreedDraw: localAgreedDraw.value,
       claimedDraw: localClaimedDraw.value,
       autoDraw: null,
@@ -908,7 +1002,8 @@ function inCheck(side) {
 }
 // a clock under twenty seconds is the one the player needs to see
 function lowOnTime(side) {
-  return onlineMode.value && online.state.tc !== "none" && online.state.times[side] < 20000;
+  if (onlineMode.value) return clockRunning.value && online.state.times[side] < 20000;
+  return localClocked.value && localTimes.value[side] < 20000;
 }
 const statusText = computed(() => {
   if (onlineMode.value) return onlineStatus.value;
@@ -1042,8 +1137,12 @@ function playerLabel(side) {
 
 // a clock is only worth showing when the room picked one
 function plateClock(side) {
-  if (!onlineMode.value || online.state.tc === "none") return "";
-  return formatClock(online.state.times[side]);
+  if (onlineMode.value) {
+    if (!clockRunning.value) return "";
+    return formatClockPrecise(online.state.times[side]);
+  }
+  if (!localClocked.value) return "";
+  return formatClockPrecise(localTimes.value[side]);
 }
 
 const PIECE_INFO = {
@@ -1290,6 +1389,17 @@ function commitMove(move) {
   const before = position.value;
   const after = applyMove(before, move);
   const text = notation(before, move, after);
+  // the local clock charges the mover for the time since this ply began, then
+  // adds their increment. a move made after the flag fell flags instead.
+  const now = clockStartedAt();
+  if (localClocked.value) {
+    localClock.value = recordMove(
+      localClock.value,
+      before.turn,
+      now - (localClock.value.since || 0),
+      now,
+    );
+  }
   const nextHistory = [
     ...localHistory.value.slice(0, cursor.value),
     { move, text },
@@ -1299,6 +1409,13 @@ function commitMove(move) {
     ...localPositions.value.slice(0, cursor.value + 1),
     after,
   ];
+  // a new move after an undo drops the ply that was ahead of it, so the clocks
+  // stay one snapshot per position
+  if (localClock.value.perPly.length > nextHistory.length + 1) {
+    localClock.value = truncateClock(localClock.value, nextHistory.length, now);
+  }
+  clockNow.value = now;
+  startClockTicker();
   cursor.value += 1;
   reviewing.value = false;
   cardOpen.value = false;
@@ -1368,6 +1485,11 @@ function undo() {
   }
   localHistory.value = localHistory.value.slice(0, length);
   localPositions.value = localPositions.value.slice(0, length + 1);
+  // the plies' time goes back with the plies, so an undo never rewinds a
+  // running clock or leaves a flag fall behind
+  localClock.value = truncateClock(localClock.value, length, clockStartedAt());
+  clockNow.value = performance.now();
+  startClockTicker();
   cursor.value = length;
   reviewing.value = false;
   cardOpen.value = false;
@@ -1472,6 +1594,11 @@ function startGame() {
   flipped.value = draft.mode === "practice" && draft.human === "b";
   showRules.value = false;
   showSetup.value = false;
+  // a local game gets the clock the form was building; a practice game only
+  // starts ticking once the human's first move is made
+  localClock.value = startClock(draftSpec.value, clockStartedAt());
+  clockNow.value = performance.now();
+  startClockTicker();
   setRulebook(null);
   startNewGameRecord();
   queueBot();
@@ -1492,7 +1619,7 @@ function hostRoom() {
   setRulebook(null);
   online.openLobby();
   const name = rememberName();
-  const code = online.host(name, draft.tc);
+  const code = online.host(name, draftSpec.value);
   mode.value = "online";
   human.value = "w";
   flipped.value = false;
@@ -1572,6 +1699,9 @@ function leaveRoom() {
   mode.value = "hotseat";
   localPositions.value = [startPosition()];
   localHistory.value = [];
+  localClock.value = startClock("none", clockStartedAt());
+  window.clearInterval(clockTicker);
+  clockTicker = 0;
   cursor.value = 0;
   selected.value = null;
   pendingPromotion.value = null;
@@ -1763,7 +1893,7 @@ function saveFinishedGame() {
     id: gameToken.value,
     at: Date.now(),
     mode: onlineMode.value ? "online" : mode.value,
-    tc: onlineMode.value ? online.state.tc : "none",
+    tc: onlineMode.value ? online.state.tc : localClock.value.tc,
     names: historyNames(),
     human: mode.value === "practice" && !onlineMode.value ? human.value : null,
     code: onlineMode.value ? online.state.code : null,
@@ -1846,6 +1976,16 @@ function beginSetup() {
   cancelBot();
   draft.mode = mode.value === "online" ? "hotseat" : mode.value;
   draft.human = human.value;
+  // the box opens on the clock the current room is playing, if it has one
+  const current = parseTc(online.state.tc);
+  if (onlineMode.value && current.minutes) {
+    const preset = TIME_CONTROL_IDS.find(
+      (id) => id !== "custom" && id !== "none" && TIME_CONTROLS[id].spec === current.id,
+    );
+    draft.preset = preset || "custom";
+    draft.minutes = current.minutes;
+    draft.increment = current.increment;
+  }
   setRulebook(null);
   showSetup.value = true;
 }
@@ -1897,6 +2037,8 @@ window.addEventListener("keydown", onKey);
 onUnmounted(() => {
   window.removeEventListener("keydown", onKey);
   sheetQuery?.removeEventListener?.("change", closeSheetWhenDocked);
+  window.clearInterval(clockTicker);
+  clockTicker = 0;
   cancelBot();
   online.closeLobby();
   online.leave();
@@ -2286,6 +2428,21 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 }
 .name-field:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
 .code-field { flex: 1; text-transform: uppercase; letter-spacing: 3px; }
+/* the two numbers behind a custom clock: minutes and increment, side by side */
+.clock-custom { display: flex; gap: 8px; margin-top: 8px; }
+.clock-custom label { display: grid; flex: 1; gap: 4px; color: #888; font-size: 11px; }
+.clock-custom input {
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 1px solid #333;
+  border-radius: 0;
+  background: #050505;
+  color: #ddd;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.clock-custom input:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
 .join-row { display: flex; gap: 6px; }
 .join-row button { flex: none; padding-inline: 14px; }
 .host-start { margin-top: 0; }

@@ -7,6 +7,11 @@ export const whatsNew = [
       {
         label: "eirchess",
         to: "/eirchess",
+        text: "clocks with increments, and a clock for every game. a time control is now a base and an increment — 5|2 is five minutes each with two seconds added to your clock every move — and the setup box offers bullet, blitz, rapid, no clock, or a custom pair of your own, up to 90 minutes and a 60-second increment, with a line saying what the pair means before you start. the same choice is offered for two-player and practice games, not only rooms: a local game clocks both sides, undoing a move gives its time back, a review shows the clocks as they stood at the move on screen, and running out of time ends the game there instead of on the next click. under ten seconds a clock counts down in tenths, and the plate of the player to move turns red under twenty.",
+      },
+      {
+        label: "eirchess",
+        to: "/eirchess",
         text: "premoves. while your opponent is thinking, click one of your pieces and then the square you want it to go to, and it plays the moment their move lands. if their move makes it illegal the premove is dropped instead of played, and a button in the tray cancels it. queued squares are drawn hollow and dashed so a planned move never looks like one that already happened.",
       },
       {
