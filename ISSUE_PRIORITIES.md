@@ -1,6 +1,6 @@
 # Issue priorities
 
-A proposed ordering of the 38 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 41 open; the difference is the three listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 37 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 41 open; the difference is the four listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
 Ranked 2026-12-28. Items are ordered within each tier; the first line of P1 is next.
 
@@ -27,7 +27,6 @@ Done in the tree but still open on GitHub — close these:
 
 ## P1 — Next
 
-1. [#78 — eirchess: player panels with clocks and captured pieces](https://github.com/eireq/eireq.github.io/issues/78) — `room.js` models no-clock/bullet/blitz/rapid, and the plates already show side, player label, presence, and the active clock. The gap is captured pieces and material advantage; adding them must not push the board off-screen.
 3. [#79 — eirchess: add premoves and drag/last-move polish](https://github.com/eireq/eireq.github.io/issues/79) — Nothing premove-related exists yet; click-to-move already works, so this is additive input handling rather than a rewrite.
 4. [#80 — eirchess: add increment and richer time controls](https://github.com/eireq/eireq.github.io/issues/80) — `timeControl()` has fixed minutes and no increment. Ranks below #78/#79 only because it changes the room protocol and clock resync, not just the view.
 5. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
