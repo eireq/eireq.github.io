@@ -742,6 +742,14 @@ export const siteSlk = {
   },
   about: {
     title: "o mne.",
+    tldr: "krátka verzia",
+    tldrOne:
+      "slovák, nie ír. hobby programátor, vexilofil a človek, ktorý začína priveľa vecí.",
+    tldrTwo:
+      "táto stránka je 16 hier, 13 nástrojov, 1755 vlajok a 16 jazykov, všetko v prehliadači.",
+    tldrThree:
+      "žiadny server, žiadna reklama, žiadna analytika. len statický priečinok na github pages.",
+    toc: "na tejto stránke",
     who: "kto som?",
     intro:
       "takže ahojte všetci, toto je moja osobná stránka. nájdete tu nejaké informácie o mne, mojich projektoch a iných veciach. kľudne mi napíšte, ak chcete spolupracovať alebo len pozdraviť.",
@@ -752,6 +760,10 @@ export const siteSlk = {
       "rád by som upresnil, že v skutočnosti nie som ír, som zo slovenska.",
     pronouns:
       "moje zámená sú väčšinou on/jeho, ale na zámenách mi veľmi nezáleží, takže môžete používať aké chcete.",
+    localTime: "teraz je asi",
+    avatarAlt: "nakreslený avatar eire",
+    presenceOnline: "online na discorde",
+    presenceOffline: "teraz nie som na discorde",
     interests: "moje záujmy",
     interestsText:
       "vo voľnom čase rád programujem a robím webstránky, hrám videohry, pozerám filmy a všeobecne mrhám časom na internete.",
@@ -769,6 +781,21 @@ export const siteSlk = {
       "z hudby mám rád v podstate všetko, hlavne dubioza kolektiv, young fathers, gorillaz, fontaines d.c. a mnoho ďalších.",
     jazz: "na jazz mám zmiešaný názor.",
     coding: "programovanie a projekty",
+    projects: "tie, čo sa oplatí otvoriť",
+    projectsHint: "každá karta je stránka, ktorú si môžeš hneď zahrať alebo použiť.",
+    stack: "postavené na",
+    stackText:
+      "všetko je tu statická stránka: žiadny vlastný server, žiadna databáza pri builde a nič, na čo treba účet.",
+    statsTitle: "stránka v číslach",
+    statTotal: "vlajok v databáze",
+    statCountries: "krajín",
+    statHistorical: "historických štátov",
+    statSubdivisions: "administratívnych jednotiek",
+    statPride: "pride vlajok",
+    statOrgs: "organizácií",
+    statGames: "hier",
+    statTools: "nástrojov",
+    statLanguages: "jazykov",
     proud: "projekty, na ktoré som hrdý",
     codingText:
       "vo voľnom čase väčšinou programujem zbytočné webstránky a webové hry, ale rád robím aj discord botov.",
@@ -790,12 +817,21 @@ export const siteSlk = {
     favoriteFlags: "obľúbené vlajky",
     favoriteFlagsText:
       "moje obľúbené vlajky sú írsko, slovensko, arménsko a saint pierre a miquelon, aj keď sa tento zoznam mení zakaždým, keď objavím ďalšiu zbytočne dobrú vlajku.",
+    flagOpen: "otvoriť v databáze vlajok",
+    flagProportions: "pomer strán",
+    flagAdopted: "prijatá",
     randomFacts: "náhodné fakty",
+    factToday: "fakt dňa",
+    factReroll: "ešte jeden",
+    factCount: "z",
     facts: [
       "raz som ukradol z auta poznávaciu značku",
       "plánujem sa stať hyperpolyglotom!",
       "vedeli ste, že vtákopysky nemajú bradavky, takže mlieko pre mláďatá potia cez kožu?",
       "fakt mám rád žltú farbu",
+      "katalogizoval som 1755 vlajok a aj tak si neviem vybrať obľúbenú.",
+      "napísal som celé pravidlá pre šachový variant, v ktorom hrá dopravný strážnik.",
+      "urobil som formát dokumentov, lebo som chcel taký, čo sa otvorí v prehliadači.",
       "čo sem dať?",
       "naozaj som túto sekciu nemal robiť",
       "prečo to ešte stále čítaš? choď preč, už nemám čo povedať.",

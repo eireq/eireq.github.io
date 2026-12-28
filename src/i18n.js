@@ -1327,6 +1327,13 @@ export const messages = {
     },
     about: {
       title: "about me.",
+      tldr: "the short version",
+      tldrOne:
+        "slovak, not irish. hobby developer, vexillophile, and a person who starts too many things.",
+      tldrTwo:
+        "this site is 16 games, 13 tools, 1,755 flags, and 16 languages, all in a browser.",
+      tldrThree: "no backend, no ads, no analytics. it is a static folder on github pages.",
+      toc: "on this page",
       who: "who am i?",
       intro:
         "so hi everyone, this is my personal website. here you can find some information about me, my projects, and other stuff. feel free to reach out to me if you want to collaborate or just say hi.",
@@ -1337,6 +1344,10 @@ export const messages = {
         "i would like to clarify that i am not actually irish, i am from slovakia.",
       pronouns:
         "my pronouns are mostly he/him, but i do not really care about pronouns, so you can use whatever you want.",
+      localTime: "it is about",
+      avatarAlt: "a drawn avatar of eire",
+      presenceOnline: "online on discord",
+      presenceOffline: "not on discord right now",
       interests: "my interests",
       interestsText:
         "in my free time i like to code and make websites, play video games, watch movies, and generally waste time on the internet.",
@@ -1355,6 +1366,21 @@ export const messages = {
       jazz: "i have mixed opinions about jazz.",
       coding: "coding & projects",
       proud: "projects i'm proud of",
+      projects: "the ones worth opening",
+      projectsHint: "every card is a page you can play or use right now.",
+      stack: "built with",
+      stackText:
+        "everything here is a static site: no server of my own, no build-time database, and nothing that needs an account.",
+      statsTitle: "the site by the numbers",
+      statTotal: "flags in the database",
+      statCountries: "countries",
+      statHistorical: "historical states",
+      statSubdivisions: "subdivisions",
+      statPride: "pride flags",
+      statOrgs: "organizations",
+      statGames: "games",
+      statTools: "tools",
+      statLanguages: "languages",
       codingText:
         "i mostly code useless websites and website games in my free time, but i also like to make some discord bots.",
       projectsText:
@@ -1375,12 +1401,21 @@ export const messages = {
       favoriteFlags: "favorite flags",
       favoriteFlagsText:
         "my favorite flags are ireland, slovakia, armenia, and saint pierre and miquelon, although this list changes whenever i discover another unnecessarily good flag.",
+      flagOpen: "open in the flag database",
+      flagProportions: "proportions",
+      flagAdopted: "adopted",
       randomFacts: "random facts",
+      factToday: "fact of the day",
+      factReroll: "another one",
+      factCount: "of",
       facts: [
         "i stole a license plate from a car once",
         "i plan to become a hyperpolyglot!",
         "did you know platypuses do not have teats, so they sweat milk out of their skin for their babies to drink?",
         "i really like the color yellow",
+        "i catalogued 1,755 flags and still cannot pick a favourite.",
+        "i wrote a full rulebook for a chess variant that has a traffic warden in it.",
+        "i built a document format because i wanted one that opened in a browser.",
         "what to put here?",
         "i really shouldn't make this section",
         "why are you still reading this? go away, i have nothing else to say.",
@@ -1695,6 +1730,14 @@ export const messages = {
     footer: { contact: "kontakt", text: "du kannst mich per", email: "E-Mail" },
     about: {
       title: "über mich.",
+      tldr: "die kurzfassung",
+      tldrOne:
+        "slowakisch, nicht irisch. hobby-entwickler, vexillophil und jemand, der zu viele dinge anfängt.",
+      tldrTwo:
+        "diese seite sind 16 spiele, 13 werkzeuge, 1.755 flaggen und 16 sprachen, alles im browser.",
+      tldrThree:
+        "kein server, keine werbung, keine analyse. nur ein statischer ordner auf github pages.",
+      toc: "auf dieser seite",
       who: "wer bin ich?",
       intro:
         "hallo zusammen, dies ist meine persönliche Website. hier findest du Informationen über mich, meine Projekte und andere Dinge. melde dich gerne, wenn du zusammenarbeiten oder einfach Hallo sagen möchtest.",
@@ -1705,6 +1748,10 @@ export const messages = {
         "ich möchte klarstellen, dass ich nicht irisch bin, sondern aus der Slowakei komme.",
       pronouns:
         "meine Pronomen sind meistens er/ihm, aber Pronomen sind mir nicht besonders wichtig.",
+      localTime: "es ist ungefähr",
+      avatarAlt: "ein gezeichneter avatar von eire",
+      presenceOnline: "online auf discord",
+      presenceOffline: "gerade nicht auf discord",
       interests: "meine Interessen",
       interestsText:
         "in meiner Freizeit programmiere ich gerne und erstelle Websites, spiele Videospiele, schaue Filme und verschwende allgemein Zeit im Internet.",
@@ -1722,6 +1769,21 @@ export const messages = {
         "bei Musik mag ich eigentlich alles, besonders Dubioza Kolektiv, Young Fathers, Gorillaz, Fontaines D.C. und viele weitere.",
       jazz: "zu Jazz habe ich gemischte Gefühle.",
       coding: "programmierung & projekte",
+      projects: "die, die sich lohnen",
+      projectsHint: "jede karte ist eine seite, die du jetzt spielen oder benutzen kannst.",
+      stack: "gebaut mit",
+      stackText:
+        "alles hier ist eine statische seite: kein eigener server, keine datenbank beim bauen und nichts, wofür man ein konto braucht.",
+      statsTitle: "die seite in zahlen",
+      statTotal: "flaggen in der datenbank",
+      statCountries: "länder",
+      statHistorical: "historische staaten",
+      statSubdivisions: "untereinheiten",
+      statPride: "pride-flaggen",
+      statOrgs: "organisationen",
+      statGames: "spiele",
+      statTools: "werkzeuge",
+      statLanguages: "sprachen",
       codingText:
         "in meiner Freizeit programmiere ich hauptsächlich nutzlose Websites und Webspiele, aber ich erstelle auch gerne Discord-Bots.",
       projectsText:
@@ -1742,12 +1804,21 @@ export const messages = {
       favoriteFlags: "lieblingsflaggen",
       favoriteFlagsText:
         "meine Lieblingsflaggen sind Irland, die Slowakei, Armenien und Saint-Pierre und Miquelon. diese Liste ändert sich, sobald ich eine weitere unnötig gute Flagge entdecke.",
+      flagOpen: "in der flaggendatenbank öffnen",
+      flagProportions: "seitenverhältnis",
+      flagAdopted: "angenommen",
       randomFacts: "zufällige Fakten",
+      factToday: "fakt des tages",
+      factReroll: "noch eins",
+      factCount: "von",
       facts: [
         "ich habe einmal ein Nummernschild von einem Auto gestohlen",
         "ich möchte ein Hyperpolyglott werden!",
         "wusstest du, dass Schnabeltiere keine Zitzen haben, sondern Milch durch ihre Haut ausschwitzen?",
         "ich mag die Farbe Gelb sehr",
+        "ich habe 1.755 Flaggen katalogisiert und kann mich trotzdem für keine entscheiden.",
+        "ich habe ein komplettes Regelbuch für eine Schachvariante geschrieben, in der ein Verkehrsposten mitspielt.",
+        "ich habe ein Dokumentformat gebaut, weil ich eines wollte, das im Browser aufgeht.",
         "was soll hier stehen?",
         "ich sollte diesen Abschnitt wirklich nicht machen",
         "warum liest du das noch? geh weg, ich habe nichts mehr zu sagen.",
@@ -2566,6 +2637,14 @@ messages.rus = mergeMessages(messages.eng, {
   },
   about: {
     title: "обо мне.",
+    tldr: "короткая версия",
+    tldrOne:
+      "словак, а не ирландец. разработчик-любитель, вексиллофил и человек, который начинает слишком много дел.",
+    tldrTwo:
+      "этот сайт — 16 игр, 13 инструментов, 1755 флагов и 16 языков, всё в браузере.",
+    tldrThree:
+      "без сервера, без рекламы, без аналитики. просто статическая папка на github pages.",
+    toc: "на этой странице",
     who: "кто я?",
     intro:
       "привет всем, это мой личный сайт. здесь можно найти информацию обо мне, моих проектах и других вещах. пишите мне, если хотите посотрудничать или просто поздороваться.",
@@ -2575,6 +2654,10 @@ messages.rus = mergeMessages(messages.eng, {
     origin: "хочу уточнить, что я не ирландец, а родом из Словакии.",
     pronouns:
       "обычно я использую местоимения он/его, но мне это не особенно важно.",
+    localTime: "сейчас примерно",
+    avatarAlt: "нарисованный аватар eire",
+    presenceOnline: "в сети в discord",
+    presenceOffline: "сейчас не в discord",
     interests: "мои интересы",
     interestsText:
       "в свободное время я программирую, создаю сайты, играю в видеоигры, смотрю фильмы и вообще трачу время в интернете.",
@@ -2592,6 +2675,21 @@ messages.rus = mergeMessages(messages.eng, {
       "в музыке я люблю почти всё, особенно Dubioza Kolektiv, Young Fathers, Gorillaz и Fontaines D.C.",
     jazz: "к джазу у меня смешанное отношение.",
     coding: "кодинг и проекты",
+    projects: "те, что стоит открыть",
+    projectsHint: "каждая карточка — страница, в которую можно играть или пользоваться прямо сейчас.",
+    stack: "сделано на",
+    stackText:
+      "всё здесь — статический сайт: нет своего сервера, нет базы данных при сборке и ничего, для чего нужен аккаунт.",
+    statsTitle: "сайт в цифрах",
+    statTotal: "флагов в базе",
+    statCountries: "стран",
+    statHistorical: "исторических государств",
+    statSubdivisions: "административных единиц",
+    statPride: "прайд-флагов",
+    statOrgs: "организаций",
+    statGames: "игр",
+    statTools: "инструментов",
+    statLanguages: "языков",
     codingText:
       "в основном я создаю бесполезные сайты и игры для сайтов, но также люблю делать ботов Discord.",
     projectsText:
@@ -2612,12 +2710,21 @@ messages.rus = mergeMessages(messages.eng, {
     favoriteFlags: "любимые флаги",
     favoriteFlagsText:
       "мои любимые флаги: Ирландия, Словакия, Армения и Сен-Пьер и Микелон.",
+    flagOpen: "открыть в базе флагов",
+    flagProportions: "пропорции",
+    flagAdopted: "принят",
     randomFacts: "случайные факты",
+    factToday: "факт дня",
+    factReroll: "ещё один",
+    factCount: "из",
     facts: [
       "однажды я украл номерной знак с машины",
       "я планирую стать гиперполиглотом!",
       "у утконосов нет сосков: они выделяют молоко через кожу",
       "я очень люблю жёлтый цвет",
+      "я собрал 1755 флагов и всё равно не могу выбрать любимый.",
+      "я написал полный свод правил для шахматного варианта, в котором есть регулировщик.",
+      "я сделал формат документов, потому что хотел такой, который открывается в браузере.",
       "что сюда написать?",
       "мне не стоило создавать этот раздел",
       "почему ты всё ещё это читаешь? уходи.",

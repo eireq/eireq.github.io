@@ -719,6 +719,14 @@ export const siteKgn = {
   },
   about: {
     title: "jIH Del.",
+    tldr: "pIj vIjatlh",
+    tldrOne:
+      "Slovakya jIH, 'Irland jIHbe'. hobby programmer, joqwI' parHa'wI', 'ej Doch law' vItagh.",
+    tldrTwo:
+      "16 Qujmey, 13 janmey, 1755 joqwI'mey, 16 Holmey. Hoch browserDaq.",
+    tldrThree:
+      "server Hutlh, bom Hutlh, analytics Hutlh. github pagesDaq wa' folder neH.",
+    toc: "naDev",
     who: "jIH 'Iv?",
     intro:
       "nuqneH. jIHvaD ghot porgh juH 'oH webvam'e'. jIH, vIta'ta'bogh Dochmey je DaSam. Qum DaneHchugh, Qum.",
@@ -728,6 +736,10 @@ export const siteKgn = {
     origin: "DIvI' Hol jIHbe'. Slovakya jIH.",
     pronouns:
       "he/him law', 'ach pongmey vISaHbe'. vay' yIlo'.",
+    localTime: "DaH poH",
+    avatarAlt: "eire naghbe'",
+    presenceOnline: "discordDaq 'oHtaH",
+    presenceOffline: "DaH discordDaq 'oHbe'",
     interests: "vImuSHa'bogh Dochmey",
     interestsText:
       "jIcode, webmey vIchenmoH, Qujmey vIQuj, moviemey vIlegh, 'Internet vIbuS.",
@@ -745,6 +757,21 @@ export const siteKgn = {
       "QoQ Hoch vIparHa'. Dubioza Kolektiv, Young Fathers, Gorillaz, Fontaines D.C. je.",
     jazz: "jazzvaD Qub law' Qub puS.",
     coding: "code mIwmey",
+    projects: "mIwmey QaQ",
+    projectsHint: "Hoch card: DaH QujlaH pagh lo'laH page.",
+    stack: "chenmoHlu'",
+    stackText:
+      "Hoch static site: server Hutlh, build database Hutlh, account Hutlh.",
+    statsTitle: "mI'mey",
+    statTotal: "joqwI'mey databaseDaq",
+    statCountries: "Sepmey",
+    statHistorical: "Sep qan",
+    statSubdivisions: "Sep mach",
+    statPride: "pride joqwI'mey",
+    statOrgs: "ghommey",
+    statGames: "Qujmey",
+    statTools: "janmey",
+    statLanguages: "Holmey",
     proud: "mIwmey vIqIq",
     codingText:
       "webmey pagh Qujmey vIchenmoH, Discord botmey je.",
@@ -766,12 +793,21 @@ export const siteKgn = {
     favoriteFlags: "joqwI'mey vImuSHa'bogh",
     favoriteFlagsText:
       "Ireland, Slovakia, Armenia, Saint Pierre and Miquelon. tetlh choHDI' joqwI' QaQ vISam.",
+    flagOpen: "joqwI' De' yIpoSmoH",
+    flagProportions: "pIm",
+    flagAdopted: "laD",
     randomFacts: "De'mey bong",
+    factToday: "Doch jaj",
+    factReroll: "latlh",
+    factCount: "vo'",
     facts: [
       "wa'logh qam chaw' vInIH",
       "hyperpolyglot vImoj vInID!",
       "platypus nIp Hutlh: nIp DIrvo' 'Iq",
       "SuD mid vImuSHa'qu'",
+      "1755 joqwI' vIqel, 'ach wa' vIwIvlaHbe'.",
+      "Quj chovnatlhvaD paq vIghItlh: traffic warden je.",
+      "browserDaq poSmoHlaHbogh De' format vIchenmoH.",
       "nuq naDev?",
       "ghomvam vIchenmoHnISbe'",
       "qatlh bIlaDtaH? yImej.",
