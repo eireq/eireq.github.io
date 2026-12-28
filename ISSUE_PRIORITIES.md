@@ -1,8 +1,8 @@
 # Issue priorities
 
-A proposed ordering of the 30 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 34 open; the difference is the four listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 30 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 31 open; the difference is the one listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
-Ranked 2026-12-28 14:15. Items are ordered within each tier; the first line of P1 is next.
+Ranked 2026-12-28 14:20. Items are ordered within each tier; the first line of P1 is next.
 
 ## How to claim an issue
 
@@ -22,9 +22,6 @@ Done and closed:
 - **#51** go: weak bot and beginner scoring help — `f98e0cb`. `chooseBotMove` with a `weak` level, dead-stone suggestions plus a one-sentence score breakdown in `GoView.vue`, locale keys in all four packs, tests in `tests/go/logic.test.js`.
 - **#63** flag quiz region filters, timer, skip-seen — `4844e44`. `flagRegions.js`, `quizTimer.js`, `seenFlags.js`.
 - **#64** flag of the week archive — `5d86b69`. Bigger flags and write-ups in `FlagWeeksView.vue`, week-over-week compare into `/compare`, tests in `tests/flags/flagOfTheWeek.test.js`.
-
-Done in the tree but still open on GitHub — close these:
-
 - **#78** eirchess: player panels with clocks and captured pieces — `4b942c6`. `panels.js` reads each side's haul off the move list (so a promotion is not mistaken for a capture and a review rewinds the material), `PlayerPlate.vue` draws one plate and is used twice, and the plates show presence, check and the active clock. Portrait gets a compact two-plate strip above the board with no board-height cost; sideways the strip is dropped and the lead moves into the bar. Tests in `tests/eirchess/panels.test.js` and `tests/eirchess/mobile.test.js`.
 - **#80** eirchess increment and richer time controls — `d83eff0`. Controls are now a base plus an increment (`5|2`, `15|10`) with a custom option, `MAX_INCREMENT` caps it, and the clock arithmetic moved into `src/eirchess/clock.js` so it is tested apart from the view (`tests/eirchess/clock.test.js`). The room protocol carries the increment, so a reconnecting game keeps the control it was played at.
 - **#60** tier list short share links — `92fe44f`. `src/flags/tierLinks.js` publishes a list to a `tier_lists` table and hands back `/tiers/s/<code>`; the hash and PNG paths stay as fallbacks. Tests in `tests/flags/tierLinks.test.js`.
