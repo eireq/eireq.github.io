@@ -31,14 +31,22 @@ export function sideName(side) {
   return SIDE_NAME[side] || "";
 }
 
-function countMoves(moves) {
+// A game's length is counted in move numbers, not in plies: "1. e4 e5" is one
+// move, so a game of thirty plies is fifteen moves and a game of thirty-one is
+// sixteen, because the last white move opened move sixteen.
+function moveNumber(plies) {
+  return Math.max(0, Math.ceil((Number(plies) || 0) / 2));
+}
+
+function countMoves(plies) {
+  const moves = moveNumber(plies);
   return moves === 1 ? "1 move" : `${moves} moves`;
 }
 
 // options:
 //   perspective  the side the reader is playing, or null for a neutral view
 //   names        { w, b } labels to use instead of the colour names
-//   moves        how many moves (plies) were played
+//   moves        how many plies were played, counted back into move numbers
 export function describeResult(result, options = {}) {
   if (!result || !RESULT_REASONS[result.type]) return null;
   const { perspective = null, names = null, moves = 0 } = options;
@@ -102,6 +110,9 @@ export function describeResult(result, options = {}) {
 
   const score = drawn ? "½–½" : winner === "w" ? "1–0" : "0–1";
   const neutralTitle = drawn ? "draw" : `${label(winner)} wins`;
+  // the game's length is a count of move numbers, never of plies: 1. e4 e5 is
+  // one move, so thirty plies is fifteen moves and thirty-one is sixteen
+  const count = moveNumber(moves);
 
   return {
     kind,
@@ -113,7 +124,7 @@ export function describeResult(result, options = {}) {
     score,
     reason,
     detail,
-    moves,
+    moves: count,
     meta: moves === 0 ? "no moves were played" : countMoves(moves),
     summary: `${neutralTitle} — ${reason}${moves === 0 ? "" : ` after ${countMoves(moves)}`}`,
   };

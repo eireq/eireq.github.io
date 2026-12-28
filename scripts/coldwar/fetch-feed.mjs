@@ -15,12 +15,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { GDELT_QUERIES, SNAPSHOT_SOURCES } from "../../src/coldwar/situation.js";
-import { buildFeed, parseRssItems, stripTags } from "../../src/coldwar/logic.js";
+import { FEED_LIMIT, MAX_AGE_HOURS, buildFeed, parseRssItems, stripTags } from "../../src/coldwar/logic.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const outFile = join(root, "public", "data", "coldwar-feed.json");
 
-const MAX_ITEMS = 160;
+// One number for both halves: the caps inside buildFeed are proportions of the
+// limit, so the snapshot and the browser have to agree on it.
+const MAX_ITEMS = FEED_LIMIT;
 const TIMEOUT_MS = 20000;
 const USER_AGENT =
   "eireq-coldwar-feed/1.0 (+https://eireq.github.io/coldwar; static site snapshot builder)";
@@ -86,7 +88,17 @@ async function main() {
   rssResults.forEach((result, index) => {
     const source = SNAPSHOT_SOURCES[index];
     if (result.status === "fulfilled" && result.value.length) {
-      items.push(...result.value);
+      // a feed can answer 200 and still be dead: wsj served january 2025 for a
+      // day. if every item is old, say so instead of quietly padding the file.
+      const fresh = result.value.filter((item) => {
+        const stamp = Date.parse(item.time || "");
+        return !Number.isFinite(stamp) || Date.now() - stamp < MAX_AGE_HOURS * 36e5;
+      });
+      if (!fresh.length) {
+        failures.push(`${source.name} (stale)`);
+        return;
+      }
+      items.push(...fresh);
       usedSources.push(source.name);
     } else {
       failures.push(source.name);

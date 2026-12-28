@@ -123,11 +123,29 @@
         <p>{{ t("about.musicText") }}</p>
         <p>{{ t("about.musicLikes") }}</p>
         <p>{{ t("about.jazz") }}</p>
+        <div v-if="spotifyEmbed" class="music-embed">
+          <iframe
+            :src="spotifyEmbed"
+            width="100%"
+            height="352"
+            frameborder="0"
+            loading="lazy"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            :title="t('about.music')"
+          ></iframe>
+        </div>
+        <ul v-else class="music-links">
+          <li v-for="artist in musicLinks" :key="artist.label">
+            <a :href="spotifySearchUrl(artist.query)" target="_blank" rel="noreferrer">{{
+              artist.label
+            }}</a>
+          </li>
+        </ul>
 
         <h2 id="coding" data-toc>{{ t("about.coding") }}</h2>
         <p>{{ t("about.codingText") }}</p>
         <p>{{ t("about.projectsText") }}</p>
-        <p>{{ t("about.projectsInclude") }}</p>
 
         <h3 class="subhead">{{ t("about.projects") }}</h3>
         <p class="hint">{{ t("about.projectsHint") }}</p>
@@ -154,6 +172,10 @@
             <p>{{ t(card.text) }}</p>
           </RouterLink>
         </div>
+        <p class="hint">
+          {{ t("about.moreProjects") }}
+          <a href="https://github.com/eireq" target="_blank" rel="noreferrer">github</a>.
+        </p>
 
         <h3 class="subhead">{{ t("about.stack") }}</h3>
         <p class="hint">{{ t("about.stackText") }}</p>
@@ -256,6 +278,11 @@ import { flagSlug, loadFlags, utcDateKey } from "../flags/flags.js";
 import { cachedFlagImageUrl } from "../shared/flagImageCache.js";
 import { projectShots } from "../about/projectShots.js";
 import {
+  MUSIC_LINKS,
+  spotifyEmbedUrl,
+  spotifySearchUrl,
+} from "../about/music.js";
+import {
   LANYARD_URL,
   PROJECT_CARDS,
   STACK,
@@ -326,6 +353,13 @@ const projects = computed(() =>
 );
 
 const stack = STACK;
+
+// ---- music ---------------------------------------------------------------
+
+// empty until a playlist id is pasted into src/about/music.js; the artist links
+// are the fallback so the section is never an empty frame
+const spotifyEmbed = spotifyEmbedUrl();
+const musicLinks = MUSIC_LINKS;
 
 // ---- stats ---------------------------------------------------------------
 
@@ -859,6 +893,49 @@ const sections = computed(() => {
 .fact-list {
   color: #777;
   font-size: 15px;
+}
+
+/* ---- music ---- */
+
+.music-embed {
+  margin: 0 0 10px;
+  max-width: 640px;
+}
+
+.music-embed iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid #222;
+  border-radius: 4px;
+}
+
+.music-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.music-links li {
+  margin: 0;
+}
+
+.music-links a {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid #262626;
+  color: #aaa;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.music-links a:hover,
+.music-links a:focus-visible {
+  border-color: #fff;
+  color: #fff;
 }
 
 /* ---- narrow ---- */

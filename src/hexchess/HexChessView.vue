@@ -102,19 +102,21 @@
         <li v-for="row in rows" :key="row.n">
           <span class="num">{{ row.n }}.</span>
           <button
+            v-if="row.w"
             type="button"
-            :class="{ on: shownPly === row.wPly }"
-            @click="viewMove(row.wPly)"
+            :class="{ on: shownPly === row.w.ply }"
+            @click="viewMove(row.w.ply)"
           >
-            {{ row.w }}
+            {{ row.w.text }}
           </button>
           <button
             v-if="row.b"
             type="button"
-            :class="{ on: shownPly === row.bPly }"
-            @click="viewMove(row.bPly)"
+            class="reply"
+            :class="{ on: shownPly === row.b.ply }"
+            @click="viewMove(row.b.ply)"
           >
-            {{ row.b }}
+            {{ row.b.text }}
           </button>
         </li>
         <li v-if="resultLine" class="result">{{ resultLine }}</li>
@@ -286,6 +288,9 @@ import {
   appendMove,
   buildLine,
   dropMove,
+  moveNumber,
+  moveRows,
+  pgnMoves,
 } from "@/shared/variation.js";
 import { hexEngine, hexPgn } from "@/hexchess/engine.js";
 import { useI18n } from "@/i18n.js";
@@ -495,26 +500,17 @@ const ghost = computed(() => {
   return { ...cells[hoverIndex.value], color: piece.color, kind: piece.kind };
 });
 
-const rows = computed(() => {
-  const list = shownHistory.value;
-  const result = [];
-  for (let index = 0; index < list.length; index += 2) {
-    result.push({
-      n: result.length + 1,
-      w: list[index]?.text || "",
-      wPly: index + 1,
-      b: list[index + 1]?.text || "",
-      bPly: index + 2,
-    });
-  }
-  return result;
-});
+// the score sheet: one row per move number, white's move beside black's reply,
+// so a move number counts a pair of plies and never a single one. clicking a
+// move steps to that ply, because the board has to show one position.
+const rows = computed(() => moveRows(shownHistory.value));
 
 const statusText = computed(() => {
   if (variation.value) {
     // a variation is not the game, so it says so plainly and then reports the
-    // position it has reached, never a result of its own
-    const depth = variation.value.history.length - variationBase.value;
+    // position it has reached, never a result of its own. the depth is counted
+    // in move numbers, so a two-ply line is one move deep, not two.
+    const depth = moveNumber(variation.value.history.length - variationBase.value);
     const base = `${t("play.analysis")} · ${depth} ${depth === 1 ? t("play.moveDeep") : t("play.lineDepth")}`;
     if (analyzed.value.type === "mate") {
       return `${base} · ${sideName(analyzed.value.winner)} ${t("hexchess.winsMate")}`;
@@ -596,7 +592,9 @@ function pieceTransform(item) {
 }
 
 function scorePlain() {
-  const lines = rows.value.map((row) => `${row.n}. ${row.w}${row.b ? `  ${row.b}` : ""}`);
+  const lines = rows.value.map(
+    (row) => `${row.n}. ${row.w?.text || ""}${row.b ? `  ${row.b.text}` : ""}`.trimEnd(),
+  );
   if (resultLine.value) lines.push(resultLine.value);
   return lines.join("\n");
 }
@@ -663,19 +661,11 @@ function closeAnalysis() {
 }
 
 // the variation's own moves, as text, for pasting into a chat
+// the variation's own moves, as text, for pasting into a chat. the numbering
+// comes from the shared pgn writer, so a move number is a pair of plies here
+// exactly as it is in an exported game.
 function lineText() {
-  const base = variationBase.value;
-  const parts = [];
-  for (let index = base; index < shownHistory.value.length; index += 1) {
-    const text = shownHistory.value[index]?.text || "";
-    if (!text) continue;
-    parts.push(
-      index % 2 === 0
-        ? `${Math.floor(index / 2) + 1}. ${text}`
-        : `${Math.floor(index / 2) + 1}... ${text}`,
-    );
-  }
-  return parts.join(" ");
+  return pgnMoves(shownHistory.value, { startPly: variationBase.value });
 }
 
 let thinkGen = 0;
@@ -1504,6 +1494,12 @@ button:focus-visible {
   font: inherit;
   font-size: 14px;
   padding: 0 0.45em 0 0;
+}
+
+/* black's reply sits dimmer than white's move on the same row, so the row
+   reads as one move number with two halves */
+.moves button.reply {
+  color: #666;
 }
 
 .moves button.on,

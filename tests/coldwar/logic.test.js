@@ -104,6 +104,10 @@ test("stripTags decodes entities and drops escaped markup", () => {
   // rss feeds escape their html, so &lt;i&gt; has to be dropped too, not shown
   assert.equal(stripTags("<b>a</b>  &amp;  b &lt;i&gt;"), "a & b");
   assert.equal(stripTags("&lt;p&gt;Ukraine hit a refinery.&lt;/p&gt;"), "Ukraine hit a refinery.");
+  // zero-padded numeric entities were reaching the page as literal "&#039;"
+  assert.equal(stripTags("Pentagon&#039;s list"), "Pentagon's list");
+  assert.equal(stripTags("caf&#233; &#8211; bar"), "café – bar");
+  assert.equal(stripTags("keep &bogus; as is"), "keep &bogus; as is");
 });
 
 test("tagging finds regions and escalates severity", () => {
@@ -148,8 +152,92 @@ test("short keywords only match whole words", () => {
   assert.equal(real.regions.includes("taiwan"), true);
 });
 
-test("one outlet cannot own the whole feed", () => {
-  const flood = Array.from({ length: 40 }, (_, index) => ({
+test("a stem keyword catches the spelling variants of a name", () => {
+  // "zelensk" as a whole word never matches "Zelensky", so it was matching nothing
+  for (const spelling of ["Zelensky", "Zelenskyy", "Zelenska"]) {
+    const tagged = tagItem({ title: `${spelling} warns of a massed strike`, summary: "" });
+    assert.equal(tagged.regions.includes("ukraine"), true, spelling);
+  }
+});
+
+test("one story cannot own the whole feed either", () => {
+  // 2026-12-28: the cuba strikes were 76 of 160 items and ukraine vanished
+  // from the page while it was still being bombed
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const angles = [
+    "protests in rome", "pentagon confirms fighter aircraft", "airlines halt flights",
+    "congress seeks war powers vote", "markets dip", "guantanamo reinforced",
+    "brazil denounces the attack", "eu urges restraint", "drone evidence questioned",
+    "cuba calls an emergency un session", "miami crowds celebrate", "diplomatic ties severed",
+  ];
+  const flood = Array.from({ length: 120 }, (_, index) => ({
+    title: `cuba strikes: ${angles[index % angles.length]} report ${index}`,
+    source: `outlet ${index % 12}`,
+    regions: ["caribbean"],
+    time: `2026-12-28T${String(10 - Math.floor(index / 12)).padStart(2, "0")}:00:00Z`,
+  }));
+  const towns = [
+    "pokrovsk", "kupiansk", "kharkiv", "sumy", "zaporizhzhia", "kherson",
+    "bakhmut", "avdiivka", "lyman", "sloviansk", "kramatorsk", "nikopol",
+    "chernihiv", "odesa", "dnipro", "poltava", "zhytomyr", "vinnytsia",
+    "cherkasy", "kirovohrad", "mykolaiv", "rivne", "lutsk", "ternopil",
+    "uzhhorod", "chernivtsi", "ivano", "frankivsk", "kryvyi", "melitopol",
+  ];
+  const ukraine = Array.from({ length: 30 }, (_, index) => ({
+    title: `ukraine: russian shelling hits ${towns[index]}`,
+    source: `kyiv ${index % 10}`,
+    regions: ["ukraine"],
+    time: "2026-12-28T11:00:00Z",
+  }));
+
+  const feed = buildFeed({ snapshot: [...flood, ...ukraine], now, limit: 60 });
+  const cuba = feed.filter((item) => item.regions.includes("caribbean")).length;
+  const ukr = feed.filter((item) => item.regions.includes("ukraine")).length;
+
+  assert.ok(cuba <= Math.ceil(60 * 0.35), `caribbean took ${cuba} of ${feed.length}`);
+  assert.ok(ukr >= 10, `ukraine only got ${ukr}`);
+});
+
+test("building the feed twice does not halve it", () => {
+  // the snapshot is built with the caps applied, then the page merges live
+  // headlines in and builds again: at two different limits the caps fired
+  // twice and 140 stories reached the page as 43
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const angles = ["protests in rome", "airlines halt flights", "markets dip", "guantanamo reinforced"];
+  const snapshot = [
+    ...Array.from({ length: 90 }, (_, index) => ({
+      title: `cuba strikes: ${angles[index % angles.length]} report ${index}`,
+      source: `outlet ${index % 9}`,
+      regions: ["caribbean"],
+      time: "2026-12-28T11:00:00Z",
+    })),
+    ...Array.from({ length: 40 }, (_, index) => ({
+      title: `ukraine: russian shelling hits position ${index}`,
+      source: `kyiv ${index % 8}`,
+      regions: ["ukraine"],
+      time: "2026-12-28T11:00:00Z",
+    })),
+  ];
+
+  const once = buildFeed({ snapshot, now });
+  const twice = buildFeed({ snapshot: once, now });
+  assert.equal(twice.length, once.length, `${once.length} -> ${twice.length}`);
+});
+
+test("a multi-region headline counts against every region it names", () => {  const feed = buildFeed({
+    snapshot: Array.from({ length: 40 }, (_, index) => ({
+      title: `kremlin condemns cuba strike, report ${index}`,
+      source: `outlet ${index % 8}`,
+      regions: ["ukraine", "caribbean"],
+      time: "2026-12-28T11:00:00Z",
+    })),
+    now: Date.parse("2026-12-28T12:00:00Z"),
+    limit: 30,
+  });
+  assert.ok(feed.length <= Math.ceil(30 * 0.35) + 1, `${feed.length} survived`);
+});
+
+test("one outlet cannot own the whole feed", () => {  const flood = Array.from({ length: 40 }, (_, index) => ({
     title: `nato sends troops to the border, report ${index}`,
     source: "loud outlet",
     time: `2026-12-28T${String(10 - Math.floor(index / 6)).padStart(2, "0")}:00:00Z`,
@@ -178,6 +266,58 @@ test("duplicate headlines from two feeds collapse into one", () => {
     live: [{ title: "nato sends  troops", source: "b", time: "2026-12-28T09:00:00Z" }],
   });
   assert.equal(feed.length, 1);
+});
+
+test("a wire prefix does not hide a duplicate", () => {
+  // yonhap files the same story three times with a service prefix
+  const feed = buildFeed({
+    snapshot: [
+      { title: "(LEAD) Seoul shares fall over 2 pct on chip export curb woes", source: "a", time: "2026-12-28T09:00:00Z" },
+      { title: "(2nd LD) Seoul shares fall over 2 pct on chip export curb woes", source: "a", time: "2026-12-28T08:55:00Z" },
+      { title: "Seoul shares fall over 2 pct on chip export curb woes", source: "a", time: "2026-12-28T08:50:00Z" },
+    ],
+    now: Date.parse("2026-12-28T12:00:00Z"),
+  });
+  assert.equal(feed.length, 1);
+});
+
+test("a feed that serves last year's stories cannot pad the list", () => {
+  // wsj's rss answered 200 with january 2025 items; nothing checked the dates
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const feed = buildFeed({
+    snapshot: [
+      { title: "nato sends troops to the baltic", source: "fresh", time: "2026-12-28T09:00:00Z" },
+      { title: "russia launches missile attack on ukraine", source: "wsj world", time: "2025-01-27T15:07:00Z" },
+      { title: "israel strikes hezbollah in beirut", source: "wsj world", time: "2025-01-26T23:30:00Z" },
+    ],
+    now,
+  });
+
+  assert.equal(feed.length, 1);
+  assert.equal(feed[0].source, "fresh");
+});
+
+test("an undated headline is kept, because some feeds simply do not say", () => {
+  const feed = buildFeed({
+    snapshot: [{ title: "nato holds a summit in brussels", source: "undated", time: null }],
+    now: Date.parse("2026-12-28T12:00:00Z"),
+  });
+  assert.equal(feed.length, 1);
+});
+
+test("live-blog entries are dropped instead of topping the page", () => {
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const feed = buildFeed({
+    snapshot: [
+      { title: "Live Updates: Trump Says U.S. Has Launched Military Strike on Cuba", source: "nyt world", time: "2026-12-28T11:55:00Z" },
+      { title: "Live: Cuba calls for an emergency UN security council meeting", source: "nyt world", time: "2026-12-28T11:50:00Z" },
+      { title: "Cubans report strikes on a container terminal", source: "nyt world", time: "2026-12-28T11:45:00Z" },
+    ],
+    now,
+  });
+
+  assert.equal(feed.length, 1);
+  assert.match(feed[0].title, /container terminal/);
 });
 
 test("threat level rises with fresh severe items and decays with age", () => {
@@ -211,6 +351,36 @@ test("threat level rises with fresh severe items and decays with age", () => {
     now,
   );
   assert.equal(stale.level, 1);
+});
+
+test("the threat level measures the week, not how many feeds are wired up", () => {
+  // 2026-12-28: eleven more sources were added and the old raw-sum score
+  // pinned itself at 5 for a routine news day. The same stories, duplicated
+  // across twice as many sources, must read the same.
+  const now = Date.parse("2026-12-28T12:00:00Z");
+  const make = (count, source) =>
+    Array.from({ length: count }, (_, index) => ({
+      severity: index % 3 === 0 ? 4 : 2,
+      regions: ["ukraine", "levant"],
+      source,
+      time: "2026-12-28T11:00:00Z",
+    }));
+
+  const small = threatLevel(make(20, "a"), now);
+  const large = threatLevel(make(80, "b"), now);
+  assert.equal(large.level, small.level, `${small.level} vs ${large.level}`);
+  assert.ok(large.level <= 4, `level ${large.level}`);
+
+  // a genuinely bad week still reaches the top
+  const awful = threatLevel(
+    Array.from({ length: 60 }, () => ({
+      severity: 5,
+      regions: ["ukraine", "taiwan", "levant", "caribbean"],
+      time: "2026-12-28T11:00:00Z",
+    })),
+    now,
+  );
+  assert.equal(awful.level, 5);
 });
 
 test("countByRegion only counts known flashpoints", () => {

@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "move numbers that count moves, not half-moves. the list now reads like a score sheet — 1. e4 e5 on one line, 2. Nf3 Nf6 on the next — instead of giving white's move and black's reply a number each, so the panel, the phone strip, a saved game's replay and the copy-pgn text all number the same way. a game's length is counted in moves too, so the result card says after 16 moves where it used to say after 31. clicking a move still steps to that exact position.",
+      },
+      {
         label: "hex chess",
         to: "/games/hexchess",
         text: "a board to try things on, and a way to keep the game. analyse opens a line of its own from the move on screen — play anything, undo back to where you branched, and step away freely, because the real game never moves while you do; a strip says how deep the line is and back to the game puts the board where it was. copy pgn writes the whole game out with its tags and the Gliński variant named, ready to paste into anything that reads pgn.",
@@ -37,7 +42,12 @@ export const whatsNew = [
       {
         label: "cold war ii",
         to: "/coldwar",
-        text: "a live map of the current standoff. blocs shaded from nato to the axis, sixteen flashpoints with a watchlist each, bases, chokepoints, and an economic layer for chips, energy, and minerals. the headlines are real: a scheduled action pulls gdelt and a pile of wire feeds into a small json file, and the page also reads the two feeds that allow it directly, so the top of the list is usually minutes old. click a country for a hand-written dossier. a short stance quiz recolours the map and changes how rude the narrator is.",
+        text: "a live map of the current standoff. blocs shaded from nato to the axis, sixteen flashpoints with a watchlist each, bases, chokepoints, and an economic layer for chips, energy, and minerals. the headlines are real: a scheduled action pulls gdelt and twenty-two wire feeds into a small json file, and the page also reads four feeds that allow it directly, so the top of the list is usually minutes old. click a country for a hand-written dossier. a short stance quiz recolours the map and changes how rude the narrator is.",
+      },
+      {
+        label: "cold war ii",
+        to: "/coldwar",
+        text: "a feed that admits when it is out of date. sources are now checked for freshness instead of just for answering, after one wire spent a day serving january 2025 stories without anything noticing; nothing older than four days gets in, and a feed with nothing current is reported as stale rather than padding the list. rolling \"live updates\" entries are dropped too, since they are the ticker for a story rather than the story. one event can no longer take the page either: the us strikes on cuba filled more than half the list and pushed the war in ukraine off it, so a single flashpoint is now capped at about a fifth of the headlines. the threat meter reads how bad the week is rather than how many sources are wired up, so it no longer sits at critical just because more feeds were added.",
       },
       {
         label: "eirchess",

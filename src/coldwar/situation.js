@@ -6,7 +6,7 @@
 // Country keys are Natural Earth ADM0_A3 codes, which is what the bundled
 // public/data/ne_110m_admin_0_countries.geojson uses.
 
-export const DATA_VERSION = "2026-12";
+export const DATA_VERSION = "2026-12-28";
 
 export const BLOCS = [
   {
@@ -77,7 +77,7 @@ export const BLOC_BY_ID = Object.fromEntries(BLOCS.map((bloc) => [bloc.id, bloc]
 //   wildcard   nobody can predict the vote
 //   pariah     sanctioned to the point of being a case study
 export const COUNTRIES = {
-  USA: { bloc: "west", status: "core", note: "still the only country that can put a carrier anywhere and a sanction on anyone. the alliance is its idea and its bill.", tags: ["nato", "chips", "bases"] },
+  USA: { bloc: "west", status: "core", note: "still the only country that can put a carrier anywhere and a sanction on anyone. in the last week it struck cuba overnight and dared the island to respond, which is the sort of thing the alliance spends the next month explaining.", tags: ["nato", "chips", "bases"] },
   GBR: { bloc: "west", status: "core", note: "post-brexit britain found its role: the loudest european voice on ukraine and the least sentimental about escalation.", tags: ["nato", "nuclear"] },
   FRA: { bloc: "west", status: "core", note: "wants european strategic autonomy, keeps selling to whoever pays, and is the only eu nuclear power with an opinion about it.", tags: ["nato", "nuclear"] },
   DEU: { bloc: "west", status: "core", note: "the country that spent thirty years saying gas was trade and had to rebuild an army in a fiscal quarter.", tags: ["nato", "energy"] },
@@ -95,7 +95,7 @@ export const COUNTRIES = {
   GRC: { bloc: "west", status: "member", note: "the aegean argument with turkey is older than the cold war and will outlast this one.", tags: ["nato"] },
   POL: { bloc: "west", status: "core", note: "went from sceptic to the most serious army in the region in about four years. hosts the eastern logistics spine.", tags: ["nato", "bases"] },
   CZE: { bloc: "west", status: "member", note: "runs the ammunition-buying consortium and takes the russian sabotage campaign personally.", tags: ["nato"] },
-  SVK: { bloc: "west", status: "member", note: "nato member, eu member, and a government that keeps testing how far both of those go.", tags: ["nato"] },
+  SVK: { bloc: "west", status: "member", note: "nato member, eu member, and a government that keeps testing how far both of those go. fico was in the kremlin again this week criticising eu sanctions while russian missiles were landing in ukraine.", tags: ["nato"] },
   HUN: { bloc: "west", status: "member", note: "veto inside the room, gas contract outside it. the bloc's permanent awkward uncle.", tags: ["nato", "energy"] },
   ROU: { bloc: "west", status: "member", note: "black sea coast, deveselu interceptors, and grain that has to get out somehow.", tags: ["nato", "bases"] },
   BGR: { bloc: "west", status: "member", note: "black sea, soviet-era ammunition it can still sell, and a long argument about who owns the refineries.", tags: ["nato", "energy"] },
@@ -107,14 +107,14 @@ export const COUNTRIES = {
   EST: { bloc: "west", status: "member", note: "the country most likely to be first, and therefore the one with the most serious cyber defence in europe.", tags: ["nato", "cyber"] },
   LVA: { bloc: "west", status: "member", note: "a large russian-speaking minority, a short border, and no illusions.", tags: ["nato"] },
   LTU: { bloc: "west", status: "member", note: "the suwałki gap runs through it. everyone's war games start here.", tags: ["nato"] },
-  FIN: { bloc: "west", status: "member", note: "spent eighty years neutral, joined nato in three months, and brought the artillery.", tags: ["nato", "arctic"] },
+  FIN: { bloc: "west", status: "member", note: "spent eighty years neutral, joined nato in three months, and brought the artillery. this week a russian missile came down on its territory and putin rang to apologise, which is not a normal tuesday.", tags: ["nato", "arctic"] },
   SWE: { bloc: "west", status: "member", note: "two centuries of non-alignment ended by a single phone call. gotland is the reason.", tags: ["nato", "arctic"] },
   TUR: { bloc: "west", status: "member", note: "in the alliance, buys from the other one, and controls the strait that decides whether the black sea fleet exists.", tags: ["nato", "chokepoint"] },
   JPN: { bloc: "west", status: "core", note: "doubled defence spending, bought tomahawks, and stopped pretending the constitution settles the question.", tags: ["bases", "chips"] },
   KOR: { bloc: "west", status: "core", note: "hosts the tripwire, makes the ships, and sells artillery to countries that used to buy russian.", tags: ["bases", "chips"] },
   AUS: { bloc: "west", status: "core", note: "aukus, pine gap, and a submarine programme that is mostly a scheduling problem.", tags: ["aukus", "bases"] },
   NZL: { bloc: "west", status: "partner", note: "still nuclear-free, still in five eyes, still not joining aukus pillar one.", tags: ["intel"] },
-  ISR: { bloc: "west", status: "partner", note: "the region's most capable air force and the west's most awkward dependency.", tags: ["bases"] },
+  ISR: { bloc: "west", status: "partner", note: "the region's most capable air force and the west's most awkward dependency. killed hezbollah's military commander south of beirut this week and is still counting gaza's dead at 75,000.", tags: ["bases"] },
   SAU: { bloc: "swing", status: "hedging", note: "sells oil to asia, buys weapons from the west, talks to everyone, and prices in yuan when it feels like it.", tags: ["energy", "chokepoint"] },
   ARE: { bloc: "swing", status: "hedging", note: "the gulf's logistics hub and the west's least sentimental partner. also china's favourite port in the region.", tags: ["energy", "chips"] },
   QAT: { bloc: "swing", status: "hedging", note: "hosts the biggest us airbase in the region and a gas field it shares with iran.", tags: ["energy", "bases"] },
@@ -131,9 +131,9 @@ export const COUNTRIES = {
   ARG: { bloc: "swing", status: "hedging", note: "lithium, soy, the imf, and a government that keeps re-deciding which camp it dislikes less.", tags: ["trade"] },
   CHL: { bloc: "swing", status: "hedging", note: "the world's copper and a chunk of its lithium. whoever gets the offtake gets the leverage.", tags: ["trade"] },
   VEN: { bloc: "axis", status: "client", note: "sanctioned, oil-rich, and propped up by loans and cargo ships from the other side.", tags: ["energy"] },
-  CUB: { bloc: "axis", status: "client", note: "the original. still hosting listening posts, still short of fuel, still useful to someone.", tags: ["intel"] },
+  CUB: { bloc: "axis", status: "client", note: "bombed by washington on 28 december over an alleged drone and missile programme, and cutting diplomatic ties in response. the original client state, still hosting listening posts and still short of fuel.", tags: ["intel"] },
   NIC: { bloc: "axis", status: "client", note: "small, sanctioned, and the only country in the americas that reliably votes the other way.", tags: [] },
-  RUS: { bloc: "axis", status: "core", note: "the aggressor. a war economy, a discount on its own oil, and a demographic cliff it keeps walking towards.", tags: ["nuclear", "energy", "sanctions"] },
+  RUS: { bloc: "axis", status: "core", note: "the aggressor. a war economy, a discount on its own oil, and a demographic cliff it keeps walking towards. this week it apologised to finland for a missile that landed on the wrong side of the border and called it a technical malfunction.", tags: ["nuclear", "energy", "sanctions"] },
   BLR: { bloc: "axis", status: "vassal", note: "one man's survival depends on moscow's. hosts the missiles and the migration pressure.", tags: ["nuclear", "bases"] },
   CHN: { bloc: "axis", status: "core", note: "the enabler. buys the oil, sells the machine tools, and calls it a peace plan.", tags: ["chips", "trade", "bases"] },
   IRN: { bloc: "axis", status: "ally", note: "drones to moscow, oil to beijing, and a nuclear programme that is the only thing anyone negotiates about.", tags: ["nuclear", "energy", "chokepoint"] },
@@ -203,8 +203,8 @@ export const FLASHPOINTS = [
     since: "2022-02-24",
     line: "the war the rest of the map is organised around",
     blurb:
-      "a full-scale invasion, a front line that moves by kilometres a month, and a drone war that has rewritten how everyone else plans to fight.",
-    watch: ["long-range strikes on refineries", "north korean shells", "eu accession votes", "whether the front freezes"],
+      "russia is still hitting the grid every few nights, kyiv is dark again, and zelensky is warning of a massed strike of around seventy missiles before new year. a holiday ceasefire was agreed for 30 december, along with a pow swap of 700; nobody on either side sounds like they expect it to hold.",
+    watch: ["whether the new year ceasefire survives", "the 700-prisoner swap on 30 december", "a russian missile that came down in finland", "whether the front freezes"],
   },
   {
     id: "taiwan",
@@ -275,8 +275,8 @@ export const FLASHPOINTS = [
     since: "1948",
     line: "the region where every alliance has a caveat",
     blurb:
-      "a war in gaza, a weakened hezbollah, a redrawn syria, and an israeli air campaign that has reached three countries in a week.",
-    watch: ["gaza ceasefire terms", "iranian retaliation", "syrian reconstruction", "saudi normalisation"],
+      "israel killed hezbollah's military commander in a strike south of beirut, and the group has been blocking the airport road since. gaza's health ministry now counts 75,000 dead. syria's new government is still deciding which foreign armies it inherited.",
+    watch: ["hezbollah's retaliation", "whether the lebanon strike campaign restarts", "gaza ceasefire terms", "saudi normalisation"],
   },
   {
     id: "redsea",
@@ -379,12 +379,12 @@ export const FLASHPOINTS = [
     name: "caribbean",
     latlng: [21.5, -79.5],
     zoom: 5,
-    severity: 3,
+    severity: 5,
     since: "1959",
     line: "the hemisphere's oldest standoff, and the newest strike",
     blurb:
-      "cuba is sanctioned, blockaded, and now bombed; haiti has no government worth the name; and the monroe doctrine is being enforced by people who say it out loud.",
-    watch: ["us strikes on cuba", "havana's response", "haiti's gangs", "russian and chinese signals"],
+      "the us bombed cuba overnight on 28 december, calling the island a direct threat and its drone and missile programme the reason. cuba is cutting diplomatic ties, the airlines have stopped flying, and the un security council has been asked for an emergency session. haiti still has no government worth the name.",
+    watch: ["whether this stops at one night", "cuba's response", "congress and the war powers vote", "havana's russian and chinese signals"],
   },
   {
     id: "cyber",
@@ -495,11 +495,28 @@ export const ECON_LINKS = [
 
 // Live feed sources the browser can call directly (they send a CORS header).
 // Everything else is fetched by the scheduled action and lands in the snapshot.
+//
+// nyt world is deliberately not here. Its world feed is half live-blog: one
+// "Live Updates:" entry that the paper rewrites in place, which arrived at the
+// top of the page as a headline with no story behind it. Its actual articles
+// still come through the snapshot; only the ticker is gone.
 export const LIVE_SOURCES = [
   {
-    id: "nyt",
-    name: "nyt world",
-    url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+    id: "kyivpost",
+    name: "kyiv post",
+    url: "https://www.kyivpost.com/feed",
+    cors: true,
+  },
+  {
+    id: "straitstimes",
+    name: "straits times",
+    url: "https://www.straitstimes.com/news/world/rss.xml",
+    cors: true,
+  },
+  {
+    id: "dw",
+    name: "dw world",
+    url: "https://rss.dw.com/rdf/rss-en-world",
     cors: true,
   },
   {
@@ -511,18 +528,33 @@ export const LIVE_SOURCES = [
 ];
 
 // Used by scripts/coldwar/fetch-feed.mjs. Server-side, so no CORS needed.
+// Probed 2026-12-28: every url below answers 200 and has dated items from the
+// last day or so. wsj's RSS still answers 200 but with January 2025 stories, so
+// it is gone; ukrainska pravda's /rss/ is Ukrainian-only and never tagged, so it
+// points at /eng/rss/ instead.
 export const SNAPSHOT_SOURCES = [
   { id: "bbc", name: "bbc world", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { id: "guardian", name: "guardian world", url: "https://www.theguardian.com/world/rss" },
   { id: "aljazeera", name: "al jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml" },
   { id: "euronews", name: "euronews", url: "https://www.euronews.com/rss?level=theme&name=news" },
   { id: "meduza", name: "meduza", url: "https://meduza.io/rss/en/all" },
-  { id: "pravda", name: "ukrainska pravda", url: "https://www.pravda.com.ua/rss/" },
+  { id: "pravda", name: "ukrainska pravda", url: "https://www.pravda.com.ua/eng/rss/" },
+  { id: "kyivpost", name: "kyiv post", url: "https://www.kyivpost.com/feed" },
+  { id: "moscowtimes", name: "moscow times", url: "https://www.themoscowtimes.com/rss/news" },
   { id: "fp", name: "foreign policy", url: "https://foreignpolicy.com/feed/" },
-  { id: "wsj", name: "wsj world", url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml" },
   { id: "wapo", name: "washington post world", url: "https://feeds.washingtonpost.com/rss/world" },
   { id: "nyt", name: "nyt world", url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" },
   { id: "fox", name: "fox world", url: "https://moxie.foxnews.com/google-publisher/world.xml" },
+  { id: "france24", name: "france 24", url: "https://www.france24.com/en/rss" },
+  { id: "dw", name: "dw world", url: "https://rss.dw.com/rdf/rss-en-world" },
+  { id: "straitstimes", name: "straits times", url: "https://www.straitstimes.com/news/world/rss.xml" },
+  { id: "scmp", name: "scmp", url: "https://www.scmp.com/rss/91/feed" },
+  { id: "yonhap", name: "yonhap", url: "https://en.yna.co.kr/RSS/news.xml" },
+  { id: "cna", name: "cna asia", url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml" },
+  { id: "mideasteye", name: "middle east eye", url: "https://www.middleeasteye.net/rss" },
+  { id: "almonitor", name: "al-monitor", url: "https://www.al-monitor.com/rss" },
+  { id: "defensenews", name: "defense news", url: "https://www.defensenews.com/arc/outboundfeeds/rss/" },
+  { id: "euobserver", name: "euobserver", url: "https://euobserver.com/rss" },
 ];
 
 export const GDELT_QUERIES = [

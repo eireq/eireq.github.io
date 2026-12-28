@@ -321,6 +321,8 @@ export function timeControlLabel(tc) {
 export function describeGame(record) {
   const normal = normalizeRecord(record);
   if (!normal) return null;
+  // the card counts move numbers, so the game's length is handed over as plies
+  // and counted back the same way here
   const result = describeResult(normal.result, { moves: normal.moves.length });
   return {
     id: normal.id,
@@ -333,7 +335,7 @@ export function describeGame(record) {
     names: normal.names,
     human: normal.human,
     code: normal.code,
-    moves: normal.moves.length,
+    moves: result ? result.moves : 0,
     result,
     summary: result ? result.summary : "an unfinished game",
     meta: result ? result.meta : "",

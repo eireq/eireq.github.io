@@ -17,6 +17,8 @@ const {
   buildLine,
   candidateMoves,
   dropMove,
+  moveNumber,
+  moveRows,
   pgnDate,
   pgnMoves,
   pgnResult,
@@ -160,9 +162,54 @@ test("tags quote-escape and keep the order a reader expects", () => {
 test("moves are numbered from white, and a missing reply is left out", () => {
   const history = [{ text: "e4" }, { text: "e5" }, { text: "Nf3" }];
   // ply 0 is white's move 1, ply 1 is black's move 1, ply 2 is white's move 2
-  assert.equal(pgnMoves(history), "1. e4 1... e5 2. Nf3");
+  assert.equal(pgnMoves(history), "1. e4 e5 2. Nf3");
   // a black move with no white move before it still carries its number
   assert.equal(pgnMoves([{ text: "" }, { text: "e5" }]), "1... e5");
+});
+
+test("a move number counts a pair of plies, never a single one", () => {
+  assert.equal(moveNumber(0), 0);
+  assert.equal(moveNumber(1), 1, "white's first move is move 1");
+  assert.equal(moveNumber(2), 1, "black's reply is still move 1");
+  assert.equal(moveNumber(3), 2);
+  assert.equal(moveNumber(4), 2);
+  assert.equal(moveNumber(31), 16);
+  assert.equal(moveNumber(-3), 0, "never a negative move");
+});
+
+test("the move list is one row per move number, white beside black", () => {
+  const history = [{ text: "e4" }, { text: "e5" }, { text: "Nf3" }];
+  const rows = moveRows(history);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(
+    rows.map((row) => [row.n, row.w?.text ?? null, row.b?.text ?? null]),
+    [
+      [1, "e4", "e5"],
+      [2, "Nf3", null],
+    ],
+  );
+  // each entry still knows the ply it steps to, because the board shows one
+  assert.deepEqual(rows.map((row) => [row.w?.ply ?? null, row.b?.ply ?? null]), [
+    [1, 2],
+    [3, null],
+  ]);
+});
+
+test("a list starting on black's move keeps its number instead of renumbering", () => {
+  // a continuation pasted into the panel starts mid-move, and row one is black's
+  const rows = moveRows([{ text: "" }, { text: "e5" }, { text: "Nf3" }]);
+  assert.deepEqual(
+    rows.map((row) => [row.n, row.w?.text ?? null, row.b?.text ?? null]),
+    [
+      [1, null, "e5"],
+      [2, "Nf3", null],
+    ],
+  );
+  // and a line that begins at move 4 does not pretend to begin at move 1
+  const eight = Array.from({ length: 8 }, (_, index) => ({ text: `m${index}` }));
+  const late = moveRows(eight, { startPly: 6 });
+  assert.deepEqual(late.map((row) => row.n), [4]);
+  assert.deepEqual([late[0].w?.ply, late[0].b?.ply], [7, 8]);
 });
 
 test("pgn text wraps, and the result always closes the game", () => {

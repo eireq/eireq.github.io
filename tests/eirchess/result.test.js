@@ -26,11 +26,24 @@ test("a checkmate reads as a win for the mating side", () => {
   assert.equal(card.neutralTitle, "white wins");
   assert.equal(card.score, "1–0");
   assert.equal(card.reason, "checkmate");
-  assert.equal(card.meta, "31 moves");
-  assert.equal(card.summary, "white wins — checkmate after 31 moves");
+  // 31 plies is move 16, because white's 16th move was the last one played
+  assert.equal(card.meta, "16 moves");
+  assert.equal(card.summary, "white wins — checkmate after 16 moves");
   // no perspective means no "you" anywhere
   assert.ok(!card.title.includes("you"));
   assert.ok(!card.detail.includes("you"));
+});
+
+test("a game is measured in move numbers, never in single moves", () => {
+  const at = (plies) => describeResult({ type: "mate", winner: "w", loser: "b" }, { moves: plies });
+  // 1. e4 e5 is one move, so both plies belong to move 1
+  assert.equal(at(1).meta, "1 move");
+  assert.equal(at(2).meta, "1 move");
+  assert.equal(at(3).meta, "2 moves");
+  assert.equal(at(4).meta, "2 moves");
+  assert.equal(at(30).meta, "15 moves");
+  assert.equal(at(31).meta, "16 moves");
+  assert.equal(at(31).moves, 16, "the card reports move numbers too");
 });
 
 test("the reader's own side is the one that gets 'you'", () => {
@@ -137,7 +150,8 @@ test("each automatic draw names itself instead of just 'agreement'", () => {
   assert.equal(fifty.reason, "fifty-move rule");
   assert.match(fifty.detail, /fifty moves each/);
   assert.equal(fifty.score, "½–½");
-  assert.equal(fifty.summary, "draw — fifty-move rule after 100 moves");
+  // 100 plies is fifty moves each, which is exactly what the rule counts
+  assert.equal(fifty.summary, "draw — fifty-move rule after 50 moves");
 
   const fivefold = describeResult({ type: "draw", draw: { type: "fivefold", count: 5 } });
   assert.equal(fivefold.reason, "fivefold repetition");

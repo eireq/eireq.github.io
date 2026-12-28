@@ -166,14 +166,24 @@
         </span>
       </div>
       <ol v-if="history.length" ref="listEl" class="moves">
-        <li
-          v-for="(record, index) in history"
-          :key="index"
-          :class="{ current: shownPly === index + 1 }"
-        >
-          <span class="num">{{ index + 1 }}.</span>
-          <button type="button" :class="{ on: shownPly === index + 1 }" @click="viewMove(index + 1)">
-            {{ record.text }}
+        <li v-for="row in moveRows" :key="row.n" :class="{ current: inRow(row) }">
+          <span class="num">{{ row.n }}.</span>
+          <button
+            v-if="row.w"
+            type="button"
+            :class="{ on: shownPly === row.w.ply }"
+            @click="viewMove(row.w.ply)"
+          >
+            {{ row.w.text }}
+          </button>
+          <button
+            v-if="row.b"
+            type="button"
+            class="reply"
+            :class="{ on: shownPly === row.b.ply }"
+            @click="viewMove(row.b.ply)"
+          >
+            {{ row.b.text }}
           </button>
         </li>
       </ol>
@@ -399,16 +409,28 @@
         </button>
       </div>
 
-      <!-- phone move strip: the history, without folding the board away -->
+      <!-- phone move strip: the history, without folding the board away. one
+           button per move, numbered in pairs, so the strip reads like a score
+           sheet: 1. e4  e5 -->
       <ol v-if="history.length" ref="stripEl" class="move-strip" aria-label="moves">
-        <li v-for="(record, index) in history" :key="index">
+        <li v-for="row in moveRows" :key="row.n">
           <button
+            v-if="row.w"
             type="button"
-            :class="{ on: shownPly === index + 1 }"
-            :aria-label="`move ${index + 1}, ${record.text}`"
-            @click="viewMove(index + 1)"
+            :class="{ on: shownPly === row.w.ply }"
+            :aria-label="`move ${row.n}, white, ${row.w.text}`"
+            @click="viewMove(row.w.ply)"
           >
-            <span class="num">{{ index + 1 }}</span>{{ record.text }}
+            <span class="num">{{ row.n }}.</span>{{ row.w.text }}
+          </button>
+          <button
+            v-if="row.b"
+            type="button"
+            :class="{ on: shownPly === row.b.ply }"
+            :aria-label="`move ${row.n}, black, ${row.b.text}`"
+            @click="viewMove(row.b.ply)"
+          >
+            <span class="num">{{ row.w ? "" : `${row.n}…` }}</span>{{ row.b.text }}
           </button>
         </li>
       </ol>
@@ -615,7 +637,7 @@ import {
 } from "./room.js";
 import { claimableRepetition, FIFTY_MOVE_PLIES, FIVEFOLD } from "./draw.js";
 import { newGameId, readGames, saveGame } from "./history.js";
-import { appendMove, buildLine, dropMove } from "@/shared/variation.js";
+import { appendMove, buildLine, dropMove, moveNumber, moveRows as rowsFor, pgnMoves } from "@/shared/variation.js";
 import { eirEngine, eirPgn } from "./engine.js";
 import {
   analyze,
@@ -909,6 +931,14 @@ const history = computed(() => {
   if (variation.value) return variation.value.history;
   return onlineMode.value ? online.history.value : localHistory.value;
 });
+// the score sheet: one row per move number, white's move beside black's reply,
+// so a move number counts a pair of plies and never a single one. clicking a
+// move still steps to that ply, because the board has to show one position.
+const moveRows = computed(() => rowsFor(history.value));
+// a row is the one being looked at when either of its moves is on the board
+function inRow(row) {
+  return row.w?.ply === shownPly.value || row.b?.ply === shownPly.value;
+}
 const analysis = computed(() => analyze(position.value));
 const kingSquare = computed(() =>
   Object.keys(position.value.board).find(
@@ -1062,8 +1092,9 @@ function lowOnTime(side) {
 const statusText = computed(() => {
   if (variation.value) {
     // a variation is not the game, so it says so plainly and then reports the
-    // position it has reached, never a result of its own
-    const depth = variation.value.history.length - variationBase.value;
+    // position it has reached, never a result of its own. the depth counts move
+    // numbers, so a two-ply line is one move deep rather than two.
+    const depth = moveNumber(variation.value.history.length - variationBase.value);
     const base = `analysis board · ${depth} ${depth === 1 ? "move" : "moves"} deep`;
     if (analysis.value.type === "mate") return `${base} · ${sideName(analysis.value.winner)} has mate`;
     if (analysis.value.type === "stalemate") {
@@ -1076,7 +1107,7 @@ const statusText = computed(() => {
   // the card in the panel carries the result; the status line keeps the board
   // readable, so while reviewing it says which move is on screen
   if (reviewing.value && !atEnd.value) {
-    return `reviewing move ${cursor.value} of ${localHistory.value.length}`;
+    return `reviewing move ${moveNumber(cursor.value)} of ${moveNumber(localHistory.value.length)}`;
   }
   // one wording for the ending, the same one the result card prints
   if (resultCard.value && atEnd.value) return resultCard.value.summary;
@@ -1167,12 +1198,12 @@ const boardNote = computed(() => {
     if (!online.state.seat) return "you are watching · this board is read-only";
     if (over.value) {
       if (reviewing.value && !atEnd.value) {
-        return `reviewing move ${shownPly.value} of ${livePly.value} · the game is already over`;
+        return `reviewing move ${moveNumber(shownPly.value)} of ${moveNumber(livePly.value)} · the game is already over`;
       }
       return spectatorNote.value || "the game is over · the result card has the details";
     }
     if (reviewing.value && !atEnd.value) {
-      return `reviewing move ${shownPly.value} of ${livePly.value} · step to the latest to play on`;
+      return `reviewing move ${moveNumber(shownPly.value)} of ${moveNumber(livePly.value)} · step to the latest to play on`;
     }
     if (!online.opponentHere.value) return "they are not connected right now · the clock is still running";
     return online.myTurn.value
@@ -1182,7 +1213,7 @@ const boardNote = computed(() => {
   if (thinking.value) return "the practice rival is cooking a move…";
   if (!atEnd.value) {
     return reviewing.value
-      ? `reviewing move ${cursor.value} of ${localHistory.value.length} · the result is still on the panel`
+      ? `reviewing move ${moveNumber(cursor.value)} of ${moveNumber(localHistory.value.length)} · the result is still on the panel`
       : "peeking at an earlier position.";
   }
   if (over.value) return spectatorNote.value || "the game is over · the result card has the details";
@@ -1702,20 +1733,11 @@ function closeAnalysis() {
   if (!onlineMode.value) queueBot();
 }
 
-// the variation's own moves, as text, for pasting into a chat
+// the variation's own moves, as text, for pasting into a chat. the numbering
+// comes from the shared pgn writer, so a move number is a pair of plies here
+// exactly as it is in an exported game.
 function lineText() {
-  const base = variationBase.value;
-  const parts = [];
-  for (let index = base; index < history.value.length; index += 1) {
-    const text = history.value[index]?.text || "";
-    if (!text) continue;
-    parts.push(
-      index % 2 === 0
-        ? `${Math.floor(index / 2) + 1}. ${text}`
-        : `${Math.floor(index / 2) + 1}... ${text}`,
-    );
-  }
-  return parts.join(" ");
+  return pgnMoves(history.value, { startPly: variationBase.value });
 }
 
 // the whole game as pgn, tags and all, for pasting into an analysis tool
@@ -2383,12 +2405,19 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 
 .moves-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #222; border-bottom: 1px solid #222; color: #888; font-size: 13px; }
 .steps button { min-height: 28px; padding: 3px 8px; font-size: 12px; }
+/* one row per move number: white's move beside black's reply, so the list reads
+   like a score sheet and a move number never stands for a single ply. the row
+   being looked at brightens its number, but only the move actually on the board
+   goes white, so a reply is never mistaken for the move being shown. */
 .moves { min-height: 0; flex: 1; overflow: auto; margin: 0; padding: 0; list-style: none; }
 .moves li { display: flex; align-items: baseline; gap: 8px; padding: 7px 2px; border-bottom: 1px solid #171717; color: #777; }
-.moves li.current { color: #fff; }
+.moves li.current { border-bottom-color: #2a2a2a; }
 .moves .num { width: 24px; flex: none; color: #555; font-size: 11px; font-variant-numeric: tabular-nums; }
+.moves li.current .num { color: #999; }
 .moves button { min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
+.moves button.reply { color: #666; }
 .moves button.on, .moves button:hover:not(:disabled) { color: #fff; }
+.moves button.on { font-weight: 700; }
 .moves .result { color: #fff; }
 .empty { margin: 10px 0; color: #777; font-size: 13px; }
 .notation-note { margin: 12px 0 0; color: #666; font-size: 11px; line-height: 1.6; }

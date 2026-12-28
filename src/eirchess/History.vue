@@ -134,14 +134,29 @@
           <p class="replay-meta">{{ replay.game.modeLabel }} · {{ replay.game.timeControl }}</p>
           <p v-if="replay.game.code" class="replay-meta">played in room {{ replay.game.code }}</p>
           <p v-if="replay.truncated" class="replay-warn">
-            the stored log stops at move {{ replay.history.length }}: the engine would not accept the next one.
+            the stored log stops at move {{ moveNumber(replay.history.length) }}: the engine would not accept the next one.
           </p>
 
           <p class="kicker">moves</p>
           <ol v-if="replay.history.length" ref="listEl" class="move-list">
-            <li v-for="(record, index) in replay.history" :key="index">
-              <button type="button" :class="{ on: ply === index + 1 }" @click="ply = index + 1">
-                <span class="num">{{ index + 1 }}.</span>{{ record.text }}
+            <li v-for="row in moveRows" :key="row.n">
+              <span class="num">{{ row.n }}.</span>
+              <button
+                v-if="row.w"
+                type="button"
+                :class="{ on: ply === row.w.ply }"
+                @click="ply = row.w.ply"
+              >
+                {{ row.w.text }}
+              </button>
+              <button
+                v-if="row.b"
+                type="button"
+                class="reply"
+                :class="{ on: ply === row.b.ply }"
+                @click="ply = row.b.ply"
+              >
+                {{ row.b.text }}
               </button>
             </li>
           </ol>
@@ -175,6 +190,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 import EirchessPiece from "./EirchessPiece.vue";
 import { coordinates, FILES } from "./logic.js";
+import { moveNumber, moveRows as rowsFor } from "@/shared/variation.js";
 import {
   MODES,
   MODE_LABELS,
@@ -222,8 +238,13 @@ const visible = computed(() =>
 const statsLine = computed(() => {
   const stats = historyStats(games.value);
   if (!stats.count) return "nothing saved yet · games you finish show up here";
-  const moves = stats.moves === 1 ? "1 move" : `${stats.moves} moves`;
-  return `${stats.count} ${stats.count === 1 ? "game" : "games"} · ${moves} in total`;
+  // the total is counted in move numbers, so a game's length reads the way its
+  // score sheet does: 1. e4 e5 is one move, not two. each game is rounded up on
+  // its own, because a game that ends on white's move really did reach that
+  // move number.
+  const moves = games.value.reduce((sum, game) => sum + Math.ceil((game.moves?.length || 0) / 2), 0);
+  const count = moves === 1 ? "1 move" : `${moves} moves`;
+  return `${stats.count} ${stats.count === 1 ? "game" : "games"} · ${count} in total`;
 });
 
 const replay = computed(() => {
@@ -233,6 +254,10 @@ const replay = computed(() => {
 });
 const lastPly = computed(() => (replay.value ? replay.value.positions.length - 1 : 0));
 const position = computed(() => replay.value?.positions[ply.value] || replay.value?.positions[0] || null);
+// the score sheet: one row per move number, so a move number counts a pair of
+// plies and never a single one. clicking a move steps to that ply, because the
+// board can only show one position.
+const moveRows = computed(() => rowsFor(replay.value?.history || []));
 
 const squares = computed(() => {
   const pos = position.value;
@@ -262,7 +287,7 @@ const statusLine = computed(() => {
   if (!replay.value) return "";
   if (!ply.value) return "the opening position · step forward to follow the game";
   if (ply.value >= lastPly.value) return "the final position";
-  return `after move ${ply.value} of ${lastPly.value}`;
+  return `after move ${moveNumber(ply.value)} of ${moveNumber(lastPly.value)}`;
 });
 
 function squareClasses(square) {
@@ -743,12 +768,25 @@ button.inline {
   list-style: none;
 }
 
+/* one row per move number, so white's move and black's reply sit together */
+.move-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
 .move-list button {
-  width: 100%;
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
   border-color: transparent;
   background: transparent;
   color: #aaa;
   text-align: left;
+}
+
+.move-list button.reply {
+  color: #777;
 }
 
 .move-list button:hover {
@@ -763,9 +801,11 @@ button.inline {
 }
 
 .move-list .num {
-  display: inline-block;
-  min-width: 26px;
+  flex: none;
+  min-width: 22px;
   color: #666;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .coach-actions {

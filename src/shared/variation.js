@@ -87,6 +87,42 @@ export function variationLength(line, basePly = 0) {
 }
 
 // ---------------------------------------------------------------------------
+// counting moves the way a player does
+
+// A move number counts a pair of plies, never a single one: white's first move
+// and black's reply are both move 1, so the board can say "move 3" and mean
+// 3. e4 e5, not the third single move. `ply` is how many single moves have been
+// played, so the move on screen is the one that ply was played in.
+export function moveNumber(ply) {
+  return Math.max(0, Math.ceil((Number(ply) || 0) / 2));
+}
+
+// the move list as a score sheet reads it: one row per move number, white's
+// move beside black's reply, so "1. e4 e5" is one row and not two rows
+// numbered 1 and 2. a line that starts on black's move has a row with no white
+// move in it, which is exactly how a continuation is written. an entry with no
+// notation at all is left out rather than shown as an empty button.
+export function moveRows(history, { startPly = 0 } = {}) {
+  const list = Array.isArray(history) ? history : [];
+  const from = Math.max(0, Math.floor(Number(startPly) || 0));
+  const rows = [];
+  for (let index = from; index < list.length; index += 1) {
+    const ply = index + 1;
+    const number = moveNumber(ply);
+    let row = rows[rows.length - 1];
+    if (!row || row.n !== number) {
+      row = { n: number, w: null, b: null };
+      rows.push(row);
+    }
+    const text = list[index]?.text || "";
+    const entry = text ? { ply, text } : null;
+    if (index % 2 === 0) row.w = entry;
+    else row.b = entry;
+  }
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
 // writing a game out
 
 const SITE = "eireq.github.io";
@@ -132,16 +168,16 @@ export function pgnTags({ event = "casual game", white = "white", black = "black
 }
 
 // the moves numbered in pairs, with a black move that is missing simply left
-// out rather than padded with a placeholder
+// out rather than padded with a placeholder. this is pgn's own shape: "1. e4
+// e5 2. Nf3", where the reply shares its move number instead of taking a new
+// one, and a continuation that starts on black's move writes "1... e5".
 export function pgnMoves(history, { startPly = 0 } = {}) {
-  const list = Array.isArray(history) ? history : [];
   const parts = [];
-  for (let index = startPly; index < list.length; index += 1) {
-    const white = index % 2 === 0;
-    const number = Math.floor(index / 2) + 1;
-    const text = list[index]?.text || "";
-    if (!text) continue;
-    parts.push(white ? `${number}. ${text}` : `${number}... ${text}`);
+  for (const row of moveRows(history, { startPly })) {
+    if (!row.w?.text && !row.b?.text) continue;
+    if (row.w?.text) parts.push(`${row.n}. ${row.w.text}`);
+    else parts.push(`${row.n}...`);
+    if (row.b?.text) parts.push(row.b.text);
   }
   return parts.join(" ");
 }
