@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "kerf",
+        to: "/games/kerf",
+        text: "scores that wait for the connection. a run finished offline is written down on the device instead of being thrown away, and the result screen says plainly whether the score is on the board, still waiting, or was refused — no run ever pretends it landed. the queue survives a reload, a closed tab, and a restart, goes up in the order the runs were played as soon as you are online again, and a resend cannot turn one run into two rows. anything left waiting shows on the menu with a send now button, and a run older than a week is dropped rather than posted to a board it no longer belongs on.",
+      },
+      {
         label: "eirchess",
         to: "/eirchess",
         text: "clocks with increments, and a clock for every game. a time control is now a base and an increment — 5|2 is five minutes each with two seconds added to your clock every move — and the setup box offers bullet, blitz, rapid, no clock, or a custom pair of your own, up to 90 minutes and a 60-second increment, with a line saying what the pair means before you start. the same choice is offered for two-player and practice games, not only rooms: a local game clocks both sides, undoing a move gives its time back, a review shows the clocks as they stood at the move on screen, and running out of time ends the game there instead of on the next click. under ten seconds a clock counts down in tenths, and the plate of the player to move turns red under twenty.",

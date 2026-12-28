@@ -28,8 +28,8 @@
           <p class="hint">{{ meta.hint }}</p>
           <p class="saved-name">{{ t("run.player") }}: {{ playerName }}</p>
           <p v-if="menuBest" class="saved-name">{{ t("run.best") }}: {{ format(menuBest) }}</p>
-          <p v-if="pendingCount" class="pending-line">
-            {{ pendingCount }} {{ t("run.pending") }}
+          <p v-if="pendingList.length" class="pending-line">
+            {{ pendingSummary }}
             <button type="button" @click="openPending">{{ t("run.sendNow") }}</button>
           </p>
           <p class="hint">
@@ -97,8 +97,8 @@
             <button v-if="kind === 'kerf'" type="button" @click="openAchievements">
               {{ t("run.achievements") }}
             </button>
-            <button v-if="pendingCount" type="button" @click="openPending">
-              {{ t("run.pending") }} ({{ pendingCount }})
+            <button v-if="pendingList.length" type="button" @click="openPending">
+              {{ t("run.pending") }} ({{ pendingList.length }})
             </button>
           </div>
         </div>
@@ -386,6 +386,16 @@ const pendingCount = computed(
   () => pendingList.value.filter((item) => item.status !== "rejected").length,
 );
 
+const pendingSummary = computed(() => {
+  const waiting = pendingCount.value;
+  const rejected = pendingList.value.length - waiting;
+  if (waiting && rejected) {
+    return `${waiting} ${t("run.pending")}, ${rejected} ${t("run.stateRejected")}`;
+  }
+  if (waiting) return `${waiting} ${t("run.pending")}`;
+  return `${rejected} ${t("run.stateRejected")}`;
+});
+
 const submitLine = computed(() => {
   const current = submitState.value;
   if (!current.state) return "";
@@ -398,11 +408,17 @@ const submitLine = computed(() => {
   return "";
 });
 
+// the queue holds both games, so a queued roof run shows its own mode name
+// even when it is listed from kerf
 function modeLabel(game) {
-  const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
-  const score = kind.value === "roof" ? roofScoreGame : kerfScoreGame;
-  const mode = list.find((item) => score(item.id) === game);
-  return mode ? t(`run.modes.${mode.id}`) : game;
+  for (const list of [
+    { modes: CAVE_MODES, score: kerfScoreGame },
+    { modes: ROOF_MODES, score: roofScoreGame },
+  ]) {
+    const mode = list.modes.find((item) => list.score(item.id) === game);
+    if (mode) return t(`run.modes.${mode.id}`);
+  }
+  return game;
 }
 
 function pendingState(item) {
@@ -537,7 +553,7 @@ function finish(run) {
   // the run is written down before anything is sent, so a reload on the result
   // screen keeps it, and an offline finish is queued instead of lost
   currentEntryId = enqueue(run);
-  if (!askName.value) submit(run);
+  if (!askName.value) submit();
   else nextTick(() => nameInput.value?.focus());
 }
 
@@ -579,6 +595,12 @@ async function submit() {
 // flushed. if the flush fails the entry stays, so a reload does not lose it
 async function sendQueue() {
   if (syncing) return;
+  // a known-offline browser is not asked to try: the entry waits for the
+  // online event instead of sitting on a request that will time out
+  if (!online.value) {
+    if (result.value) submitState.value = { state: "queued", error: "" };
+    return;
+  }
   syncing = true;
   try {
     const report = await flushPending({ list: pendingList.value });
@@ -643,7 +665,7 @@ function dropPending(id) {
 
 function retryPending() {
   pendingStatus.value = t("run.sending");
-  sendQueue(null).then(() => {
+  sendQueue().then(() => {
     pendingStatus.value = pendingList.value.length ? t("run.stillQueued") : t("run.allSent");
   });
 }
@@ -651,9 +673,10 @@ function retryPending() {
 function openPending() {
   if (screen.value !== "pending") pendingFrom.value = screen.value;
   screen.value = "pending";
-  pendingStatus.value = pendingList.value.length
-    ? `${summarize(pendingList.value).waiting} ${t("run.waitingToSend")}`
-    : t("run.nothingQueued");
+  const { waiting, rejected, total } = summarize(pendingList.value);
+  if (!total) pendingStatus.value = t("run.nothingQueued");
+  else if (waiting) pendingStatus.value = `${waiting} ${t("run.waitingToSend")}`;
+  else pendingStatus.value = `${rejected} ${t("run.stateRejected")}`;
 }
 
 function closePending() {
@@ -666,7 +689,7 @@ function saveScore() {
   askName.value = false;
   refreshName();
   if (currentEntryId) pendingList.value = renameQueued(pendingList.value, currentEntryId, racingPlayerName());
-  if (result.value) submit(result.value);
+  if (result.value) submit();
 }
 
 function openName() {
@@ -854,7 +877,7 @@ function onOnline() {
   online.value = true;
   // the connection came back: send what is waiting, and refresh a board that
   // was opened while offline
-  if (pendingList.value.length) sendQueue(null);
+  if (pendingList.value.length) sendQueue();
   if (screen.value === "board") openBoard(period.value);
   if (screen.value === "compare") openCompare(period.value);
 }
@@ -889,12 +912,13 @@ onMounted(() => {
   document.body.classList.add("run-page");
   achievementSave.value = loadCaveAchievements();
   online.value = typeof navigator === "undefined" ? true : navigator.onLine !== false;
-  pendingList.value = readPending().filter((entry) => !isExpired(entry));
+  // a run too old to send is dropped here rather than offered on the panel
+  pendingList.value = writePending(readPending().filter((entry) => !isExpired(entry)));
   refreshName();
   bind();
   applyLaunchQuery();
   // a queue left over from a previous visit goes out as soon as the page opens
-  if (pendingList.value.length && online.value) sendQueue(null);
+  if (pendingList.value.length && online.value) sendQueue();
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerdown", onPointerDown);
