@@ -23,6 +23,7 @@ const PAGES = new Set([
   "/games/go",
   "/games/hexo",
   "/games/otrio",
+  "/games/hexchess",
   "/flagdb/weeks",
   "/compare",
   "/saves",

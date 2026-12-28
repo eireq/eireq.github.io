@@ -1,8 +1,8 @@
 # Issue priorities
 
-A proposed ordering of the 29 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 29 open, matching this list; #49 landed in `736b914` and was closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 28 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 28 open, matching this list; #49 landed in `736b914` and #50 in `abee062`, both closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
-Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next.
+Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next. #50 was claimed and landed after this ranking, so P1 is down to #55.
 
 ## How to claim an issue
 
@@ -12,6 +12,7 @@ Claiming means deleting the issue's line from this file and committing that remo
 
 Done and closed:
 
+- **#50** hex chess and eirchess pgn export and analysis board — `abee062`. `src/shared/variation.js` holds the engine-blind line (a variation keeps its own positions, refuses a move the engine does not allow, and truncates forward when appended in the middle) and the pgn writer (tags, quote escaping, seven tags plus `Variant`, paired numbering, 80-column body). Each engine is described in four verbs in its own `engine.js`. Both views branch a line off the move on screen, play into the line instead of the game, count depth from the branch point, stop undoing there, and announce themselves in a strip with "back to the game"; `copy pgn` exports the game, not the line. 20 tests in `tests/shared/variation.test.js`, 26 browser checks over the two real pages.
 - **#83** eirchess mobile board and touch controls — action tray, orientation toggle, `tests/eirchess/mobile.test.js`.
 - **#82** eirchess local game history and replay — `history.js`, `History.vue`, "recent games" in the view.
 - **#81** eirchess post-game result panel — `result.js` plus the result card with rematch/review/copy.

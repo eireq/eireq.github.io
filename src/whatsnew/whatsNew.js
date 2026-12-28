@@ -5,6 +5,16 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "hex chess",
+        to: "/games/hexchess",
+        text: "a board to try things on, and a way to keep the game. analyse opens a line of its own from the move on screen — play anything, undo back to where you branched, and step away freely, because the real game never moves while you do; a strip says how deep the line is and back to the game puts the board where it was. copy pgn writes the whole game out with its tags and the Gliński variant named, ready to paste into anything that reads pgn.",
+      },
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "the same two things. analyse branches a line off any move in the list, and a variation plays and undoes without touching the game, with the plate and material read off the line you are looking at. copy pgn exports the game with both names, the result, and the variant, from the panel or straight off the result card.",
+      },
+      {
         label: "otrio",
         to: "/games/otrio",
         text: "a share link, so two phones can play. make a link opens a five-letter room and the invite copies a url that puts the other person on player 2; typing a code in works too, and a link without a seat watches instead. every move, undo, and new game goes across, the turn is locked to whoever holds it, and the board is remembered on the device so a reload shows it before the broker answers. a late joiner sees the position that already exists rather than an empty board.",
