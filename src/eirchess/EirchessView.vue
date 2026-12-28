@@ -1,6 +1,61 @@
 <template>
   <div ref="shell" class="eir-game" :class="{ screen: full.active }">
-    <aside class="panel">
+    <!-- one live region for every layout: the phone bar and the panel each show
+         the status visually, but only this announces it -->
+    <p class="sr-status" aria-live="polite">{{ statusText }}</p>
+
+    <!-- phone strip: the one line of status a small screen has room for -->
+    <div class="phone-bar">
+      <button
+        v-if="!onlineMode"
+        type="button"
+        class="phone-step"
+        aria-label="previous move"
+        :disabled="cursor === 0"
+        @click="step(-1)"
+      >
+        ‹
+      </button>
+      <span class="phone-status" aria-hidden="true">{{ statusText }}</span>
+      <span v-if="onlineMode && online.state.tc !== 'none'" class="phone-clocks">
+        <b :class="{ low: online.state.times.w < 20000 }">
+          <i aria-hidden="true">w</i>{{ formatClock(online.state.times.w) }}
+        </b>
+        <b :class="{ low: online.state.times.b < 20000 }">
+          <i aria-hidden="true">b</i>{{ formatClock(online.state.times.b) }}
+        </b>
+      </span>
+      <button
+        v-if="!onlineMode"
+        type="button"
+        class="phone-step"
+        aria-label="next move"
+        :disabled="atEnd"
+        @click="step(1)"
+      >
+        ›
+      </button>
+      <button
+        type="button"
+        class="phone-menu"
+        :aria-expanded="sheetOpen"
+        aria-controls="eir-panel"
+        @click="sheetOpen = !sheetOpen"
+      >
+        {{ sheetOpen ? "close" : "menu" }}
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="sheet-scrim"
+      :class="{ show: sheetOpen }"
+      aria-label="close the game menu"
+      tabindex="-1"
+      @click="sheetOpen = false"
+    ></button>
+
+    <aside id="eir-panel" class="panel" :class="{ open: sheetOpen }">
       <header class="top">
         <div>
           <h1>eirchess</h1>
@@ -10,7 +65,7 @@
       </header>
 
       <p class="readout" :class="{ dim: !selected }">{{ selected || "—" }}</p>
-      <p class="status" :class="{ over }" aria-live="polite">{{ statusText }}</p>
+      <p class="status" :class="{ over }" aria-hidden="true">{{ statusText }}</p>
 
       <div class="plates">
         <div
@@ -49,48 +104,12 @@
 
       <div class="actions">
         <button type="button" @click="beginSetup">new game</button>
-        <button v-if="!onlineMode" type="button" :disabled="!canUndo" @click="undo">undo</button>
-        <button type="button" @click="flipped = !flipped">flip board</button>
         <button type="button" :aria-pressed="showLabels" @click="showLabels = !showLabels">
           {{ showLabels ? "hide names" : "piece names" }}
         </button>
         <button type="button" class="image-toggle" :aria-pressed="imageMode" @click="toggleImageMode">
           {{ imageMode ? "drawn pieces" : "image pieces (beta)" }}
         </button>
-        <button type="button" @click="showRules = !showRules">
-          {{ showRules ? "hide rules" : "rules" }}
-        </button>
-        <button type="button" class="learn-open" @click="setLearn('1')">learn pieces</button>
-        <template v-if="onlineMode && !over && online.state.seat">
-          <button
-            v-if="!drawOfferedByThem"
-            type="button"
-            :disabled="online.state.drawOffer === online.state.seat"
-            @click="offerDraw"
-          >
-            {{ online.state.drawOffer === online.state.seat ? "draw offered…" : "offer draw" }}
-          </button>
-          <template v-else>
-            <button type="button" class="accept" @click="acceptDraw">accept draw</button>
-            <button type="button" @click="declineDraw">no draw</button>
-          </template>
-        </template>
-        <template v-if="onlineMode && over">
-          <template v-if="rematchOfferedByThem">
-            <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
-            <button type="button" @click="declineRematch">no rematch</button>
-          </template>
-          <button
-            v-else
-            type="button"
-            class="rematch"
-            :disabled="online.state.rematchOffer === online.state.seat"
-            @click="rematch"
-          >
-            {{ online.state.rematchOffer === online.state.seat ? "rematch offered…" : "rematch" }}
-          </button>
-        </template>
-        <button type="button" :disabled="!canResign" @click="resign">give up</button>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
       </div>
 
@@ -209,6 +228,70 @@
           </div>
         </div>
       </div>
+
+      <!-- action tray: everything a game needs, reachable with a thumb -->
+      <div class="tray" role="toolbar" aria-label="game actions">
+        <button v-if="!onlineMode" type="button" :disabled="!canUndo" @click="undo">
+          <span aria-hidden="true">↶</span> undo
+        </button>
+        <button type="button" :aria-pressed="flipped" @click="flipped = !flipped">
+          <span aria-hidden="true">⇅</span> flip
+        </button>
+        <button type="button" :aria-pressed="showRules" @click="toggleRules">
+          <span aria-hidden="true">?</span> rules
+        </button>
+        <button type="button" @click="setLearn('1')">
+          <span aria-hidden="true">◈</span> learn
+        </button>
+        <template v-if="onlineMode && !over && online.state.seat">
+          <button
+            v-if="!drawOfferedByThem"
+            type="button"
+            :disabled="online.state.drawOffer === online.state.seat"
+            @click="offerDraw"
+          >
+            <span aria-hidden="true">½</span>
+            {{ online.state.drawOffer === online.state.seat ? "offered…" : "draw" }}
+          </button>
+          <template v-else>
+            <button type="button" class="accept" @click="acceptDraw">accept draw</button>
+            <button type="button" @click="declineDraw">no draw</button>
+          </template>
+        </template>
+        <template v-if="onlineMode && over">
+          <template v-if="rematchOfferedByThem">
+            <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
+            <button type="button" @click="declineRematch">no rematch</button>
+          </template>
+          <button
+            v-else
+            type="button"
+            class="rematch"
+            :disabled="online.state.rematchOffer === online.state.seat"
+            @click="rematch"
+          >
+            {{ online.state.rematchOffer === online.state.seat ? "offered…" : "rematch" }}
+          </button>
+        </template>
+        <button type="button" class="give-up" :disabled="!canResign" @click="resign">
+          <span aria-hidden="true">⚑</span> resign
+        </button>
+      </div>
+
+      <!-- phone move strip: the history, without folding the board away -->
+      <ol v-if="history.length" ref="stripEl" class="move-strip" aria-label="moves">
+        <li v-for="(record, index) in history" :key="index">
+          <button
+            type="button"
+            :class="{ on: cursor === index + 1 }"
+            :aria-label="`move ${index + 1}, ${record.text}`"
+            @click="viewMove(index + 1)"
+          >
+            <span class="num">{{ index + 1 }}</span>{{ record.text }}
+          </button>
+        </li>
+      </ol>
+
       <div class="board-notes">
         <p class="board-note">
           {{ boardNote }}
@@ -389,11 +472,40 @@ const rulebook = ref(rulebookFormat(route.query.rules));
 const learnLesson = ref(learnFromQuery(route.query.learn));
 const learn = ref(Boolean(learnLesson.value));
 
+// the rules text lives in the panel. in the phone landscape layout that panel
+// is a closed sheet, so opening the rules has to open it too, and in portrait
+// the panel sits below the board, so the rules need scrolling into view.
+function toggleRules() {
+  const next = !showRules.value;
+  showRules.value = next;
+  if (!next) return;
+  const panel = document.getElementById("eir-panel");
+  if (window.matchMedia?.("(max-height: 560px) and (orientation: landscape)").matches) {
+    sheetOpen.value = true;
+  } else if (window.matchMedia?.("(max-width: 760px)").matches) {
+    nextTick(() => panel?.querySelector(".rules")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  }
+}
+
 // the open-challenge list is only worth a subscription while it is on screen
 watch(showSetup, (open) => {
   if (open) online.openLobby();
   else online.closeLobby();
 });
+
+// on a phone the panel is a sheet: close it as soon as it opens one of the
+// full-screen views, and let Escape drop it like any other overlay
+watch([showSetup, learn, rulebook], ([setup, lesson, book]) => {
+  if (setup || lesson || book) sheetOpen.value = false;
+});
+
+// rotating the phone from portrait to landscape turns the docked panel into a
+// sheet, and back again: never leave the sheet open behind a wide layout
+const sheetQuery = window.matchMedia?.("(max-height: 560px) and (orientation: landscape)");
+function closeSheetWhenDocked(event) {
+  if (!event.matches) sheetOpen.value = false;
+}
+sheetQuery?.addEventListener?.("change", closeSheetWhenDocked);
 
 watch(
   () => route.query.rules,
@@ -440,6 +552,10 @@ function setRulebook(format) {
 }
 const showLabels = ref(false);
 
+// the phone layout shows the board first and keeps everything else in a
+// sheet behind a menu button, so the board never gets squeezed off screen
+const sheetOpen = ref(false);
+
 // image pieces (beta): off until the visitor asks for it, then remembered
 function toggleImageMode() {
   setImageMode(!imageMode.value);
@@ -483,6 +599,7 @@ const pendingPromotion = ref(null);
 const resigned = ref(null);
 const thinking = ref(false);
 const listEl = ref(null);
+const stripEl = ref(null);
 const mode = ref("hotseat");
 const human = ref("w");
 const draft = reactive({ mode: "hotseat", human: "w", tc: "none" });
@@ -773,14 +890,20 @@ function clickSquare(square) {
       : null;
 }
 
+// both history views (the panel list and the phone strip) follow the game
+function keepHistoryVisible() {
+  nextTick(() => {
+    if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
+    if (stripEl.value) stripEl.value.scrollLeft = stripEl.value.scrollWidth;
+  });
+}
+
 function commitMove(move) {
   if (onlineMode.value) {
     online.play(move);
     selected.value = null;
     pendingPromotion.value = null;
-    nextTick(() => {
-      if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
-    });
+    keepHistoryVisible();
     return;
   }
   const before = position.value;
@@ -800,9 +923,7 @@ function commitMove(move) {
   pendingPromotion.value = null;
   resigned.value = null;
   queueBot();
-  nextTick(() => {
-    if (listEl.value) listEl.value.scrollTop = listEl.value.scrollHeight;
-  });
+  keepHistoryVisible();
 }
 
 function choosePromotion(kind) {
@@ -1113,13 +1234,22 @@ function onKey(event) {
     step(1);
   } else if (event.key === "Escape") {
     pendingPromotion.value = null;
+    if (sheetOpen.value) {
+      sheetOpen.value = false;
+      return;
+    }
     closeSetup();
   }
 }
 
+// a drag on the board must never turn into a page scroll or a pull-to-refresh,
+// which is what used to eat the first half of a touch move. css does the work
+// (touch-action on .board) because cancelling touchstart also cancels the tap
+// that picks a piece up.
 window.addEventListener("keydown", onKey);
 onUnmounted(() => {
   window.removeEventListener("keydown", onKey);
+  sheetQuery?.removeEventListener?.("change", closeSheetWhenDocked);
   cancelBot();
   online.closeLobby();
   online.leave();
@@ -1286,7 +1416,7 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .board-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
   gap: 10px;
   min-width: 0;
@@ -1311,7 +1441,7 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
   width: min(100cqw, calc(100cqh * 1.2), 1040px);
   aspect-ratio: 1.2;
 }
-.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); width: 100%; height: 100%; border: 1px solid #555; }
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); width: 100%; height: 100%; border: 1px solid #555; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: #343434; color: #fff; }
 .square.light { background: #c9c9c9; color: #111; }
 .square:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #8fbd83; }
@@ -1374,6 +1504,50 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 }
 .image-note button:hover { border: 0; color: #fff; }
 
+/* action tray: sits under the board on every screen size, so the moves a game
+   actually needs are one thumb-reach from the pieces */
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 1040px;
+}
+.tray button {
+  flex: 0 1 auto;
+  min-width: 92px;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.tray button span { color: #888; }
+.tray button[aria-pressed="true"] span { color: #fff; }
+.tray .give-up { color: #c99; }
+.tray .accept { border-color: #ddd; color: #fff; }
+
+/* the horizontal move strip is phone-only: on a wide screen the panel list
+   already shows the history beside the board */
+.move-strip { display: none; }
+
+/* the phone bar only exists in the phone layout */
+.phone-bar { display: none; }
+/* the scrim only exists while the phone sheet is open */
+.sheet-scrim { display: none; }
+/* the one announcement of game state, for screen readers on every layout */
+.sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .setup-shade { position: absolute; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: #000b; }
 .setup-pop { width: min(100%, 430px); padding: 16px; border: 1px solid #555; background: #080808; box-shadow: 0 18px 80px #000; }
 .pop-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; font-size: 18px; }
@@ -1417,25 +1591,198 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .challenge-meta { flex: none; color: #888; font-size: 11px; }
 .challenge:hover .challenge-meta { color: #bbb; }
 
-@media (max-width: 760px) {
-  .eir-game { height: auto; min-height: 100dvh; grid-template-columns: 1fr; overflow: visible; }
-  .board-area { grid-row: 1; grid-template-rows: auto auto; padding: 13px 3px 8px; overflow: visible; }
-  .board-stage { height: auto; container-type: normal; }
-  .board-frame { width: min(100%, calc((100dvh - 370px) * 1.2), 960px); min-width: min(100%, 280px); }
+@media (max-width: 760px), (max-width: 1040px) and (max-height: 560px) and (orientation: landscape) {
+  /* the phone layout is board-first: one status strip, the board, a thumb
+     tray, and the panel scrolling underneath. the page itself never scrolls,
+     so a drag on the board can never turn into a page scroll. */
+  .eir-game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .phone-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 4px 6px 4px 10px;
+    border-bottom: 1px solid #222;
+    background: #050505;
+  }
+  .phone-status {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #ccc;
+    font-size: 12px;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .phone-clocks { display: flex; flex: none; gap: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .phone-clocks b { display: inline-flex; gap: 2px; font-weight: 700; }
+  .phone-clocks i { color: #777; font-style: normal; font-size: 9px; text-transform: uppercase; }
+  .phone-clocks b.low { color: #e66; }
+  .phone-clocks b.low i { color: #a55; }
+  .phone-step, .phone-menu {
+    flex: none;
+    min-width: 40px;
+    min-height: 32px;
+    padding: 2px 8px;
+    font-size: 13px;
+    touch-action: manipulation;
+  }
+  /* in portrait the panel is docked under the board, so nothing needs opening */
+  .phone-menu { display: none; border-color: #666; color: #fff; }
+
+  .board-area {
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: "stage" "strip" "tray" "notes";
+    gap: 6px;
+    padding: 6px 4px 6px;
+    overflow: hidden;
+  }
+  .board-stage { grid-area: stage; height: auto; min-height: 0; container-type: normal; }
+  .board-frame {
+    width: min(100%, calc((100dvh - 230px) * 1.2));
+    min-width: min(100%, 280px);
+  }
+  .board-notes { grid-area: notes; margin-top: 0; max-height: 3.2em; }
   .board-note { font-size: 11px; }
-  .board-notes { margin-top: 7px; }
-  .panel { grid-row: 2; border-top: 1px solid #222; border-right: 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); }
-  .moves { max-height: 190px; }
-  .rules { max-height: none; }
+
+  /* one scrolling row of moves: the board keeps its full size and the current
+     move is the only thing allowed to widen the strip */
+  .move-strip {
+    display: flex;
+    grid-area: strip;
+    gap: 4px;
+    margin: 0;
+    padding: 0 0 1px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    list-style: none;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+  .move-strip li { flex: none; scroll-snap-align: center; }
+  .move-strip button {
+    min-height: 32px;
+    padding: 3px 8px;
+    border: 1px solid #2a2a2a;
+    color: #999;
+    font-size: 11px;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .move-strip button.on { border-color: #ddd; color: #fff; }
+  .move-strip .num { margin-right: 4px; color: #555; font-size: 10px; }
+
+  .tray {
+    grid-area: tray;
+    gap: 4px;
+    max-width: none;
+  }
+  .tray button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+  }
+
+  /* the panel scrolls under the board instead of pushing it around */
+  .panel {
+    grid-row: 3;
+    overflow: auto;
+    padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+    border-top: 1px solid #222;
+    border-right: 0;
+    overscroll-behavior: contain;
+  }
+  .moves { max-height: 200px; }
+  /* the panel is a flex column in a fixed-height row, so a scrollable child
+     shrinks to nothing unless it is told not to */
+  .rules { flex: none; max-height: none; }
+  .promote { flex: none; }
+  .plates, .room-bar, .watchers, .actions, .moves-head, .chat, .notation-note { flex: none; }
   .coordinate.rank { top: 2px; left: 2px; }
   .coordinate.file { right: 2px; bottom: 2px; }
 }
 
+/* a phone held sideways has more height pressure than width: there the panel
+   folds into a sheet and the tray moves beside the board */
+@media (max-width: 1040px) and (max-height: 560px) and (orientation: landscape) {
+  .eir-game { grid-template-rows: auto minmax(0, 1fr); }
+  .board-area {
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: "stage tray" "strip strip" "notes notes";
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .board-stage { grid-area: stage; height: 100%; container-type: size; }
+  .board-frame { width: min(100cqw, calc(100cqh * 1.2)); min-width: 0; }
+  .tray {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-self: center;
+    width: 76px;
+    max-width: 76px;
+    gap: 4px;
+  }
+  .tray button { flex: 0 0 auto; width: 100%; min-height: 34px; padding: 3px 4px; }
+  /* the status line already sits in the phone bar up top, so the note row under
+     the board is just costing the board height here */
+  .board-notes { display: none; }
+  .move-strip { min-height: 28px; }
+  .move-strip button { min-height: 26px; padding: 2px 7px; font-size: 10px; }
+  .phone-bar { min-height: 32px; }
+  .phone-status { font-size: 11px; }
+  .phone-menu { display: block; }
+
+  /* the panel is a bottom sheet here: hidden until the menu button asks */
+  .panel {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    max-height: 82dvh;
+    overflow: auto;
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+    border-top: 1px solid #555;
+    background: #080808;
+    box-shadow: 0 -18px 60px #000c;
+    visibility: hidden;
+    transform: translateY(102%);
+    transition: transform .18s ease, visibility .18s;
+  }
+  .panel.open { visibility: visible; transform: none; }
+  .sheet-scrim {
+    position: fixed;
+    z-index: 25;
+    inset: 0;
+    display: none;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: #000a;
+  }
+  .sheet-scrim.show { display: block; }
+  .setup-shade { position: fixed; z-index: 40; }
+}
+
 @media (max-width: 370px) {
-  .board-frame { width: 98vw; min-width: 0; }
   h1 { font-size: 29px; }
   .actions { gap: 4px; }
   .actions button { font-size: 11px; }
+  .tray button { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

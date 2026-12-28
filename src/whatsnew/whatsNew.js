@@ -2,6 +2,16 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-28",
+    items: [
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "play it on a phone. the board fills the screen, a thumb tray under it carries undo, flip, rules, learn, draw, and resign, and one sideways row of moves keeps the history within reach. a drag never scrolls the page, and held sideways the panel folds into a menu sheet so the board keeps its full height.",
+      },
+    ],
+  },
+  {
     date: "2026-12-21",
     items: [
       {
