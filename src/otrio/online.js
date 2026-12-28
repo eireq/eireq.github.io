@@ -30,7 +30,6 @@ export function useOtrioOnline() {
     version: 0,
     held: false,
     peers: {},
-    players: 2,
   });
 
   let unsub = null;
@@ -101,7 +100,6 @@ export function useOtrioOnline() {
     state.epoch = note.epoch || state.epoch;
     state.version = note.version;
     state.held = true;
-    state.players = game.players;
     latest = game;
     writeRoom(state.code, game, note.version, state.epoch);
     if (onRemote) onRemote(game);
@@ -150,7 +148,6 @@ export function useOtrioOnline() {
     if (saved) {
       state.version = saved.version;
       state.epoch = Math.max(1, saved.epoch || 1);
-      state.players = saved.players;
       state.held = true;
       latest = saved.game;
       if (onRemote) onRemote(saved.game);
