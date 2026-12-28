@@ -116,7 +116,10 @@ export function parseRssItems(xml, { source = "rss", limit = 40 } = {}) {
     items.push({
       title: cleanTitle,
       summary: stripTags(description).slice(0, 240),
-      link: String(link).trim(),
+      // the hindu and hindustan times wrap the link in CDATA too, so the raw
+      // "<![CDATA[https://...]]>" was becoming the href and every one of their
+      // headlines linked nowhere
+      link: stripCdata(link).trim(),
       source,
       time: Number.isNaN(time) ? null : new Date(time).toISOString(),
     });

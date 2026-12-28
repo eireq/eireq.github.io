@@ -279,6 +279,24 @@ test("a CDATA-wrapped pubDate still yields a date", () => {
   assert.equal(items[0].time, new Date("2026-12-28T22:35:32+05:30").toISOString());
 });
 
+test("a CDATA-wrapped link does not become the href", () => {
+  // the same feeds wrap <link> too, so the page was rendering
+  // href="<![CDATA[https://...]]>" and every headline linked nowhere
+  const xml = `<rss><channel><item>
+    <title>Putin admits responsibility for missile entering Finland</title>
+    <link><![CDATA[https://www.hindustantimes.com/world-news/story-101798484269399.html]]></link>
+    <pubDate><![CDATA[Tue, 29 Dec 2026 00:27:48 +0530]]></pubDate>
+  </item></channel></rss>`;
+
+  const items = parseRssItems(xml, { source: "hindustan times" });
+  assert.equal(items.length, 1);
+  assert.equal(
+    items[0].link,
+    "https://www.hindustantimes.com/world-news/story-101798484269399.html",
+  );
+  assert.ok(!items[0].link.includes("CDATA"), items[0].link);
+});
+
 test("duplicate headlines from two feeds collapse into one", () => {
   const feed = buildFeed({
     snapshot: [{ title: "NATO sends troops", source: "a", time: "2026-12-28T09:00:00Z" }],
