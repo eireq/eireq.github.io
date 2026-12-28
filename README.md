@@ -114,7 +114,9 @@ endless 4-lane dodging on a canvas. arrows or A/D to switch lanes, `p` to pause,
 
 ### Otrio
 
-pass-and-play. each of the nine circles holds a small, medium, and large ring. you win with three of one size in a line, small-medium-large along a line, or all three sizes stacked in one circle. with two players, each takes two opposite colors. with three, one color sits out.
+pass-and-play, or two screens over a link. each of the nine circles holds a small, medium, and large ring. you win with three of one size in a line, small-medium-large along a line, or all three sizes stacked in one circle. with two players, each takes two opposite colors. with three, one color sits out.
+
+**make a link** opens a room and gives you a five-letter code; the invite copies a url like `/games/otrio?p=abcde&s=1`. the opener is player 1 and the link hands out player 2, and typing a code into the box joins as player 2 as well. the seat buttons switch which player this browser is, or set it to watch. the room talks over the same public MQTT broker Eirchess uses (`src/shared/mqtt.js`), with no server in the middle, so it works on a static host; the code is the only secret, so anyone holding it can walk in or watch. every move, undo, and new game publishes the whole position as one retained message, and a browser only takes a snapshot newer than its own, so a dropped message is repaired by the next one and a late joiner sees the board that already exists. the room is remembered in `localStorage`, so a reload shows the board before the broker answers.
 
 ### HeXO
 

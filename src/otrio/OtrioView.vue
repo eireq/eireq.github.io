@@ -106,6 +106,57 @@
           </div>
         </div>
 
+        <div v-if="!inRoom" class="group">
+          <span>{{ t("otrio.linkLabel") }}</span>
+          <div class="choice">
+            <button type="button" @click="openRoom">{{ t("otrio.newLink") }}</button>
+            <input
+              v-model="codeDraft"
+              class="code"
+              type="text"
+              inputmode="latin"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="5"
+              :placeholder="t('otrio.roomCode')"
+              :aria-label="t('otrio.roomCode')"
+              @keydown.enter="joinRoom"
+            />
+            <button type="button" :disabled="!codeReady" @click="joinRoom">
+              {{ t("otrio.join") }}
+            </button>
+          </div>
+        </div>
+
+        <div v-else class="group">
+          <span>{{ t("otrio.linkLabel") }}</span>
+          <div class="choice">
+            <button type="button" class="solid" @click="copyInvite">
+              {{ copied ? t("play.copied") : t("play.invite") }}
+            </button>
+            <button type="button" @click="leaveRoom">{{ t("otrio.leave") }}</button>
+          </div>
+        </div>
+
+        <div v-if="inRoom" class="group">
+          <span>{{ t("otrio.yourSeat") }}</span>
+          <div class="choice" role="group" :aria-label="t('otrio.yourSeat')">
+            <button
+              v-for="index in game.players"
+              :key="index"
+              type="button"
+              :aria-pressed="mySeat === index - 1"
+              @click="setSeat(index - 1)"
+            >
+              {{ t("play.player") }} {{ index }}
+            </button>
+            <button type="button" :aria-pressed="mySeat === null" @click="setSeat(null)">
+              {{ t("otrio.watch") }}
+            </button>
+          </div>
+        </div>
+
         <div class="choice actions">
           <button type="button" class="solid" @click="restart">{{ t("play.newGame") }}</button>
           <button type="button" :disabled="!game.history.length" @click="onUndo">
@@ -114,6 +165,13 @@
           <FullscreenButton :active="full.active" @toggle="full.toggle" />
         </div>
       </div>
+
+      <p v-if="inRoom" class="room-line" aria-live="polite">
+        <span class="room-code">{{ roomCode }}</span>
+        {{ seatLine }}
+      </p>
+
+      <p v-if="inRoom" class="fine">{{ t("otrio.inviteNote") }}</p>
 
       <p class="blurb">{{ blurb }}</p>
 
@@ -270,7 +328,8 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onUnmounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import { useFullscreen } from "@/shared/fullscreen.js";
 import { useI18n } from "@/i18n.js";
 import FullscreenButton from "@/shared/FullscreenButton.vue";
@@ -281,6 +340,8 @@ import {
   place,
   undo,
 } from "@/otrio/logic.js";
+import { colorsForSeat, isRoomCode, makeCode, seatFromQuery } from "@/otrio/room.js";
+import { useOtrioOnline } from "@/otrio/online.js";
 
 const { t } = useI18n();
 
@@ -330,6 +391,57 @@ const game = ref(createMatch({ players: 2, start: "tan" }));
 const armed = ref(null);
 const hover = ref(null);
 
+const route = useRoute();
+const online = useOtrioOnline();
+const roomCode = ref("");
+const rawSeat = ref(null);
+const codeDraft = ref("");
+const copied = ref(false);
+
+// a seat the current game does not have (a link for player 4 in a two-player
+// game) is not a seat at all, so it watches instead of holding a ghost seat
+const mySeat = computed(() => {
+  const seat = rawSeat.value;
+  if (seat == null) return null;
+  return seat < game.value.players ? seat : null;
+});
+
+const inRoom = computed(() => Boolean(roomCode.value));
+const codeReady = computed(() => isRoomCode(codeDraft.value.toLowerCase()));
+const linkUp = computed(() => online.state.linkUp);
+const watching = computed(() => inRoom.value && mySeat.value == null);
+const peerHere = computed(() => {
+  if (mySeat.value == null) return false;
+  for (let seat = 0; seat < game.value.players; seat += 1) {
+    if (seat !== mySeat.value && online.peerFor(seat)) return true;
+  }
+  return false;
+});
+const watcherCount = computed(() => online.countWatchers());
+
+const myTurn = computed(() => {
+  if (!inRoom.value) return true;
+  if (mySeat.value == null) return false;
+  return game.value.owners[game.value.turn] === mySeat.value;
+});
+
+const seatLine = computed(() => {
+  if (!inRoom.value) return "";
+  const parts = [linkUp.value ? t("otrio.connected") : t("otrio.connecting")];
+  if (watching.value) parts.push(t("otrio.spectating"));
+  else {
+    const colors = colorsForSeat(game.value, mySeat.value).map(colorName);
+    const who = `${t("play.player")} ${mySeat.value + 1}`;
+    parts.push(colors.length ? `${who} · ${colors.join(` ${t("otrio.and")} `)}` : who);
+  }
+  if (peerHere.value) parts.push(t("otrio.otherHere"));
+  else if (mySeat.value != null) parts.push(t("otrio.otherAway"));
+  if (watcherCount.value > 0) {
+    parts.push(`${watcherCount.value} ${t("otrio.watching")}`);
+  }
+  return `${parts.join(" · ")}.`;
+});
+
 const blurb = computed(() => {
   const shared = ` ${t("otrio.shared")}`;
   if (game.value.players === 2) return `${t("otrio.blurb2")}${shared}`;
@@ -345,10 +457,14 @@ const statusText = computed(() => {
   if (current.draw) return t("otrio.drawLine");
   const name = `${colorName(current.turn)} ${t("otrio.turn")} · ${t("play.player")} ${current.owners[current.turn] + 1}`;
   const skip = skipText(current.skipped);
+  const waiting =
+    inRoom.value && !myTurn.value
+      ? ` ${watching.value ? t("otrio.spectatorWait") : t("otrio.waitingTurn")}`
+      : "";
   if (armed.value != null) {
-    return `${name}. ${t("otrio.placeRing")} ${sizeName(armed.value)} ${t("otrio.ring")}.${skip}`;
+    return `${name}. ${t("otrio.placeRing")} ${sizeName(armed.value)} ${t("otrio.ring")}.${skip}${waiting}`;
   }
-  return `${name}. ${t("otrio.clickRing")}${skip}`;
+  return `${name}. ${t("otrio.clickRing")}${skip}${waiting}`;
 });
 
 const winKeys = computed(() => {
@@ -406,7 +522,133 @@ function restart() {
   game.value = next;
   armed.value = null;
   hover.value = null;
+  if (inRoom.value) {
+    // a new game on a link: bump the epoch so the other browser replaces its
+    // board too, and publish the empty one
+    online.restart();
+    online.announce(next);
+    syncUrl();
+  }
 }
+
+// ---------------------------------------------------------------------------
+// the hotseat link
+
+function adopt(next) {
+  if (!next) return;
+  game.value = next;
+  players.value = next.players;
+  sittingOut.value = next.sittingOut || "tan";
+  start.value = next.start;
+  armed.value = null;
+  hover.value = null;
+}
+
+// the opener is player 1 and the link hands out player 2. a reload of a joiner
+// link keeps player 2, so both sides stay where they were. in a game of three or
+// four the invite goes to the next seat around, so each copy reaches a new player.
+function inviteSeat() {
+  if (mySeat.value == null) return 0;
+  const count = game.value.players;
+  if (count === 2) return 1 - mySeat.value;
+  return (mySeat.value + 1) % count;
+}
+
+function roomUrl(seat = inviteSeat()) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("p", roomCode.value);
+  url.searchParams.set("s", String(seat));
+  return url.toString();
+}
+
+function syncUrl() {
+  const url = new URL(window.location.href);
+  if (roomCode.value) {
+    url.searchParams.set("p", roomCode.value);
+    if (rawSeat.value == null) url.searchParams.delete("s");
+    else url.searchParams.set("s", String(rawSeat.value));
+  } else {
+    url.searchParams.delete("p");
+    url.searchParams.delete("s");
+  }
+  window.history.replaceState(window.history.state, "", url);
+}
+
+function openRoom() {
+  const code = makeCode();
+  players.value = game.value.players;
+  sittingOut.value = game.value.sittingOut || "tan";
+  start.value = game.value.start;
+  enterRoom(code, 0);
+  // the opener publishes the board it has, so a joiner sees the same one
+  online.announce(game.value);
+}
+
+// joining never publishes: the room already has a board, and a newcomer's empty
+// one must not replace it. the retained snapshot arrives on subscribe.
+function enterRoom(code, seat) {
+  roomCode.value = code;
+  rawSeat.value = seat;
+  codeDraft.value = code;
+  syncUrl();
+  online.attach(code, seat, adopt);
+}
+
+// typing a code joins as the second seat: whoever made the link is player 1, and
+// the seat buttons are right there if this browser should be someone else
+function joinRoom() {
+  const code = codeDraft.value.trim().toLowerCase();
+  if (!isRoomCode(code)) return;
+  enterRoom(code, game.value.players > 1 ? 1 : 0);
+}
+
+function leaveRoom() {
+  online.detach();
+  roomCode.value = "";
+  rawSeat.value = null;
+  codeDraft.value = "";
+  copied.value = false;
+  syncUrl();
+}
+
+function setSeat(seat) {
+  if (rawSeat.value === seat) return;
+  rawSeat.value = seat;
+  syncUrl();
+  // the room link carries the seat, so the same tab keeps its side on a reload
+  online.detach();
+  online.attach(roomCode.value, seat, adopt);
+}
+
+async function copyInvite() {
+  const url = roomUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    copied.value = true;
+    window.setTimeout(() => {
+      copied.value = false;
+    }, 1400);
+  } catch {
+    window.prompt(t("play.copyThis"), url);
+  }
+}
+
+function roomFromQuery() {
+  const raw = route.query.p;
+  if (typeof raw !== "string") return null;
+  const code = raw.toLowerCase();
+  if (!isRoomCode(code)) return null;
+  return code;
+}
+
+const openedCode = roomFromQuery();
+if (openedCode) {
+  enterRoom(openedCode, seatFromQuery(route.query.s));
+}
+
+onUnmounted(() => {
+  online.detach();
+});
 
 function gameInProgress() {
   const current = game.value;
@@ -443,6 +685,7 @@ function onUndo() {
   game.value = undo(game.value);
   armed.value = null;
   hover.value = null;
+  if (inRoom.value) online.announce(game.value);
 }
 
 function isLive(color) {
@@ -478,11 +721,13 @@ function isArmed(color, size) {
 }
 
 function arm(color, size) {
+  if (inRoom.value && !myTurn.value) return;
   if (!isLive(color) || game.value.stock[color][size] <= 0) return;
   armed.value = armed.value === size ? null : size;
 }
 
 function isLegal(r, c, size) {
+  if (inRoom.value && !myTurn.value) return false;
   if (armed.value != null && armed.value !== size) return false;
   return canPlace(game.value, r, c, size);
 }
@@ -522,6 +767,7 @@ function onPlace(r, c, size) {
   game.value = next;
   armed.value = null;
   hover.value = null;
+  if (inRoom.value) online.announce(next);
 }
 
 function onKey(event, r, c, size) {
@@ -714,9 +960,38 @@ h1 {
 
 .choice button:focus-visible,
 .pile:focus-visible,
-.hot:focus-visible {
+.hot:focus-visible,
+.code:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
+}
+
+.code {
+  width: 7ch;
+  padding: 8px 10px;
+  border: 1px solid #333;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: lowercase;
+}
+
+.room-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: #888;
+  font-size: 14px;
+}
+
+.room-code {
+  color: #fff;
+  font-size: 16px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
 }
 
 .dot,

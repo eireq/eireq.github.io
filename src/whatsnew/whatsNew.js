@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "otrio",
+        to: "/games/otrio",
+        text: "a share link, so two phones can play. make a link opens a five-letter room and the invite copies a url that puts the other person on player 2; typing a code in works too, and a link without a seat watches instead. every move, undo, and new game goes across, the turn is locked to whoever holds it, and the board is remembered on the device so a reload shows it before the broker answers. a late joiner sees the position that already exists rather than an empty board.",
+      },
+      {
         label: "kerf",
         to: "/games/kerf",
         text: "scores that wait for the connection. a run finished offline is written down on the device instead of being thrown away, and the result screen says plainly whether the score is on the board, still waiting, or was refused — no run ever pretends it landed. the queue survives a reload, a closed tab, and a restart, goes up in the order the runs were played as soon as you are online again, and a resend cannot turn one run into two rows. anything left waiting shows on the menu with a send now button, and a run older than a week is dropped rather than posted to a board it no longer belongs on.",
