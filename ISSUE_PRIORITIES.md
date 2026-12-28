@@ -32,7 +32,6 @@ Done and closed:
 ## P1 — Next
 
 1. [#55 — lingo: export a language to anki / csv](https://github.com/eireq/eireq.github.io/issues/55) — `.lingo.json` download exists; add CSV and an Anki-importable format alongside it. The smallest item left that finishes something people already use, and it needs no new storage or transport.
-2. [#50 — hex chess: pgn-style export and an analysis board (SAME FOR EIRCHESS!!!)](https://github.com/eireq/eireq.github.io/issues/50) — `HexChessView` already has a move list and history stepping; export and a non-destructive variation board are the gap. Eirchess can reuse the same idea on top of `history.js`. Same shape as #55: a file out, no new storage.
 
 ## P2 — After the near-term work
 
