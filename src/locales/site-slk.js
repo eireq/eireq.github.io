@@ -158,6 +158,8 @@ export const siteSlk = {
     periodicText: "prvky so slovenskými názvami, farby podľa skupín.",
     gravity: "gravitácia",
     gravityText: "púšťaj tvary, ťahaj ich a otáčaj gravitáciu, kam chceš.",
+    coldwar: "studená vojna ii",
+    coldwarText: "živá mapa súčasného súperenia: bloky, ohniská, základne a titulky.",
     pumpernickel: "pumpernickel studio",
     pumpernickelText: "otváraj a upravuj súbory .eire. text, obrázky, zvuk a video v jednom dokumente.",
   },

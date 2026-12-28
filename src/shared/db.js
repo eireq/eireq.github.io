@@ -45,6 +45,15 @@ function runGames(game) {
   return older ? [current, older] : [current];
 }
 
+function stripClientId(row) {
+  const { client_id: _unused, ...rest } = row;
+  return rest;
+}
+
+function isMissingClientIdColumn(error) {
+  return /client_id|column|schema cache/i.test(String(error?.message || error || ""));
+}
+
 function weekStartIso() {
   // weeks start on monday, utc
   const weekStart = new Date();
@@ -188,26 +197,43 @@ export function createDb() {
       return { ok: true, rows: rankFlagQuizScores(rowsForBoard(data, safeTimed), cap) };
     },
 
+    // clientId makes a resend safe: the row carries the id of the queued entry,
+    // and a unique index on run_scores.client_id turns the second insert into
+    // a duplicate-key error, which scoreSync reads as "already saved"
     async submitRunScore(score) {
       if (!this.ready()) return OFFLINE;
+      const clientId = String(score.clientId ?? "").trim().slice(0, 40);
       const row = {
         game: runGame(score.game),
         name: cleanName(score.name, 16),
         score: Math.max(0, Math.floor(score.score)),
         distance: Math.max(0, Math.floor(score.distance)),
       };
-      const insert = (game) => this.client.from("run_scores").insert({ ...row, game });
-      const first = await insert(row.game);
+      if (clientId) row.client_id = clientId;
+
+      const insert = (game, withClientId) =>
+        this.client
+          .from("run_scores")
+          .insert(withClientId ? { ...row, game } : stripClientId({ ...row, game }));
+
+      let first = await insert(row.game, Boolean(clientId));
       if (!first.error) return { ok: true };
+
+      // a database that has not run the client_id migration yet still takes the
+      // run; it just cannot recognise a resend, so it lands on the old path
+      if (clientId && isMissingClientIdColumn(first.error)) {
+        first = await insert(row.game, false);
+        if (!first.error) return { ok: true };
+      }
 
       // the live check still only allows the old cave ids until the sql rename is run
       const older = LEGACY_RUN_GAMES[row.game];
       if (older && /check constraint|row-level security/i.test(first.error.message || "")) {
-        const retry = await insert(older);
+        const retry = await insert(older, Boolean(clientId) && !isMissingClientIdColumn(first.error));
         if (!retry.error) return { ok: true };
-        return { ok: false, error: retry.error.message };
+        return { ok: false, error: retry.error.message, code: retry.error.code };
       }
-      return { ok: false, error: first.error.message };
+      return { ok: false, error: first.error.message, code: first.error.code };
     },
 
     async getRunScores(game, period = "global") {

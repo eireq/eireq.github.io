@@ -36,6 +36,7 @@ export const siteNav = [
       { label: "tools.pi", to: "/tools/pi" },
       { label: "tools.periodic", to: "/tools/periodic" },
       { label: "tools.gravity", to: "/tools/gravity" },
+      { label: "tools.coldwar", to: "/coldwar" },
       { label: "tools.randomCountry", to: "/rc" },
       { label: "tools.compare", to: "/compare" },
       { label: "tools.tierList", to: "/tiers" },

@@ -54,6 +54,7 @@ const PAGES = [
   "/pumpernickel",
   "/jpol",
   "/whats-new",
+  "/coldwar",
 ];
 
 test("phone menu reaches the pages people open without another index", () => {

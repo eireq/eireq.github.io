@@ -28,6 +28,10 @@
           <p class="hint">{{ meta.hint }}</p>
           <p class="saved-name">{{ t("run.player") }}: {{ playerName }}</p>
           <p v-if="menuBest" class="saved-name">{{ t("run.best") }}: {{ format(menuBest) }}</p>
+          <p v-if="pendingCount" class="pending-line">
+            {{ pendingCount }} {{ t("run.pending") }}
+            <button type="button" @click="openPending">{{ t("run.sendNow") }}</button>
+          </p>
           <p class="hint">
             <router-link to="/games">{{ t("run.backGames") }}</router-link>
             ·
@@ -82,6 +86,9 @@
             />
             <button class="primary" type="button" @click="saveScore">{{ t("run.saveScore") }}</button>
           </div>
+          <p v-if="submitLine" class="submit-state" :data-state="submitState.state">
+            {{ submitLine }}
+          </p>
           <div class="menu-buttons">
             <button class="primary" type="button" @click="retry">{{ t("run.retry") }}</button>
             <button type="button" @click="goMenu">{{ t("run.menu") }}</button>
@@ -89,6 +96,9 @@
             <button type="button" @click="openCompare('global')">{{ t("run.compare") }}</button>
             <button v-if="kind === 'kerf'" type="button" @click="openAchievements">
               {{ t("run.achievements") }}
+            </button>
+            <button v-if="pendingCount" type="button" @click="openPending">
+              {{ t("run.pending") }} ({{ pendingCount }})
             </button>
           </div>
         </div>
@@ -182,6 +192,36 @@
         </div>
       </section>
 
+      <section class="screen overlay" :class="{ active: screen === 'pending' }">
+        <div class="panel">
+          <div class="leaderboard-head">
+            <h2>{{ t("run.pendingTitle") }}</h2>
+            <button type="button" @click="closePending">x</button>
+          </div>
+          <p class="status">{{ pendingStatus }}</p>
+          <ul v-if="pendingList.length" class="pending-list">
+            <li v-for="item in pendingList" :key="item.id" :data-state="item.status">
+              <span class="pending-mode">{{ modeLabel(item.game) }}</span>
+              <span class="pending-score">{{ format(item.score) }}</span>
+              <span class="pending-state">{{ pendingState(item) }}</span>
+              <button
+                v-if="item.status === 'rejected'"
+                type="button"
+                @click="dropPending(item.id)"
+              >
+                {{ t("run.dismiss") }}
+              </button>
+            </li>
+          </ul>
+          <div class="menu-buttons">
+            <button class="primary" type="button" @click="retryPending">
+              {{ t("run.sendNow") }}
+            </button>
+            <button type="button" @click="closePending">{{ t("run.menu") }}</button>
+          </div>
+        </div>
+      </section>
+
       <section class="screen overlay" :class="{ active: screen === 'name' }">
         <div class="panel small-panel">
           <h2>{{ t("run.namePrompt") }}</h2>
@@ -225,6 +265,14 @@ import {
   saveCaveAchievements,
 } from "@/run/achievements.js";
 import { createRunLoop } from "@/run/loop.js";
+import {
+  isExpired,
+  queueScore,
+  readPending,
+  scoreEntry,
+  writePending,
+} from "@/run/pendingScores.js";
+import { dismissRejected, flushPending, renameQueued, summarize } from "@/run/scoreSync.js";
 import { ensureGameDb } from "@/shared/gameDb.js";
 import { useI18n } from "@/i18n.js";
 import "@/run/style.css";
@@ -316,6 +364,11 @@ const compareCols = ref([]);
 const achievementSave = ref(emptyCaveAchievements());
 const achievementFrom = ref("menu");
 const freshAchievements = ref([]);
+const pendingList = ref([]);
+const pendingFrom = ref("menu");
+const pendingStatus = ref("");
+const submitState = ref({ state: "", error: "" });
+const online = ref(true);
 const canvas = ref(null);
 const nameInput = ref(null);
 const menuNameInput = ref(null);
@@ -324,8 +377,39 @@ const hud = reactive({ score: 0, extra: 0 });
 let loop = null;
 let boardTicket = 0;
 let sent = false;
+let syncing = false;
+let currentEntryId = "";
 let pointerHeld = false;
 const heldKeys = new Set();
+
+const pendingCount = computed(
+  () => pendingList.value.filter((item) => item.status !== "rejected").length,
+);
+
+const submitLine = computed(() => {
+  const current = submitState.value;
+  if (!current.state) return "";
+  if (current.state === "sending") return t("run.sending");
+  if (current.state === "synced") return t("run.submitted");
+  if (current.state === "rejected") return `${t("run.rejected")} ${current.error}`.trim();
+  if (current.state === "queued") {
+    return online.value ? t("run.queuedPending") : t("run.queuedOffline");
+  }
+  return "";
+});
+
+function modeLabel(game) {
+  const list = kind.value === "roof" ? ROOF_MODES : CAVE_MODES;
+  const score = kind.value === "roof" ? roofScoreGame : kerfScoreGame;
+  const mode = list.find((item) => score(item.id) === game);
+  return mode ? t(`run.modes.${mode.id}`) : game;
+}
+
+function pendingState(item) {
+  if (item.status === "rejected") return t("run.stateRejected");
+  if (item.status === "syncing") return t("run.stateSyncing");
+  return t("run.statePending");
+}
 
 function format(value) {
   return Math.floor(Number(value) || 0).toLocaleString();
@@ -449,6 +533,10 @@ function finish(run) {
   askName.value = !hasStoredName();
   screen.value = "over";
   refreshName();
+  submitState.value = { state: "", error: "" };
+  // the run is written down before anything is sent, so a reload on the result
+  // screen keeps it, and an offline finish is queued instead of lost
+  currentEntryId = enqueue(run);
   if (!askName.value) submit(run);
   else nextTick(() => nameInput.value?.focus());
 }
@@ -480,24 +568,51 @@ function closeAchievements() {
   screen.value = achievementFrom.value === "achievements" ? "menu" : achievementFrom.value;
 }
 
-async function submit(run) {
+async function submit() {
   if (sent) return;
   sent = true;
-  const game = run.game || (kind.value === "roof" ? roofScoreGame(roofMode.value) : kerfScoreGame(kerfMode.value));
-  const name = racingPlayerName();
-  const response = await ensureGameDb().submitRunScore({
-    ...run,
-    game,
-    name,
-  });
-  if (!response.ok) {
-    if (ensureGameDb().ready()) console.warn("score submission failed:", response.error);
-    return;
+  submitState.value = { state: "sending", error: "" };
+  await sendQueue();
+}
+
+// the queue is the only path to the board: a run is written down first, then
+// flushed. if the flush fails the entry stays, so a reload does not lose it
+async function sendQueue() {
+  if (syncing) return;
+  syncing = true;
+  try {
+    const report = await flushPending({ list: pendingList.value });
+    pendingList.value = report.pending;
+    if (!result.value) return;
+    if (report.blocked) {
+      // no database at all: nothing was tried, so nothing is charged against
+      // the entry. the leaderboard panel explains the missing config
+      submitState.value = { state: "queued", error: "" };
+      return;
+    }
+
+    const id = currentEntryId;
+    if (!id) return;
+    const dead = report.rejected.find((item) => item.id === id);
+    const landed = report.submitted.find((item) => item.id === id);
+    if (dead) {
+      submitState.value = { state: "rejected", error: dead.lastError };
+    } else if (landed) {
+      submitState.value = { state: "synced", error: "" };
+      await noteRank(landed);
+    } else if (pendingList.value.some((item) => item.id === id)) {
+      submitState.value = { state: "queued", error: "" };
+    }
+  } finally {
+    syncing = false;
   }
+}
+
+async function noteRank(entry) {
   if (kind.value !== "kerf") return;
-  const board = await ensureGameDb().getRunScores(game, "global");
+  const board = await ensureGameDb().getRunScores(entry.game, "global");
   if (!board.ok) return;
-  const rank = rankOnBoard(board.rows, run.score);
+  const rank = rankOnBoard(board.rows, entry.score);
   if (!rank) return;
   const granted = grantCaveAchievements(achievementSave.value, { ranked: true, rank });
   achievementSave.value = granted.save;
@@ -512,10 +627,45 @@ async function submit(run) {
   }
 }
 
+function enqueue(run) {
+  const game =
+    run.game || (kind.value === "roof" ? roofScoreGame(roofMode.value) : kerfScoreGame(kerfMode.value));
+  const entry = scoreEntry({ ...run, game, name: racingPlayerName() });
+  if (!entry) return "";
+  pendingList.value = writePending(queueScore(pendingList.value, entry));
+  return entry.id;
+}
+
+function dropPending(id) {
+  pendingList.value = dismissRejected(pendingList.value, id);
+  if (currentEntryId === id) submitState.value = { state: "", error: "" };
+}
+
+function retryPending() {
+  pendingStatus.value = t("run.sending");
+  sendQueue(null).then(() => {
+    pendingStatus.value = pendingList.value.length ? t("run.stillQueued") : t("run.allSent");
+  });
+}
+
+function openPending() {
+  if (screen.value !== "pending") pendingFrom.value = screen.value;
+  screen.value = "pending";
+  pendingStatus.value = pendingList.value.length
+    ? `${summarize(pendingList.value).waiting} ${t("run.waitingToSend")}`
+    : t("run.nothingQueued");
+}
+
+function closePending() {
+  screen.value = pendingFrom.value === "pending" ? "menu" : pendingFrom.value;
+  if (screen.value === "menu") refreshName();
+}
+
 function saveScore() {
   setPlayerName(nameDraft.value);
   askName.value = false;
   refreshName();
+  if (currentEntryId) pendingList.value = renameQueued(pendingList.value, currentEntryId, racingPlayerName());
   if (result.value) submit(result.value);
 }
 
@@ -629,6 +779,7 @@ function onKeyDown(event) {
     else if (screen.value === "board") closeBoard();
     else if (screen.value === "compare") closeCompare();
     else if (screen.value === "achievements") closeAchievements();
+    else if (screen.value === "pending") closePending();
     else if (screen.value === "name") screen.value = "menu";
     else if (screen.value === "over") goMenu();
     return;
@@ -699,6 +850,19 @@ function onBlur() {
   syncHold();
 }
 
+function onOnline() {
+  online.value = true;
+  // the connection came back: send what is waiting, and refresh a board that
+  // was opened while offline
+  if (pendingList.value.length) sendQueue(null);
+  if (screen.value === "board") openBoard(period.value);
+  if (screen.value === "compare") openCompare(period.value);
+}
+
+function onOffline() {
+  online.value = false;
+}
+
 watch(kind, () => {
   loop?.abandon();
   paused.value = false;
@@ -724,15 +888,21 @@ function applyLaunchQuery() {
 onMounted(() => {
   document.body.classList.add("run-page");
   achievementSave.value = loadCaveAchievements();
+  online.value = typeof navigator === "undefined" ? true : navigator.onLine !== false;
+  pendingList.value = readPending().filter((entry) => !isExpired(entry));
   refreshName();
   bind();
   applyLaunchQuery();
+  // a queue left over from a previous visit goes out as soon as the page opens
+  if (pendingList.value.length && online.value) sendQueue(null);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("pointerdown", onPointerDown);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerUp);
   window.addEventListener("blur", onBlur);
+  window.addEventListener("online", onOnline);
+  window.addEventListener("offline", onOffline);
 });
 
 onUnmounted(() => {
@@ -743,6 +913,8 @@ onUnmounted(() => {
   window.removeEventListener("pointerup", onPointerUp);
   window.removeEventListener("pointercancel", onPointerUp);
   window.removeEventListener("blur", onBlur);
+  window.removeEventListener("online", onOnline);
+  window.removeEventListener("offline", onOffline);
   document.body.classList.remove("run-page");
 });
 </script>

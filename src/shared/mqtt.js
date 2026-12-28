@@ -1,7 +1,8 @@
-// A tiny MQTT 3.1.1 client over WebSocket, just enough for eirchess rooms.
-// two browsers talk through a public broker, so there is no server of mine in
-// the middle. one shared link per page keeps the lobby and the room on the same
-// broker: if they landed on different ones they would never see each other.
+// A tiny MQTT 3.1.1 client over WebSocket, just enough for eirchess rooms and
+// the Otrio hotseat link. two browsers talk through a public broker, so there is
+// no server of mine in the middle. one shared link per page keeps the lobby and
+// the room on the same broker: if they landed on different ones they would never
+// see each other. it is a shared module because more than one game uses it now.
 
 const BROKERS = [
   "wss://broker.hivemq.com:8884/mqtt",

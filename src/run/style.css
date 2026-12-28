@@ -287,6 +287,69 @@ body.run-page {
   margin: 0 0 18px;
 }
 
+.run-game .submit-state {
+  font-size: 8px;
+  line-height: 1.8;
+  margin: 0 0 18px;
+  color: #aaa;
+}
+
+.run-game .submit-state[data-state="synced"] {
+  color: var(--yellow);
+}
+
+.run-game .submit-state[data-state="queued"],
+.run-game .submit-state[data-state="sending"] {
+  color: var(--white);
+}
+
+.run-game .submit-state[data-state="rejected"] {
+  color: #ff8b7a;
+}
+
+.run-game .pending-line {
+  font-size: 8px;
+  line-height: 1.8;
+  margin: 10px 0 0;
+  color: var(--yellow);
+}
+
+.run-game .pending-line button {
+  font-size: 8px;
+  padding: 6px 10px;
+  margin-left: 8px;
+}
+
+.run-game .pending-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.run-game .pending-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #333;
+  font-size: 8px;
+  line-height: 1.8;
+}
+
+.run-game .pending-list li[data-state="rejected"] .pending-state {
+  color: #ff8b7a;
+}
+
+.run-game .pending-list li[data-state="pending"] .pending-state {
+  color: var(--yellow);
+}
+
+.run-game .pending-list button {
+  font-size: 8px;
+  padding: 6px 10px;
+}
+
 .run-game .name-prompt {
   border: 2px solid var(--yellow);
   padding: 18px;

@@ -5,14 +5,19 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "clocks with increments, and a clock for every game. a time control is now a base and an increment — 5|2 is five minutes each with two seconds added to your clock every move — and the setup box offers bullet, blitz, rapid, no clock, or a custom pair of your own, up to 90 minutes and a 60-second increment, with a line saying what the pair means before you start. the same choice is offered for two-player and practice games, not only rooms: a local game clocks both sides, undoing a move gives its time back, a review shows the clocks as they stood at the move on screen, and running out of time ends the game there instead of on the next click. under ten seconds a clock counts down in tenths, and the plate of the player to move turns red under twenty.",
+      },
+      {
         label: "tier list",
         to: "/tiers",
         text: "a share link you can actually send. the copy link button now saves the list once and gives you a short link like eireq.github.io/tiers/s/abcd2345, so a list of every country fits in a discord message instead of turning into a wall of text. opening it shows the list straight away and never asks for a png. the image download and its import still work as backups, and if the site cannot save a link you get the old long one instead of nothing.",
       },
       {
-        label: "eirchess",
-        to: "/eirchess",
-        text: "clocks with increments, and a clock for every game. a time control is now a base and an increment — 5|2 is five minutes each with two seconds added to your clock every move — and the setup box offers bullet, blitz, rapid, no clock, or a custom pair of your own, up to 90 minutes and a 60-second increment, with a line saying what the pair means before you start. the same choice is offered for two-player and practice games, not only rooms: a local game clocks both sides, undoing a move gives its time back, a review shows the clocks as they stood at the move on screen, and running out of time ends the game there instead of on the next click. under ten seconds a clock counts down in tenths, and the plate of the player to move turns red under twenty.",
+        label: "cold war ii",
+        to: "/coldwar",
+        text: "a live map of the current standoff. blocs shaded from nato to the axis, sixteen flashpoints with a watchlist each, bases, chokepoints, and an economic layer for chips, energy, and minerals. the headlines are real: a scheduled action pulls gdelt and a pile of wire feeds into a small json file, and the page also reads the two feeds that allow it directly, so the top of the list is usually minutes old. click a country for a hand-written dossier. a short stance quiz recolours the map and changes how rude the narrator is.",
       },
       {
         label: "eirchess",

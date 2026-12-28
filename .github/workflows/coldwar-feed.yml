@@ -1,0 +1,46 @@
+name: cold war feed snapshot
+
+# GDELT and most news feeds send no CORS header, so the map cannot read them
+# from the browser. This job reads them server-side and commits one small JSON
+# file that the page fetches same-origin.
+#
+# It commits to the deploy branch, so a push here also rebuilds the site.
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coldwar-feed
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: zapadoslavia
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: build the snapshot
+        run: node scripts/coldwar/fetch-feed.mjs
+
+      - name: commit if the headlines changed
+        run: |
+          git config user.name "eire"
+          git config user.email "eireball@proton.me"
+          git add public/data/coldwar-feed.json
+          if git diff --staged --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git commit -m "cold war feed snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

@@ -233,7 +233,23 @@ export const pages = [
         <a href="/tools/pi">daily pi</a>
         <a href="/tools/periodic">periodic table</a>
         <a href="/tools/gravity">gravity</a>
+        <a href="/coldwar">cold war ii</a>
         <a href="/compare">compare flags</a>
+      </nav>`,
+  },
+  {
+    path: "/coldwar",
+    title: "cold war ii — a live map of the current standoff — eire",
+    description:
+      "A map of the current cold war: NATO and the axis of Russia, China, Iran, and North Korea, the flashpoints from Ukraine to the Taiwan Strait, military bases, chokepoints, and headlines refreshed every few hours.",
+    fallback: `
+      <h1>cold war ii.</h1>
+      <p>a map of the standoff as it is this week: who is aligned with whom, where the flashpoints are, where the bases sit, and what the headlines say. dossiers are hand-written; the news is fetched from GDELT and a pile of wire feeds.</p>
+      <p>it has opinions, and it asks you for yours: a short stance quiz recolours the map and changes how rude the narrator is.</p>
+      <nav>
+        <a href="/coldwar">open the map</a>
+        <a href="/tools">tools</a>
+        <a href="/games">games</a>
       </nav>`,
   },
   {

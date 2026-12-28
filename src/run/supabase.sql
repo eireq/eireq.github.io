@@ -16,6 +16,15 @@ create index if not exists run_scores_game_score_idx
 create index if not exists run_scores_game_created_idx
   on public.run_scores (game, created_at desc);
 
+-- a run queued offline is sent again when the connection comes back, and a
+-- retry whose answer was lost must not become a second row. the client picks
+-- the id, so the second insert of the same run collides instead of landing.
+alter table public.run_scores add column if not exists client_id text;
+
+create unique index if not exists run_scores_client_id_key
+  on public.run_scores (client_id)
+  where client_id is not null;
+
 -- tables created before the rename only allow the old game names.
 -- drop that check before renaming rows, or the update is rejected.
 alter table public.run_scores drop constraint if exists run_scores_game_check;

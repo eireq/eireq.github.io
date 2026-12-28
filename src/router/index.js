@@ -56,6 +56,15 @@ const router = createRouter({
       meta: { title: "gravity - eire" },
     },
     {
+      path: "/coldwar",
+      name: "coldwar",
+      component: () => import("../coldwar/ColdWarView.vue"),
+      meta: {
+        title: "cold war ii — eire",
+        hideChrome: true,
+      },
+    },
+    {
       path: "/pumpernickel",
       name: "pumpernickel",
       component: () => import("../pumpernickel/PumpernickelView.vue"),

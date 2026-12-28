@@ -30,6 +30,8 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/kht` | KHT bracket. anyone can watch, only i can edit |
 | `/tools` | tools, grouped, searchable, and sortable |
 | `/tools/pi` | daily pi, one digit lesson per utc day |
+| `/tools/gravity` | gravity sandbox |
+| `/coldwar` | cold war ii, a live-ish map of the current standoff |
 | `/lingo` | name 500 basic words and translate with them |
 | `/dum` | learn dum languag, lesson by lesson |
 | `/flagdb` | flag database |
@@ -47,6 +49,22 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/modes` | goes to https://eireq.github.io/modes |
 
 lane runner, kerf, roof run, the flag quiz, HeXO, connect, hex chess, Eirchess, and jWorld hide the site header and footer. go, Otrio, HeXO, connect, hex chess, and Eirchess have a full screen button.
+
+## cold war ii
+
+`/coldwar` is a map of the current standoff, in the style of a briefing console. It is split in two halves, and only one of them is live.
+
+**hand-written** (`src/coldwar/situation.js`, versioned by `DATA_VERSION`): which bloc each country is in and its editorial status (`core`, `member`, `ally`, `client`, `vassal`, `fence`, `hedging`, `contested`, `pariah`), a one-line dossier each, 17 flashpoints with a watchlist, 34 bases, 10 chokepoints, and the treaty and economic links. Country keys are Natural Earth `ADM0_A3` codes, which is what `public/data/ne_110m_admin_0_countries.geojson` uses.
+
+**machine-fetched**: the headline feed. GDELT and most news feeds send no CORS header, so the browser cannot read them directly. `.github/workflows/coldwar-feed.yml` runs every three hours, fetches them server-side, and commits `public/data/coldwar-feed.json`. The page fetches that same-origin, and also reads NYT World and Fox World directly because those two do allow it. `/data/` is excluded from the service worker cache, so a stale snapshot never survives a reload.
+
+The feed builder is `scripts/coldwar/fetch-feed.mjs`; run it by hand with `node scripts/coldwar/fetch-feed.mjs`. It is deliberately forgiving: every source is optional, GDELT is skipped for the rest of the run after its first 429, and the page falls back to dated seed items if the file is missing.
+
+Tagging lives in `src/coldwar/logic.js` and is tested under `tests/coldwar/`. Two rules that were learned from real headlines: keywords match on word boundaries (a substring test had `pla` matching "Play", which filed a Cuba story under Taiwan), and a country name alone does not make a story relevant (a country must also hit a security or statecraft word, or "Taiwan's best global brands" ends up on the map). Items with no place are left untagged rather than being filed under cyber. `spreadSources` stops one wire service owning the whole list.
+
+The **stance quiz** (seven tabs in, "your stance") scores six statements into one of five narrators — hawk, atlanticist, realist, non-aligned, sceptic of the west. The result recolours the map and changes the tone of the commentary: a hawk sees the axis brighter and the fence-sitters dimmed, a realist sees everyone the same grey, a non-aligned reader sees the swing states lit up. The map is not neutral by default and says so.
+
+The basemap is Esri's dark gray canvas, which needs no key. CARTO's dark basemap was the first choice but now serves an "API KEY REQUIRED" tile to unauthenticated requests.
 
 ## flags
 
