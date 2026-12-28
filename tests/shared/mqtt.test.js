@@ -8,7 +8,7 @@ import {
   subscribePacket,
   topicMatches,
   unsubscribePacket,
-} from "../../src/eirchess/mqtt.js";
+} from "../../src/shared/mqtt.js";
 
 test("topic patterns match one level of wildcard", () => {
   assert.ok(topicMatches("eireq/eirchess/lobby/+", "eireq/eirchess/lobby/abcde"));

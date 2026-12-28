@@ -8,7 +8,7 @@
 // both seats taken simply watches.
 
 import { computed, reactive, ref } from "vue";
-import { randomId, sharedLink } from "./mqtt.js";
+import { randomId, sharedLink } from "@/shared/mqtt.js";
 import {
   CHALLENGE_STALE_MS,
   addIncrement,
