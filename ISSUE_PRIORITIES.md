@@ -1,6 +1,6 @@
 # Issue priorities
 
-A proposed ordering of the 33 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 34 open; the difference is the one listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 32 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 34 open; the difference is the one listed under "Not in the queue" plus #80, claimed in the tree. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
 Ranked 2026-12-28 13:40. Items are ordered within each tier; the first line of P1 is next.
 
@@ -29,10 +29,9 @@ Done in the tree but still open on GitHub — close these:
 
 ## P1 — Next
 
-1. [#80 — eirchess: add increment and richer time controls](https://github.com/eireq/eireq.github.io/issues/80) — `timeControl()` has fixed minutes and no increment. Ranks first now because it changes the room protocol and clock resync, not just the view.
-2. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
-3. [#60 — tier list: a share link that isn't a giant hash or a png](https://github.com/eireq/eireq.github.io/issues/60) — `encodeTierShare`/`shareHash` exist but a full list is too big for a URL. Needs a place to put short links; the hash and PNG paths stay as fallbacks.
-4. [#49 — otrio: share-link hotseat](https://github.com/eireq/eireq.github.io/issues/49) — `/games/otrio` is local-only with no share path. Cheapest version reuses the room-code pattern HeXO together already has, so it is mostly a transport decision.
+1. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
+2. [#60 — tier list: a share link that isn't a giant hash or a png](https://github.com/eireq/eireq.github.io/issues/60) — `encodeTierShare`/`shareHash` exist but a full list is too big for a URL. Needs a place to put short links; the hash and PNG paths stay as fallbacks.
+3. [#49 — otrio: share-link hotseat](https://github.com/eireq/eireq.github.io/issues/49) — `/games/otrio` is local-only with no share path. Cheapest version reuses the room-code pattern HeXO together already has, so it is mostly a transport decision.
 
 ## P2 — After the near-term work
 
