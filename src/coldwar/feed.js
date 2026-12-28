@@ -1,16 +1,19 @@
 // Loading the news half of the map.
 //
-// Two sources, in this order:
+// Three sources, in this order:
 //   1. /data/coldwar-feed.json — written by .github/workflows/coldwar-feed.yml
-//      from GDELT + a pile of RSS feeds. Same origin, so it always works.
+//      from GDELT + every wire feed. Same origin, so it always works.
 //   2. LIVE_SOURCES — the handful of feeds that send a CORS header, fetched
 //      straight from the browser so the page has genuinely live headlines even
-//      if the snapshot is a few hours old.
+//      if the snapshot is half an hour old.
+//   3. PROXIED_SOURCES — the good wires that send no CORS header, read through
+//      our own Cloudflare Worker (cloudflare/coldwar-proxy.js). Skipped entirely
+//      until PROXY_URL is set, so an undeployed proxy costs nothing.
 //
 // /data/ is excluded from the service worker cache (see src/pwa/cachePolicy.js),
 // so a stale snapshot never survives a reload.
 
-import { LIVE_SOURCES } from "./situation.js";
+import { LIVE_SOURCES, PROXIED_SOURCES, PROXY_URL } from "./situation.js";
 import { buildFeed, parseRssItems } from "./logic.js";
 
 const SNAPSHOT_URL = "/data/coldwar-feed.json";
@@ -64,16 +67,48 @@ export async function loadLive() {
   return { items, sources: used };
 }
 
+/** The blocked wires, read through our own worker. Empty if it is not deployed. */
+export async function loadProxied() {
+  if (!PROXY_URL) return { items: [], sources: [] };
+
+  const results = await Promise.allSettled(
+    PROXIED_SOURCES.map(async (source) => {
+      const xml = await fetchText(`${PROXY_URL}?url=${encodeURIComponent(source.url)}`);
+      return parseRssItems(xml, { source: source.name, limit: 15 });
+    }),
+  );
+
+  const items = [];
+  const used = [];
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled" && result.value.length) {
+      items.push(...result.value);
+      used.push(PROXIED_SOURCES[index].name);
+    }
+  });
+
+  return { items, sources: used };
+}
+
 /** Everything the page needs, merged, tagged, and sorted. */
 export async function loadFeed({ now = Date.now() } = {}) {
-  const [snapshot, live] = await Promise.all([loadSnapshot(), loadLive()]);
-  const items = buildFeed({ snapshot: snapshot.items, live: live.items, now });
+  const [snapshot, live, proxied] = await Promise.all([
+    loadSnapshot(),
+    loadLive(),
+    loadProxied(),
+  ]);
+  const items = buildFeed({
+    snapshot: snapshot.items,
+    live: [...proxied.items, ...live.items],
+    now,
+  });
 
   return {
     items,
     generatedAt: snapshot.generatedAt,
     snapshotOk: snapshot.ok,
     liveSources: live.sources,
+    proxiedSources: proxied.sources,
     snapshotSources: snapshot.sources,
   };
 }

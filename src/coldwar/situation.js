@@ -496,15 +496,21 @@ export const ECON_LINKS = [
 // Live feed sources the browser can call directly (they send a CORS header).
 // Everything else is fetched by the scheduled action and lands in the snapshot.
 //
-// nyt world is deliberately not here. Its world feed is half live-blog: one
+// nyt world is here but its rolling coverage is not: the world feed carries a
 // "Live Updates:" entry that the paper rewrites in place, which arrived at the
-// top of the page as a headline with no story behind it. Its actual articles
-// still come through the snapshot; only the ticker is gone.
+// top of the page as a headline with no story behind it. buildFeed drops those
+// titles, so the real articles come through and the ticker does not.
 export const LIVE_SOURCES = [
   {
     id: "kyivpost",
     name: "kyiv post",
     url: "https://www.kyivpost.com/feed",
+    cors: true,
+  },
+  {
+    id: "nyt",
+    name: "nyt world",
+    url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
     cors: true,
   },
   {
@@ -525,36 +531,88 @@ export const LIVE_SOURCES = [
     url: "https://moxie.foxnews.com/google-publisher/world.xml",
     cors: true,
   },
+  {
+    id: "cna",
+    name: "cna asia",
+    url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml",
+    cors: true,
+  },
 ];
 
 // Used by scripts/coldwar/fetch-feed.mjs. Server-side, so no CORS needed.
 // Probed 2026-12-28: every url below answers 200 and has dated items from the
 // last day or so. wsj's RSS still answers 200 but with January 2025 stories, so
 // it is gone; ukrainska pravda's /rss/ is Ukrainian-only and never tagged, so it
-// points at /eng/rss/ instead.
+// points at /eng/rss/ instead. state dept (403), cbc (fetch failed) and spiegel
+// (no fresh items) were tried and left out.
 export const SNAPSHOT_SOURCES = [
+  // western wires and broadcasters
   { id: "bbc", name: "bbc world", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { id: "guardian", name: "guardian world", url: "https://www.theguardian.com/world/rss" },
   { id: "aljazeera", name: "al jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml" },
   { id: "euronews", name: "euronews", url: "https://www.euronews.com/rss?level=theme&name=news" },
+  { id: "france24", name: "france 24", url: "https://www.france24.com/en/rss" },
+  { id: "dw", name: "dw world", url: "https://rss.dw.com/rdf/rss-en-world" },
+  { id: "wapo", name: "washington post world", url: "https://feeds.washingtonpost.com/rss/world" },
+  { id: "nyt", name: "nyt world", url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" },
+  { id: "fox", name: "fox world", url: "https://moxie.foxnews.com/google-publisher/world.xml" },
+  { id: "npr", name: "npr world", url: "https://feeds.npr.org/1004/rss.xml" },
+  { id: "lemonde", name: "le monde english", url: "https://www.lemonde.fr/en/rss/une.xml" },
+
+  // ukraine and russia
   { id: "meduza", name: "meduza", url: "https://meduza.io/rss/en/all" },
   { id: "pravda", name: "ukrainska pravda", url: "https://www.pravda.com.ua/eng/rss/" },
   { id: "kyivpost", name: "kyiv post", url: "https://www.kyivpost.com/feed" },
   { id: "moscowtimes", name: "moscow times", url: "https://www.themoscowtimes.com/rss/news" },
-  { id: "fp", name: "foreign policy", url: "https://foreignpolicy.com/feed/" },
-  { id: "wapo", name: "washington post world", url: "https://feeds.washingtonpost.com/rss/world" },
-  { id: "nyt", name: "nyt world", url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml" },
-  { id: "fox", name: "fox world", url: "https://moxie.foxnews.com/google-publisher/world.xml" },
-  { id: "france24", name: "france 24", url: "https://www.france24.com/en/rss" },
-  { id: "dw", name: "dw world", url: "https://rss.dw.com/rdf/rss-en-world" },
+
+  // asia-pacific
   { id: "straitstimes", name: "straits times", url: "https://www.straitstimes.com/news/world/rss.xml" },
   { id: "scmp", name: "scmp", url: "https://www.scmp.com/rss/91/feed" },
   { id: "yonhap", name: "yonhap", url: "https://en.yna.co.kr/RSS/news.xml" },
   { id: "cna", name: "cna asia", url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml" },
+  { id: "diplomat", name: "the diplomat", url: "https://thediplomat.com/feed/" },
+  { id: "thehindu", name: "the hindu", url: "https://www.thehindu.com/news/international/feeder/default.rss" },
+  { id: "hindustantimes", name: "hindustan times", url: "https://www.hindustantimes.com/feeds/rss/world-news/rssfeed.xml" },
+
+  // middle east
   { id: "mideasteye", name: "middle east eye", url: "https://www.middleeasteye.net/rss" },
   { id: "almonitor", name: "al-monitor", url: "https://www.al-monitor.com/rss" },
+  { id: "arabnews", name: "arab news", url: "https://www.arabnews.com/rss.xml" },
+
+  // defence and analysis
   { id: "defensenews", name: "defense news", url: "https://www.defensenews.com/arc/outboundfeeds/rss/" },
+  { id: "defenseone", name: "defense one", url: "https://www.defenseone.com/rss/all/" },
+  { id: "19fortyfive", name: "19fortyfive", url: "https://www.19fortyfive.com/feed/" },
+  { id: "warontherocks", name: "war on the rocks", url: "https://warontherocks.com/feed/" },
+  { id: "atlanticcouncil", name: "atlantic council", url: "https://www.atlanticcouncil.org/feed/" },
+  { id: "taskandpurpose", name: "task & purpose", url: "https://taskandpurpose.com/feed/" },
+  { id: "fp", name: "foreign policy", url: "https://foreignpolicy.com/feed/" },
   { id: "euobserver", name: "euobserver", url: "https://euobserver.com/rss" },
+
+  // institutions
+  { id: "unnews", name: "un news", url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
+];
+
+// Optional CORS proxy (cloudflare/coldwar-proxy.js). Most of the good wires send
+// no Access-Control-Allow-Origin, so the browser cannot read them directly and
+// only the snapshot carries them. A proxy adds that header, which makes them
+// live. Leave this empty until the worker is deployed: everything here is
+// optional and the page works without it.
+//
+// After `npx wrangler deploy cloudflare/coldwar-proxy.js --name coldwar-proxy`,
+// set this to the printed url, e.g. "https://coldwar-proxy.you.workers.dev".
+export const PROXY_URL = "";
+
+/** The feeds worth reading through the proxy when it is available. */
+export const PROXIED_SOURCES = [
+  { id: "bbc", name: "bbc world", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  { id: "aljazeera", name: "al jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml" },
+  { id: "meduza", name: "meduza", url: "https://meduza.io/rss/en/all" },
+  { id: "euronews", name: "euronews", url: "https://www.euronews.com/rss?level=theme&name=news" },
+  { id: "france24", name: "france 24", url: "https://www.france24.com/en/rss" },
+  { id: "scmp", name: "scmp", url: "https://www.scmp.com/rss/91/feed" },
+  { id: "thehindu", name: "the hindu", url: "https://www.thehindu.com/news/international/feeder/default.rss" },
+  { id: "moscowtimes", name: "moscow times", url: "https://www.themoscowtimes.com/rss/news" },
 ];
 
 export const GDELT_QUERIES = [

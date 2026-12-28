@@ -110,7 +110,9 @@ export function parseRssItems(xml, { source = "rss", limit = 40 } = {}) {
     const cleanTitle = stripTags(title);
     if (!cleanTitle) continue;
 
-    const time = Date.parse(date);
+    // a CDATA-wrapped pubDate (the hindu, the diplomat, hindustan times) parses
+    // to NaN unless the wrapper is gone first, which silently undated a source
+    const time = Date.parse(stripCdata(date));
     items.push({
       title: cleanTitle,
       summary: stripTags(description).slice(0, 240),
@@ -122,6 +124,10 @@ export function parseRssItems(xml, { source = "rss", limit = 40 } = {}) {
   }
 
   return items;
+}
+
+function stripCdata(value) {
+  return String(value ?? "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").trim();
 }
 
 function pickTag(block, tag) {

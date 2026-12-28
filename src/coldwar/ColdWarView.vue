@@ -246,6 +246,7 @@
       <footer class="cw-foot">
         <span>dossiers hand-written, {{ DATA_VERSION }}</span>
         <span v-if="feed.liveSources.length">live: {{ feed.liveSources.join(", ") }}</span>
+        <span v-if="feed.proxiedSources.length">via proxy: {{ feed.proxiedSources.join(", ") }}</span>
         <span v-if="feed.snapshotSources.length">{{ feed.snapshotSources.length }} snapshot sources</span>
       </footer>
     </aside>
@@ -348,6 +349,7 @@ const feed = reactive({
   generatedAt: null,
   snapshotOk: null,
   liveSources: [],
+  proxiedSources: [],
   snapshotSources: [],
 });
 
@@ -528,6 +530,7 @@ async function refresh() {
     feed.generatedAt = next.generatedAt;
     feed.snapshotOk = next.snapshotOk;
     feed.liveSources = next.liveSources;
+    feed.proxiedSources = next.proxiedSources || [];
     feed.snapshotSources = next.snapshotSources;
     if (!next.items.length) feedError.value = "no headlines came back. the feeds are having a moment.";
   } catch (error) {

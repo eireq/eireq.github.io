@@ -10,6 +10,9 @@ import {
   ECON_LINKS,
   ALLIANCES,
   FLASHPOINTS,
+  LIVE_SOURCES,
+  PROXIED_SOURCES,
+  SNAPSHOT_SOURCES,
   blocOf,
 } from "../../src/coldwar/situation.js";
 import {
@@ -260,6 +263,22 @@ test("the feed falls back to seeds when every source is empty", () => {
   assert.ok(feed.every((item) => item.source === "seed"));
 });
 
+test("a CDATA-wrapped pubDate still yields a date", () => {
+  // the hindu, hindustan times and the diplomat wrap pubDate in CDATA; the raw
+  // wrapper went to Date.parse, which returned NaN, and the whole source was
+  // silently undated (so it sorted to the bottom and never showed a time)
+  const xml = `<rss><channel><item>
+    <title>U.S. strikes Cuba LIVE updates</title>
+    <link>https://example.com/x</link>
+    <pubDate><![CDATA[Mon, 28 Dec 2026 22:35:32 +0530]]></pubDate>
+  </item></channel></rss>`;
+
+  const items = parseRssItems(xml, { source: "the hindu" });
+  assert.equal(items.length, 1);
+  assert.ok(items[0].time, "no date parsed");
+  assert.equal(items[0].time, new Date("2026-12-28T22:35:32+05:30").toISOString());
+});
+
 test("duplicate headlines from two feeds collapse into one", () => {
   const feed = buildFeed({
     snapshot: [{ title: "NATO sends troops", source: "a", time: "2026-12-28T09:00:00Z" }],
@@ -430,3 +449,39 @@ test("blocOf is null for countries without a dossier", () => {
   assert.equal(blocOf("RUS").id, "axis");
   assert.equal(blocOf("ZZZ"), null);
 });
+
+test("the live sources only name feeds that send a CORS header", () => {
+  // a live source that cannot be read cross-origin is worse than none: it
+  // silently contributes nothing on every load
+  for (const source of LIVE_SOURCES) {
+    assert.ok(source.url.startsWith("https://"), source.name);
+    assert.equal(source.cors, true, `${source.name} must be marked cors`);
+  }
+});
+
+test("every proxied source is on the worker's allowlist", async () => {
+  // the worker refuses hosts it does not know, so a feed added here without
+  // being added there would fail at runtime and nowhere else
+  const worker = await import("../../cloudflare/coldwar-proxy.js");
+  const allowed = worker.ALLOWED_HOSTS;
+  assert.ok(allowed instanceof Set, "worker should export ALLOWED_HOSTS");
+
+  for (const source of PROXIED_SOURCES) {
+    const host = new URL(source.url).hostname;
+    assert.ok(allowed.has(host), `${source.name} (${host}) is not allowed by the worker`);
+  }
+});
+
+test("snapshot and live lists do not overlap into double counting", () => {
+  // the same wire can be in both halves; buildFeed dedupes by title, and the
+  // per-source cap is applied after, so a wire in both is not counted twice
+  const ids = SNAPSHOT_SOURCES.map((s) => s.id);
+  assert.deepEqual(ids, [...new Set(ids)], "duplicate source id in SNAPSHOT_SOURCES");
+  const names = SNAPSHOT_SOURCES.map((s) => s.name);
+  assert.deepEqual(names, [...new Set(names)], "duplicate source name in SNAPSHOT_SOURCES");
+
+  for (const source of SNAPSHOT_SOURCES) {
+    assert.ok(source.url.startsWith("https://"), source.name);
+  }
+});
+

@@ -42,7 +42,7 @@ export const whatsNew = [
       {
         label: "cold war ii",
         to: "/coldwar",
-        text: "a live map of the current standoff. blocs shaded from nato to the axis, sixteen flashpoints with a watchlist each, bases, chokepoints, and an economic layer for chips, energy, and minerals. the headlines are real: a scheduled action pulls gdelt and twenty-two wire feeds into a small json file, and the page also reads four feeds that allow it directly, so the top of the list is usually minutes old. click a country for a hand-written dossier. a short stance quiz recolours the map and changes how rude the narrator is.",
+        text: "a live map of the current standoff. blocs shaded from nato to the axis, sixteen flashpoints with a watchlist each, bases, chokepoints, and an economic layer for chips, energy, and minerals. the headlines are real: a scheduled action now pulls gdelt and thirty-four wire feeds into a small json file every half hour instead of every three, and the page also reads six feeds that allow it directly, so the top of the list is usually minutes old. click a country for a hand-written dossier. a short stance quiz recolours the map and changes how rude the narrator is.",
       },
       {
         label: "cold war ii",
