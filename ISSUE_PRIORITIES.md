@@ -30,11 +30,10 @@ Done in the tree but still open on GitHub — close these:
 
 ## P1 — Next
 
-1. [#79 — eirchess: add premoves and drag/last-move polish](https://github.com/eireq/eireq.github.io/issues/79) — Nothing premove-related exists yet; click-to-move already works, so this is additive input handling rather than a rewrite. Pairs naturally with the #78 work now in flight.
-2. [#80 — eirchess: add increment and richer time controls](https://github.com/eireq/eireq.github.io/issues/80) — `timeControl()` has fixed minutes and no increment. Ranks below #79 only because it changes the room protocol and clock resync, not just the view.
-3. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
-4. [#60 — tier list: a share link that isn't a giant hash or a png](https://github.com/eireq/eireq.github.io/issues/60) — `encodeTierShare`/`shareHash` exist but a full list is too big for a URL. Needs a place to put short links; the hash and PNG paths stay as fallbacks.
-5. [#49 — otrio: share-link hotseat](https://github.com/eireq/eireq.github.io/issues/49) — `/games/otrio` is local-only with no share path. Cheapest version reuses the room-code pattern HeXO together already has, so it is mostly a transport decision.
+1. [#80 — eirchess: add increment and richer time controls](https://github.com/eireq/eireq.github.io/issues/80) — `timeControl()` has fixed minutes and no increment. Ranks first now because it changes the room protocol and clock resync, not just the view.
+2. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
+3. [#60 — tier list: a share link that isn't a giant hash or a png](https://github.com/eireq/eireq.github.io/issues/60) — `encodeTierShare`/`shareHash` exist but a full list is too big for a URL. Needs a place to put short links; the hash and PNG paths stay as fallbacks.
+4. [#49 — otrio: share-link hotseat](https://github.com/eireq/eireq.github.io/issues/49) — `/games/otrio` is local-only with no share path. Cheapest version reuses the room-code pattern HeXO together already has, so it is mostly a transport decision.
 
 ## P2 — After the near-term work
 

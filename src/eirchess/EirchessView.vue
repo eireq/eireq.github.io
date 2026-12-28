@@ -241,8 +241,12 @@
               class="square"
               :class="squareClasses(square)"
               :aria-label="squareLabel(square)"
-              :disabled="!canPlay"
+              :disabled="!canPlay && !premoveReady"
               @click="clickSquare(square.name)"
+              @pointerdown="startDrag($event, square.name)"
+              @pointerup="endDrag($event, square.name)"
+              @pointercancel="cancelDrag"
+              @pointerenter="overDrag(square.name)"
             >
               <span v-if="showRank(square)" class="coordinate rank">{{ square.rank }}</span>
               <span v-if="showFile(square)" class="coordinate file">{{ square.file }}</span>
@@ -332,6 +336,9 @@
         </button>
         <button type="button" @click="openHistory">
           <span aria-hidden="true">▤</span> games
+        </button>
+        <button v-if="premove?.to" type="button" class="premove-cancel" @click="clearPremove">
+          <span aria-hidden="true">×</span> premove {{ premove.from }}→{{ premove.to }}
         </button>
         <template v-if="!over && (onlineMode ? online.state.seat : canAgreeDraw)">
           <button
@@ -565,6 +572,7 @@ import {
   PROMOTION_KINDS,
   startPosition,
 } from "./logic.js";
+import { canQueuePremove, makePremove, premoveSquares, prunePremove, resolvePremove } from "./premove.js";
 
 const route = useRoute();
 const router = useRouter();
@@ -718,6 +726,10 @@ const missingPieceImages = computed(() => {
   return out;
 });
 const pendingPromotion = ref(null);
+// a premove queued while the opponent is thinking. it is not a move yet: it is
+// checked against the position that actually arrives, and dropped if the reply
+// made it illegal.
+const premove = ref(null);
 const resigned = ref(null);
 // local games get the same draws as a room: an agreed draw and a threefold
 // claim. the automatic ones (fifty moves, fivefold, bare kings) are read
@@ -1067,6 +1079,7 @@ function pieceLabel(kind) {
 function squareClasses(square) {
   const piece = square.piece;
   const last = lastMove.value;
+  const queued = premoveSquares(premove.value);
   return {
     light: square.light,
     dark: !square.light,
@@ -1074,6 +1087,12 @@ function squareClasses(square) {
     target: square.target,
     capture: square.target && square.capture,
     recent: last?.from === square.name || last?.to === square.name,
+    // a queued premove shows on both squares, dimmer than a played move, so it
+    // never reads as something that already happened
+    premove: queued.includes(square.name),
+    premoveFrom: premove.value?.from === square.name,
+    premoveTo: premove.value?.to === square.name,
+    dragging: dragging.value?.from === square.name,
     check:
       analysis.value.check &&
       piece?.kind === "king" &&
@@ -1098,7 +1117,86 @@ function showFile(square) {
   return square.rank === (flipped.value ? 10 : 1);
 }
 
+// premoves are queued against the board as it stands, but only the shape of the
+// move is kept. whether it is legal is decided when the opponent's reply lands.
+const premoveReady = computed(() =>
+  canQueuePremove({
+    online: onlineMode.value,
+    myTurn: online.myTurn.value,
+    reviewing: reviewing.value,
+    over: over.value,
+    seat: online.state.seat,
+  }),
+);
+
+// drag-to-move. pointer events cover mouse, pen, and touch in one path, and the
+// board's touch-action: none stops the browser turning the drag into a scroll.
+// a drag that ends on the square it started on is not a drag at all, so the
+// click handler still runs and click-to-move keeps working exactly as before.
+const dragging = ref(null);
+// a completed drag is followed by a synthetic click on the same square. without
+// this the move would be attempted twice, so the first click after a drag is
+// swallowed.
+let swallowClick = false;
+
+function startDrag(event, square) {
+  // only the primary button drags; a right-click is not a move
+  if (event.button != null && event.button !== 0) return;
+  const piece = position.value.board[square];
+  if (!piece) {
+    dragging.value = null;
+    return;
+  }
+  const mine = premoveReady.value
+    ? piece.side === online.state.seat
+    : canPlay.value && piece.side === position.value.turn && !frozenAt(position.value, square);
+  if (!mine) {
+    dragging.value = null;
+    return;
+  }
+  dragging.value = { from: square, to: square, moved: false };
+  // keep receiving pointermove even when the finger leaves the button
+  try {
+    event.currentTarget?.setPointerCapture?.(event.pointerId);
+  } catch {
+    // a browser that will not capture still gets pointerenter on each square
+  }
+}
+
+function overDrag(square) {
+  if (!dragging.value) return;
+  if (square !== dragging.value.from) dragging.value.moved = true;
+  dragging.value.to = square;
+}
+
+function endDrag(event, square) {
+  const drag = dragging.value;
+  dragging.value = null;
+  if (!drag || !drag.moved) return; // a plain tap: let the click handler decide
+  if (square === drag.from) return;
+  // a drag is a completed move gesture, so it plays immediately
+  event.preventDefault();
+  clickSquare(drag.from);
+  clickSquare(square);
+  // the browser sends a click on the drop square after pointerup. it must not be
+  // read as a second move, so the next one is swallowed. this is set after the
+  // two calls above, which are the drag itself.
+  swallowClick = true;
+}
+
+function cancelDrag() {
+  dragging.value = null;
+}
+
 function clickSquare(square) {
+  if (swallowClick) {
+    swallowClick = false;
+    return;
+  }
+  if (premoveReady.value) {
+    queuePremove(square);
+    return;
+  }
   if (!canPlay.value) return;
   const chosen = targetMoves.value.has(square)
     ? legalFromSelected.value.filter((move) => move.to === square)
@@ -1121,6 +1219,56 @@ function clickSquare(square) {
     piece?.side === position.value.turn && !frozenAt(position.value, square)
       ? square
       : null;
+}
+
+// the same two-click grammar as a real move: pick a piece of yours, then a
+// square. nothing here is validated beyond "is this my piece", because the
+// position it will be played from does not exist yet.
+function queuePremove(square) {
+  const piece = position.value.board[square];
+  const mine = piece?.side === online.state.seat;
+
+  // picking up a piece of yours always starts a new premove, which is what makes
+  // a second premove replace the first instead of extending it. clicking the same
+  // piece again while it is still only picked up clears the gesture.
+  if (mine) {
+    if (premove.value?.from === square && !premove.value.to) {
+      premove.value = null;
+      selected.value = null;
+      return;
+    }
+    selected.value = square;
+    premove.value = { from: square, to: null };
+    return;
+  }
+
+  // otherwise this is the target half of the gesture
+  if (premove.value?.from && !premove.value.to) {
+    premove.value = makePremove(premove.value.from, square);
+    selected.value = null;
+  }
+}
+
+function clearPremove() {
+  premove.value = null;
+}
+
+// called when a fresh position arrives from the opponent. a premove that still
+// resolves is played at once; one that does not is thrown away, so the board
+// never plays a move the player did not intend here.
+function firePremove() {
+  const queued = premove.value;
+  if (!queued?.to) {
+    // half entered: nothing to fire, but do not leave it hanging either
+    premove.value = null;
+    return false;
+  }
+  const next = online.positions.value[online.positions.value.length - 1];
+  const move = resolvePremove(next, queued);
+  premove.value = null;
+  if (!move) return false;
+  online.play(move);
+  return true;
 }
 
 // both history views (the panel list and the phone strip) follow the game
@@ -1650,6 +1798,33 @@ watch(
   () => online.state.epoch,
   () => {
     if (onlineMode.value) startNewGameRecord();
+    premove.value = null;
+  },
+);
+
+// the opponent's reply has landed, so it is our turn again: play the queued
+// premove if it still fits, or drop it. waiting a tick lets the positions settle
+// before the move is checked against them.
+watch(
+  () => [online.positions.value.length, online.myTurn.value],
+  () => {
+    if (!onlineMode.value) {
+      premove.value = null;
+      return;
+    }
+    if (!online.myTurn.value) {
+      // a fresh reply arrived and it is not our turn: nothing to fire yet, but a
+      // premove that the reply invalidated must not sit there looking legal. a
+      // half-entered premove is left alone, since it has no target to check.
+      if (premove.value?.to) {
+        premove.value = prunePremove(
+          online.positions.value[online.positions.value.length - 1],
+          premove.value,
+        );
+      }
+      return;
+    }
+    firePremove();
   },
 );
 
@@ -1964,6 +2139,23 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .square:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #8fbd83; }
 .square.selected { box-shadow: inset 0 0 0 3px #a5cb83; }
 .square.recent { background-image: linear-gradient(#c0b94c55, #c0b94c55); }
+/* a queued premove is drawn hollow and dashed so it reads as planned, not played */
+.square.premove { background-image: linear-gradient(#7aa8d455, #7aa8d455); }
+.square.premoveFrom::before,
+.square.premoveTo::before {
+  position: absolute;
+  inset: 8%;
+  border: 3px dashed #2f5f92cc;
+  border-radius: 6px;
+  content: "";
+  pointer-events: none;
+}
+.square.premoveTo::before { border-style: solid; }
+.premove-cancel { border-color: #2f5f92 !important; }
+/* the piece being dragged lifts off the board and follows the pointer */
+.square { cursor: grab; }
+.square.dragging { cursor: grabbing; z-index: 2; }
+.square.dragging .piece { transform: scale(1.12) translateY(-2px); filter: drop-shadow(0 6px 6px #0006); }
 .square.target::after { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; background: #1117; content: ""; }
 .square.target.capture::after { width: 76%; background: transparent; border: 3px solid #1118; }
 .square.check { background: #b94141; }

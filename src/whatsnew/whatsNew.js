@@ -5,6 +5,16 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "premoves. while your opponent is thinking, click one of your pieces and then the square you want it to go to, and it plays the moment their move lands. if their move makes it illegal the premove is dropped instead of played, and a button in the tray cancels it. queued squares are drawn hollow and dashed so a planned move never looks like one that already happened.",
+      },
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "drag to move. pick a piece up and drop it where it goes, on a mouse or a finger; the piece lifts while you drag it. clicking still works exactly as before, so a tap is a tap and a drag is a drag.",
+      },
+      {
         label: "hexo",
         to: "/games/hexo",
         text: "three bot strengths, and an opening book. practice now asks how hard the bot should be: easy takes a win when it sees one but otherwise plays near the middle, medium wins when it can and blocks when it must, and hard looks a stone ahead and rarely misses a block. the first stones of every game come from a small fixed book, so the start is something you can learn instead of a different scramble each time. the choice is remembered.",
