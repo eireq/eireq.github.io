@@ -1,18 +1,14 @@
 # Issue priorities
 
-A proposed ordering of the 35 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 39 open; the difference is the four listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 33 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 34 open; the difference is the one listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
-Ranked 2026-12-28 13:00. Items are ordered within each tier; the first line of P1 is next.
+Ranked 2026-12-28 13:40. Items are ordered within each tier; the first line of P1 is next.
 
 ## How to claim an issue
 
 Claiming means deleting the issue's line from this file and committing that removal on its own (`v2.8.7.x claim issue #NN`), so other sessions see the queue shrink. Do not add a status column — the absence of a line is the claim. **Renumber the remaining items in that tier when you claim**, or the next reader sees a list starting at 3.
 
 ## Not in the queue
-
-In flight (claimed, so not listed):
-
-- **#78** eirchess: player panels with clocks and captured pieces — done in the tree. `panels.js` reads each side's haul off the move list (so a promotion is not mistaken for a capture and a review rewinds the material), `PlayerPlate.vue` draws one plate and is used twice, and the plates show presence, check and the active clock. Portrait gets a compact two-plate strip above the board with no board-height cost; sideways the strip is dropped and the lead moves into the bar. Tests in `tests/eirchess/panels.test.js` and `tests/eirchess/mobile.test.js`.
 
 Done and closed:
 
@@ -21,9 +17,12 @@ Done and closed:
 - **#81** eirchess post-game result panel — `result.js` plus the result card with rematch/review/copy.
 - **#52** connect: star and *star, permanent rules — `ConnectRulesView.vue`, `ScoreBreakdown.vue`, `WorkedExample.vue`.
 - **#84** eirchess image pieces — closed as completed; the beta lives in `src/eirchess/pieceImages.js`.
+- **#54** hexo bot difficulties and opening book — `431e66a`. Three strengths in `chooseBotMove`, and `src/hexo/book.ts` for the opening stones.
+- **#79** eirchess premoves and drag to move — `263ab95`. `premove.js` plus pointer drag in the board.
 
 Done in the tree but still open on GitHub — close these:
 
+- **#78** eirchess: player panels with clocks and captured pieces — `4b942c6`. `panels.js` reads each side's haul off the move list (so a promotion is not mistaken for a capture and a review rewinds the material), `PlayerPlate.vue` draws one plate and is used twice, and the plates show presence, check and the active clock. Portrait gets a compact two-plate strip above the board with no board-height cost; sideways the strip is dropped and the lead moves into the bar. Tests in `tests/eirchess/panels.test.js` and `tests/eirchess/mobile.test.js`.
 - **#51** go: weak bot and beginner scoring help — `f98e0cb`. `chooseBotMove` with a `weak` level, dead-stone suggestions plus a one-sentence score breakdown in `GoView.vue`, locale keys in all four packs, tests in `tests/go/logic.test.js`.
 - **#63** flag quiz region filters, timer, skip-seen — `4844e44`. `flagRegions.js`, `quizTimer.js`, `seenFlags.js`.
 - **#64** flag of the week archive — `5d86b69`. Bigger flags and write-ups in `FlagWeeksView.vue`, week-over-week compare into `/compare`, tests in `tests/flags/flagOfTheWeek.test.js`.
