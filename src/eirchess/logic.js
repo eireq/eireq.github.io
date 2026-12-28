@@ -64,7 +64,7 @@ const ZEBRA_STEPS = [
   [2, 3], [3, 2], [-2, 3], [-3, 2],
   [2, -3], [3, -2], [-2, -3], [-3, -2],
 ];
-const MATERIAL = {
+export const MATERIAL = {
   pawn: 1,
   duplantis: 2,
   fakeHorse: 2.5,

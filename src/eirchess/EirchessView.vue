@@ -25,6 +25,10 @@
           <i aria-hidden="true">b</i>{{ formatClock(online.state.times.b) }}
         </b>
       </span>
+      <span v-if="materialEdge(captures, 'w') || materialEdge(captures, 'b')" class="phone-material">
+        <b v-if="materialEdge(captures, 'w')"><i aria-hidden="true">w</i>+{{ formatMaterial(materialEdge(captures, 'w')) }}</b>
+        <b v-if="materialEdge(captures, 'b')"><i aria-hidden="true">b</i>+{{ formatMaterial(materialEdge(captures, 'b')) }}</b>
+      </span>
       <button
         v-if="!onlineMode || reviewing"
         type="button"
@@ -68,28 +72,20 @@
       <p class="status" :class="{ over }" aria-hidden="true">{{ statusText }}</p>
 
       <div class="plates">
-        <div
-          v-for="side in ['w', 'b']"
+        <PlayerPlate
+          v-for="side in SIDES"
           :key="side"
-          class="plate"
-          :class="{ live: canPlay && position.turn === side }"
-        >
-          <EirchessPiece kind="king" name="king" :side="side === 'w' ? 'white' : 'black'" />
-          <span class="plate-text">
-            {{ sideName(side) }}
-            <small>{{ playerLabel(side) }}</small>
-          </span>
-          <span
-            v-if="onlineMode && online.state.seats[side]"
-            class="presence"
-            :class="{ away: !sideHere(side) }"
-            :title="sideHere(side) ? 'connected' : 'not connected'"
-            :aria-label="sideHere(side) ? 'connected' : 'not connected'"
-          ></span>
-          <span v-if="plateClock(side)" class="plate-clock" :class="{ low: online.state.times[side] < 20000 }">
-            {{ plateClock(side) }}
-          </span>
-        </div>
+          :side="side"
+          :label="playerLabel(side)"
+          :clock="plateClock(side)"
+          :live="!over && position.turn === side"
+          :check="inCheck(side)"
+          :low="lowOnTime(side)"
+          :presence="onlineMode && Boolean(online.state.seats[side])"
+          :present="sideHere(side)"
+          :captures="captures[side]"
+          :edge="materialEdge(captures, side)"
+        />
       </div>
 
       <div v-if="onlineMode" class="room-bar">
@@ -211,6 +207,29 @@
     </aside>
 
     <main class="board-area">
+      <!-- phone strip: both players, their clocks and their hauls, on one line
+           each. in portrait the board is capped by the width, so the strip is
+           free; sideways the board is capped by the height, so the strip is
+           replaced by a readout in the bar above and the full plates stay one
+           tap away in the panel sheet. -->
+      <div class="player-strip">
+        <PlayerPlate
+          v-for="side in SIDES"
+          :key="side"
+          compact
+          :side="side"
+          :label="playerLabel(side)"
+          :clock="plateClock(side)"
+          :live="!over && position.turn === side"
+          :check="inCheck(side)"
+          :low="lowOnTime(side)"
+          :presence="onlineMode && Boolean(online.state.seats[side])"
+          :present="sideHere(side)"
+          :captures="captures[side]"
+          :edge="materialEdge(captures, side)"
+        />
+      </div>
+
       <div class="board-stage">
         <div class="board-frame">
           <div class="board" role="grid" aria-label="eirchess board">
@@ -506,6 +525,7 @@
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import EirchessPiece from "./EirchessPiece.vue";
+import PlayerPlate from "./PlayerPlate.vue";
 import EirchessRulebook from "./Rulebook.vue";
 import EirchessLearn from "./Learn.vue";
 import EirchessHistory from "./History.vue";
@@ -528,6 +548,7 @@ import {
 } from "./pieceImages.js";
 import { useEirchessOnline } from "./online.js";
 import { describeResult } from "./result.js";
+import { formatMaterial, materialEdge, SIDES, sideCaptures } from "./panels.js";
 import { getPlayerName, setPlayerName } from "@/shared/profile.js";
 import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode, logResult } from "./room.js";
 import { claimableRepetition, FIFTY_MOVE_PLIES, FIVEFOLD } from "./draw.js";
@@ -862,6 +883,21 @@ const lastMove = computed(() => {
   if (onlineMode.value) return online.moves.value[shownPly.value - 1]?.move || null;
   return cursor.value ? localHistory.value[cursor.value - 1]?.move : null;
 });
+// what each player has taken, read from the moves up to the one on screen so a
+// review shows the material as it stood then, not as it ended
+const captures = computed(() => {
+  const positions = onlineMode.value ? online.positions.value : localPositions.value;
+  const moves = onlineMode.value ? online.moves.value : localHistory.value;
+  return sideCaptures(positions, moves, shownPly.value);
+});
+// only the side to move can be in check, so the other plate stays quiet
+function inCheck(side) {
+  return analysis.value.check && position.value.turn === side;
+}
+// a clock under twenty seconds is the one the player needs to see
+function lowOnTime(side) {
+  return onlineMode.value && online.state.tc !== "none" && online.state.times[side] < 20000;
+}
 const statusText = computed(() => {
   if (onlineMode.value) return onlineStatus.value;
   // the card in the panel carries the result; the status line keeps the board
@@ -1733,32 +1769,6 @@ h1 { margin: 0; font-size: 34px; line-height: .95; letter-spacing: -1.5px; }
 .status.over { color: #fff; font-size: 18px; }
 
 .plates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.plate { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 7px; border: 1px solid #222; color: #777; font-size: 14px; }
-.plate.live { border-color: #ddd; color: #fff; }
-.plate :deep(.eir-piece) { flex: 0 0 24px; width: 24px; height: 30px; }
-.plate small { display: block; margin-top: 3px; color: #666; font-size: 10px; }
-.plate.live small { color: #aaa; }
-.plate-text { min-width: 0; overflow: hidden; }
-.plate-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plate-clock {
-  margin-left: auto;
-  flex: none;
-  padding-left: 4px;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
-}
-.plate-clock.low { color: #e66; }
-
-.presence {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-left: 4px;
-  border-radius: 50%;
-  background: #6c6;
-}
-.presence.away { background: #555; box-shadow: inset 0 0 0 1px #888; }
 .watchers { margin: -4px 0 8px; color: #777; font-size: 11px; }
 
 .room-bar {
@@ -1877,6 +1887,14 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
   width: min(100%, calc((100dvh - 96px) * 1.2), 1040px);
   width: min(100cqw, calc(100cqh * 1.2), 1040px);
   aspect-ratio: 1.2;
+}
+
+.player-strip {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  max-width: 1040px;
 }
 .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); width: 100%; height: 100%; border: 1px solid #555; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
@@ -2129,6 +2147,11 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
   .phone-clocks i { color: #777; font-style: normal; font-size: 9px; text-transform: uppercase; }
   .phone-clocks b.low { color: #e66; }
   .phone-clocks b.low i { color: #a55; }
+  /* the material readout is the sideways stand-in for the plate strip: the
+     board is height-capped there, so the lead goes in the bar instead */
+  .phone-material { display: flex; flex: none; gap: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .phone-material b { display: inline-flex; gap: 2px; color: #cfc; font-weight: 700; }
+  .phone-material i { color: #7a7; font-style: normal; font-size: 9px; text-transform: uppercase; }
   .phone-step, .phone-menu {
     flex: none;
     min-width: 40px;
@@ -2143,15 +2166,18 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
   .board-area {
     grid-row: 2;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-    grid-template-areas: "stage" "strip" "tray" "notes";
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas: "players" "stage" "strip" "tray" "notes";
     gap: 6px;
     padding: 6px 4px 6px;
     overflow: hidden;
   }
+  /* the two players get one line each above the board, so the clock and the
+     haul belong to somebody without the panel being open */
+  .player-strip { display: grid; grid-area: players; }
   .board-stage { grid-area: stage; height: auto; min-height: 0; container-type: normal; }
   .board-frame {
-    width: min(100%, calc((100dvh - 230px) * 1.2));
+    width: min(100%, calc((100dvh - 264px) * 1.2));
     min-width: min(100%, 280px);
   }
   .board-notes { grid-area: notes; margin-top: 0; max-height: 3.2em; }
@@ -2245,6 +2271,10 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
     padding-bottom: calc(6px + env(safe-area-inset-bottom));
   }
   .board-stage { grid-area: stage; height: 100%; container-type: size; }
+  /* sideways the board is capped by the height, so two plate rows would cost
+     it real size. the bar above already names the players and the clock, so
+     the haul moves there and the full plates stay in the panel sheet. */
+  .player-strip { display: none; }
   .board-frame { width: min(100cqw, calc(100cqh * 1.2)); min-width: 0; }
   .tray {
     flex-direction: column;

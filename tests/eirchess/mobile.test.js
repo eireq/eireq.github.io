@@ -107,3 +107,78 @@ test("a finished game can be stepped through in both modes", () => {
     "an online game may only be stepped through once it is over",
   );
 });
+
+// ---------------------------------------------------------------------------
+// the player panels (#78)
+
+test("both players get a plate with a clock and a haul in every mode", () => {
+  const plates = template.slice(template.indexOf('class="plates"'), template.indexOf('class="room-bar"'));
+  assert.ok(plates, "the panel needs the two player plates");
+  for (const binding of ["label", "clock", "captures", "edge"]) {
+    assert.ok(plates.includes(`:${binding}=`), `the plate is missing its ${binding} binding`);
+  }
+  // the same component renders the phone strip, so the two can never drift
+  assert.ok(template.includes('class="player-strip"'), "the phone needs a player strip");
+  const strip = template.slice(template.indexOf('class="player-strip"'), template.indexOf('class="board-stage"'));
+  assert.ok(strip.includes("PlayerPlate"), "the strip must reuse the plate component");
+  assert.ok(strip.includes("compact"), "the strip is the compact plate");
+});
+
+test("the plate itself names the player, flags check and prints the lead", () => {
+  const plateSource = readFileSync(join(root, "src", "eirchess", "PlayerPlate.vue"), "utf8");
+  const plateTemplate = plateSource.slice(0, plateSource.indexOf("<script setup>"));
+  assert.ok(plateTemplate.includes("{{ sideName }}"), "the plate must name the side");
+  assert.ok(plateTemplate.includes("{{ label }}"), "the plate must say who is playing");
+  assert.ok(plateTemplate.includes("{{ clock }}"), "the plate must show the clock");
+  assert.ok(plateTemplate.includes("plate-flag"), "the plate must flag check");
+  assert.ok(plateTemplate.includes("plate-taken"), "the plate must show the haul");
+  assert.ok(plateTemplate.includes("v-for=\"(piece, index) in captures\""), "one glyph per captured piece");
+  assert.ok(plateTemplate.includes("{{ formatMaterial(edge) }}"), "the lead must print its points");
+  assert.ok(plateTemplate.includes("takenLabel"), "the glyph strip needs a sentence for a screen reader");
+});
+
+test("the active plate follows the turn, not just who may click", () => {
+  const script = source.slice(source.indexOf("<script setup>"), source.indexOf("</script>"));
+  const plateTags = template.match(/<PlayerPlate[\s\S]*?\/>/g) || [];
+  assert.equal(plateTags.length, 2, "one plate in the panel, one in the phone strip");
+  for (const tag of plateTags) {
+    assert.ok(
+      tag.includes(':live="!over && position.turn === side"'),
+      "the clock must belong to the side to move even while a bot thinks",
+    );
+  }
+  assert.ok(script.includes("function lowOnTime(side)"), "a low clock needs one definition");
+  assert.ok(script.includes("function inCheck(side)"), "check needs one definition");
+});
+
+test("the strip above the board cannot push the board off a phone screen", () => {
+  // portrait: the board is capped by the width, so a strip row above it is
+  // free. sideways: the board is capped by the height, so the strip is dropped
+  // and the bar above carries the lead instead.
+  assert.ok(
+    /\.player-strip \{[^}]*display: none/.test(style),
+    "the strip is phone-only: the wide layout already has the panel plates",
+  );
+  assert.ok(
+    /grid-template-areas: "players" "stage" "strip" "tray" "notes"/.test(style),
+    "the portrait layout must give the strip its own row above the stage",
+  );
+  assert.ok(
+    /\.board-frame \{[^}]*100dvh - 264px/.test(style),
+    "the portrait board frame must budget for the strip",
+  );
+  const landscape = style.slice(style.lastIndexOf("@media (max-width: 1040px) and (max-height: 560px)"));
+  assert.ok(
+    /\.player-strip \{ display: none/.test(landscape),
+    "sideways the strip would cost the height-capped board real size",
+  );
+  // so the sideways bar has to say what the strip would have said
+  const bar = template.slice(template.indexOf('class="phone-bar"'), template.indexOf('<aside id="eir-panel"'));
+  assert.ok(bar.includes('class="phone-material"'), "the sideways bar needs the material lead");
+  assert.ok(bar.includes("materialEdge(captures"), "the bar reads the same haul as the plates");
+  const plateSource = readFileSync(join(root, "src", "eirchess", "PlayerPlate.vue"), "utf8");
+  assert.ok(
+    /\.plate-taken \{[^}]*overflow: hidden/.test(plateSource),
+    "a big haul must not grow the plate",
+  );
+});

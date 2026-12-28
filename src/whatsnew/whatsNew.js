@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "player panels. each side now has a plate that says who is playing, whether they are connected, and whether they are in check, with the clock on the plate of the player whose turn it is. under the name sits the haul: every piece that side has taken, most valuable first, and the points they lead by. a game being reviewed shows the material as it stood at the move on screen, not as it ended, and on a phone the same two plates sit on one line each just above the board.",
+      },
+      {
         label: "flag of the week",
         to: "/flagdb/weeks",
         text: "the archive looks like an archive now. this week's flag is large at the top, and every past week gets its own entry with the dates it ran, a longer write-up on why it got the week, and a compare button that opens the comparison page with that week and the week before already filled in.",
