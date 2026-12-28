@@ -1,6 +1,6 @@
 # Issue priorities
 
-A proposed ordering of the 29 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 30 open; the difference is #49, in progress in the tree. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 29 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 29 open, matching this list; #49 landed in `736b914` and was closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
 Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next.
 
@@ -27,9 +27,7 @@ Done and closed:
 - **#60** tier list short share links — `92fe44f`. `src/flags/tierLinks.js` publishes a list to a `tier_lists` table and hands back `/tiers/s/<code>`; the hash and PNG paths stay as fallbacks. Tests in `tests/flags/tierLinks.test.js`.
 - **#75** kerf offline score queue — `808a06f`. A finished run is written to localStorage before it is sent, so a reload, a closed tab, or a restart keeps it; `src/run/pendingScores.js` holds the queue and its week-long age limit and `src/run/scoreSync.js` flushes it oldest first, marking a refusal that cannot change as rejected rather than retrying forever. The result screen says on the board, still waiting, or refused. Resends carry the entry id as `run_scores.client_id` behind a partial unique index in `src/run/supabase.sql`, so a lost response cannot become a second row. Tests in `tests/run/pendingScores.test.js` and `tests/run/scoreSync.test.js`, and 23 browser checks over the real page.
 
-## In progress
-
-- **#49** otrio: share-link hotseat — claimed in `c6cb5fc`, and the work is now in the tree uncommitted: `src/otrio/room.js` (room codes, seat assignment, state packing, localStorage fallback), `src/otrio/online.js` (the `useOtrioOnline()` composable over the shared MQTT transport), 277 lines of wiring in `OtrioView.vue` (new-link, join-by-code, leave, invite), and locale keys in all four boards packs. `tests/otrio/room.test.js` passes 11 tests over the code, seat and packing rules. Nothing is committed yet, so treat the issue as open until it lands.
+- **#49** otrio: share-link hotseat — `736b914`. `src/otrio/room.js` names a five-letter room, packs a game into its setup plus move list and rebuilds it (an illegal move anywhere refuses the whole message), and remembers the board in `localStorage`. `src/otrio/online.js` is `useOtrioOnline()`: no referee, both browsers hold the board and publish the whole position as one retained message after every move, undo, and new game, with an epoch for a new game and a version counter that a receiver only accepts when it is higher. `OtrioView.vue` gained make-a-link, join-by-code, leave, invite, seat buttons (including watch), a turn lock so only the seat holding the turn can place a ring, and a room line that names the seat, its colours, and whether the other side is here. The MQTT client moved to `src/shared/mqtt.js` because Eirchess and Otrio now both use it. Locale keys in all four boards packs, tests in `tests/otrio/room.test.js` (11), and 30 browser checks over the real page: two tabs, join by code, a watcher, a late joiner, a reload, a three-player room, and a 390 px phone layout.
 
 ## P1 — Next
 
