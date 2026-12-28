@@ -4,7 +4,6 @@ A proposed ordering of the 44 open issues, based on user impact, finishing exist
 
 ## P1 — Prioritize next
 
-6. [#51 — go: a weak bot and beginner scoring help](https://github.com/eireq/eireq.github.io/issues/51) — Make the existing game accessible to solo and new players.
 7. [#64 — flag of the week archive should look like an archive](https://github.com/eireq/eireq.github.io/issues/64) — Improve navigation and use of existing content.
 8. [#78 — eirchess: player panels with clocks and captured pieces](https://github.com/eireq/eireq.github.io/issues/78) — Clarify essential live-game information.
 9. [#80 — eirchess: add increment and richer time controls](https://github.com/eireq/eireq.github.io/issues/80) — Expand a core game setting with familiar presets.
