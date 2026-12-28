@@ -736,7 +736,7 @@ export const messages = {
         language: "site language",
         flagdb: "flag database view",
         jpol: "jpol history",
-        eirchess: "eirchess lessons",
+        eirchess: "eirchess games and lessons",
       },
     },
     footer: {

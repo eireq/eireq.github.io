@@ -76,7 +76,7 @@ test("the moves stay reachable on a phone without hiding the board", () => {
 
 test("the post-game card offers every way out of a finished game", () => {
   const card = template.slice(
-    template.indexOf('class="result-card"'),
+    template.indexOf('class="result-shade"'),
     template.indexOf('class="tray"'),
   );
   assert.ok(card, "there must be a result card");
@@ -87,6 +87,9 @@ test("the post-game card offers every way out of a finished game", () => {
   assert.ok(card.includes("resultCard.title"));
   assert.ok(card.includes("resultCard.reason"));
   assert.ok(card.includes("resultCard.score"));
+  // it is a dialog over a scrim, so Escape and the close button both work
+  assert.ok(card.includes('role="dialog"'));
+  assert.ok(card.includes("cardOpen = false"));
 });
 
 test("the result card is reachable again after it is dismissed", () => {

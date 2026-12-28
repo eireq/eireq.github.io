@@ -34,6 +34,7 @@ const EXACT_KEYS = new Set([
   "connect-intro",
   "jpol-history",
   "eireEirchessLearn",
+  "eireEirchessGames",
 ]);
 
 const PREFIXES = ["eireRunBest:", "hexo-room:"];
@@ -52,7 +53,7 @@ export const SAVE_PIECES = [
   { id: "achievements", keys: ["eireCaveAchievements"] },
   { id: "hexo", keys: ["hexo-setup", "hexo-intro", "hexo-guides"], prefixes: ["hexo-room:"] },
   { id: "connect", keys: ["connect-setup", "connect-intro"] },
-  { id: "eirchess", keys: ["eireEirchessLearn"] },
+  { id: "eirchess", keys: ["eireEirchessLearn", "eireEirchessGames"] },
   { id: "language", keys: ["language"] },
   { id: "flagdb", keys: ["flagdb-view"] },
   { id: "jpol", keys: ["jpol-history"] },

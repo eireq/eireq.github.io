@@ -149,6 +149,9 @@ export function startPosition() {
     board,
     turn: "w",
     epTargets: [],
+    // plies since the last capture or pawn move, the clock the fifty-move rule
+    // reads. every position carries it, so a replayed log recounts it itself.
+    halfmove: 0,
     castle: {
       w: { queen: true, king: true },
       b: { queen: true, king: true },
@@ -166,6 +169,7 @@ export function makePosition(pieces, turn = "w", extra = {}) {
     board,
     turn,
     epTargets: extra.epTargets || [],
+    halfmove: Number.isFinite(extra.halfmove) ? extra.halfmove : 0,
     castle: extra.castle || {
       w: { queen: false, king: false },
       b: { queen: false, king: false },
@@ -573,10 +577,15 @@ export function applyMove(pos, move, options = {}) {
     }
   }
 
+  // a capture or a pawn move resets the fifty-move clock; anything else winds
+  // it on by one ply
+  const halfmove = captured || piece.kind === "pawn" ? 0 : (pos.halfmove || 0) + 1;
+
   return {
     board,
     turn: opposite(piece.side),
     epTargets,
+    halfmove,
     castle,
   };
 }

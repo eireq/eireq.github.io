@@ -26,6 +26,7 @@ import {
   syncPayload,
 } from "./room.js";
 import { applyMove, notation, opposite } from "./logic.js";
+import { claimableRepetition, automaticDraw } from "./draw.js";
 
 const HEARTBEAT_MS = 4000;
 const PEER_TTL_MS = 12000;
@@ -55,6 +56,8 @@ export function useEirchessOnline() {
     rematchOffer: null,
     drawOffer: null,
     agreedDraw: false,
+    claimedDraw: null,
+    autoDraw: null,
     watching: false,
     spectating: false,
     watchers: 0,
@@ -102,6 +105,8 @@ export function useEirchessOnline() {
         resigned: state.resigned,
         flagged: state.flagged,
         agreedDraw: state.agreedDraw,
+        claimedDraw: state.claimedDraw,
+        autoDraw: state.autoDraw,
       },
       positions.value,
     );
@@ -114,6 +119,11 @@ export function useEirchessOnline() {
   );
   // a watcher never holds a seat, so it can never move
   const canWatch = computed(() => state.active && !state.seat && Boolean(state.seats.w || state.seats.b));
+  // a threefold repetition that is standing on the board right now, so the
+  // panel can offer the claim; zero when there is nothing to claim
+  const claimable = computed(() =>
+    state.active && !over.value ? claimableRepetition(positions.value) : 0,
+  );
 
   // -------------------------------------------------------------------------
   // building the position list
@@ -127,6 +137,8 @@ export function useEirchessOnline() {
     state.resigned = log.resigned || null;
     state.flagged = log.flagged || null;
     state.agreedDraw = Boolean(log.agreedDraw);
+    state.claimedDraw = log.claimedDraw || null;
+    state.autoDraw = log.autoDraw || null;
     state.tc = log.tc || "none";
     state.times = log.times
       ? { ...log.times }
@@ -145,6 +157,18 @@ export function useEirchessOnline() {
     positions.value = [...positions.value, after];
     history.value = [...history.value, full];
     return after;
+  }
+
+  // a move can end the game without anybody asking: fivefold repetition, the
+  // fifty-move rule, or a position with nothing left to mate with. the referee
+  // records it in the snapshot so both sides agree on why.
+  function settleDraws() {
+    if (over.value) return;
+    const automatic = automaticDraw(positions.value);
+    if (!automatic) return;
+    state.autoDraw = state.seat || turn.value;
+    state.running = false;
+    if (isHost.value) broadcastSync();
   }
 
   // -------------------------------------------------------------------------
@@ -170,6 +194,8 @@ export function useEirchessOnline() {
       resigned: state.resigned,
       flagged: state.flagged,
       agreedDraw: state.agreedDraw,
+      claimedDraw: state.claimedDraw,
+      autoDraw: state.autoDraw,
       tc: state.tc,
     };
     say({ kind: "sync", ...syncPayload(log, state.seats) });
@@ -294,6 +320,7 @@ export function useEirchessOnline() {
           [toMove]: Math.max(0, message.times[toMove] - lag),
         };
       }
+      settleDraws();
       state.running = clocked.value && !over.value;
       return;
     }
@@ -346,6 +373,17 @@ export function useEirchessOnline() {
 
     if (message.kind === "draw-decline") {
       state.drawOffer = null;
+      return;
+    }
+
+    if (message.kind === "claim-draw") {
+      // a repetition claim is only honoured when the board backs it up, so a
+      // stale or dishonest claim is simply ignored
+      if (over.value || !claimableRepetition(positions.value)) return;
+      state.claimedDraw = message.seat;
+      state.drawOffer = null;
+      state.running = false;
+      if (isHost.value) broadcastSync();
       return;
     }
 
@@ -415,6 +453,8 @@ export function useEirchessOnline() {
     state.rematchOffer = null;
     state.drawOffer = null;
     state.agreedDraw = false;
+    state.claimedDraw = null;
+    state.autoDraw = null;
     state.watching = false;
     // this has to be set before the status handler fires, or the first hello
     // would claim a seat the spectator never wanted
@@ -485,6 +525,8 @@ export function useEirchessOnline() {
     state.rematchOffer = null;
     state.drawOffer = null;
     state.agreedDraw = false;
+    state.claimedDraw = null;
+    state.autoDraw = null;
     state.watching = false;
     state.spectating = false;
     state.watchers = 0;
@@ -512,6 +554,7 @@ export function useEirchessOnline() {
       coupon: coupon || null,
       times: clocked.value ? { ...state.times } : null,
     });
+    settleDraws();
     state.running = clocked.value && !over.value;
     lastTick = performance.now();
     return after;
@@ -571,6 +614,18 @@ export function useEirchessOnline() {
     say({ kind: "draw-decline", seat: state.seat });
   }
 
+  // threefold repetition is the one draw a player asks for. the referee only
+  // records it when the board really has repeated three times.
+  function claimDraw() {
+    if (!state.active || !state.seat || over.value) return;
+    if (!claimableRepetition(positions.value)) return;
+    state.claimedDraw = state.seat;
+    state.drawOffer = null;
+    state.running = false;
+    say({ kind: "claim-draw", seat: state.seat });
+    if (isHost.value) broadcastSync();
+  }
+
   // chat is open to watchers too, which is the point of having it in the room
   function sendChat(text) {
     const clean = String(text ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_CHAT);
@@ -601,6 +656,8 @@ export function useEirchessOnline() {
     state.rematchOffer = null;
     state.drawOffer = null;
     state.agreedDraw = false;
+    state.claimedDraw = null;
+    state.autoDraw = null;
     state.epoch += 1;
     resetLog({ moves: [], times: null, resigned: null, flagged: null, tc: state.tc });
     if (seats.w.id === id) state.seat = "w";
@@ -697,6 +754,7 @@ export function useEirchessOnline() {
     over,
     myTurn,
     canWatch,
+    claimable,
     clocked,
     started,
     host,
@@ -711,6 +769,7 @@ export function useEirchessOnline() {
     offerDraw,
     acceptDraw,
     declineDraw,
+    claimDraw,
     sendChat,
     openLobby,
     closeLobby,

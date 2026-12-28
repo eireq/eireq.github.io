@@ -252,9 +252,19 @@ Immobilization occurs when a player has no legal move but is **not** in check. T
 
 ### Draw
 
-Eirchess has no automatic repetition or fifty-move draw in the standard game. A draw may occur only by agreement between the players. Giving up is a resignation and is not a draw.
+A game is drawn in four ways.
 
-In online play, one player may offer a draw; the opponent may accept or decline. If accepted, the game is recorded as a draw.
+**By agreement.** Either player may offer a draw and the other may accept or decline. If accepted, the game is recorded as a draw. In a game played on one screen, the offer and the acceptance are the same button. Giving up is a resignation and is not a draw.
+
+**By threefold repetition.** The same position may not be played a third time without a way out. When a position has stood on the board three times, either player may claim a draw with the claim button. The claim is checked against the board: a claim on a position that has not really repeated three times is ignored. A position is the same when the pieces stand on the same squares, the same side is to move, the castling rights are the same, and the same en passant capture is available. An en passant square counts only while the capture can actually be played, and the move counter is not part of a position.
+
+**By fivefold repetition.** The same position standing on the board five times ends the game at once, as a draw, with no claim needed.
+
+**By the fifty-move rule.** Fifty moves by each side — one hundred plies — with no capture and no pawn move ends the game at once, as a draw. Any capture or any pawn move restarts the count, including a capture that promotes.
+
+**By insufficient material.** When only the two Kings are left, no series of legal moves can deliver mate, so the game is a draw at once. Any other piece on the board keeps the game alive, even a Traffic Warden, which cannot capture but can still give check.
+
+In online play a flag fall is a loss for the side whose clock ran out, except when only the two Kings are left: then the game is a draw. In a game played on one screen there is no clock.
 
 ## 10. Algebraic move notation
 

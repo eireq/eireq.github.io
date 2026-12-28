@@ -197,3 +197,34 @@ test("eirchess lesson progress travels in the save file", () => {
   assert.ok(result.pieces.includes("eirchess"));
   assert.deepEqual(JSON.parse(to.getItem("eireEirchessLearn")), ["pawn", "rook"]);
 });
+
+test("the eirchess game library travels in the save file too", () => {
+  const from = memory();
+  const to = memory();
+  use(from);
+  const library = JSON.stringify({
+    version: 1,
+    games: [
+      {
+        id: "g-1",
+        at: 1767267000000,
+        mode: "hotseat",
+        tc: "none",
+        names: { w: "white", b: "black" },
+        result: { type: "mate", winner: "w", loser: "b" },
+        moves: [{ from: "e3", to: "e5" }],
+      },
+    ],
+  });
+  from.setItem("eireEirchessGames", library);
+
+  assert.ok(presentPieces(from).includes("eirchess"));
+  const file = JSON.stringify(collectPlayerSave(from));
+  assert.equal(file.includes("eireEirchessGames"), true);
+
+  use(to);
+  const result = importPlayerSave(file, to);
+  assert.equal(result.ok, true);
+  assert.ok(result.pieces.includes("eirchess"));
+  assert.deepEqual(JSON.parse(to.getItem("eireEirchessGames")), JSON.parse(library));
+});

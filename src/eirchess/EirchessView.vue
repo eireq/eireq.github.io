@@ -104,6 +104,9 @@
 
       <div class="actions">
         <button type="button" @click="beginSetup">new game</button>
+        <button type="button" class="history-open" @click="openHistory">
+          recent games{{ historyCount ? ` (${historyCount})` : "" }}
+        </button>
         <button type="button" :aria-pressed="showLabels" @click="showLabels = !showLabels">
           {{ showLabels ? "hide names" : "piece names" }}
         </button>
@@ -118,7 +121,8 @@
         <p><strong>traffic warden</strong> slides like a queen but cannot capture. every neighbouring enemy is frozen: it cannot move, capture, attack, or give check, and it cannot serve as a hopper hurdle. a frozen warden freezes nothing, though two of them still hold each other. oi mate, you can't park here, bruv.</p>
         <p><strong>hoppers:</strong> the frog jumps the first hurdle and lands right behind it. the klezmer guy hops one diagonal hurdle, then slides on that diagonal.</p>
         <p><strong>castling:</strong> the king can castle left with the a-file rook (<b>C-Q</b>) or right with the l-file rook (<b>C-K</b>), as long as the route is clear and safe and both pieces are unfrozen.</p>
-        <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory). draws are by agreement only.</p>
+        <p><strong>winning:</strong> checkmate wins, and so does leaving the opponent with no legal move at all (<b>‡</b> immobilization victory).</p>
+        <p><strong>draws:</strong> by agreement, or by <b>threefold repetition</b> — the same position three times, claimed with the claim button. the <b>fifty-move rule</b> (100 plies with no capture and no pawn move), <b>fivefold repetition</b> and bare kings are automatic draws. a flag fall with only kings left is a draw too, not a loss.</p>
         <div class="rulebook-links">
           <button type="button" @click="setLearn('1')">learn the pieces step by step</button>
           <button type="button" @click="setRulebook('md')">read the rulebook</button>
@@ -240,56 +244,57 @@
         </div>
 
         <!-- the result card: one clear ending, with the next moves on it -->
-        <section
-          v-if="resultCard && cardOpen"
-          class="result-card"
-          :class="resultCard.verdict || 'neutral'"
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="eir-result-title"
-        >
-          <button type="button" class="result-close" aria-label="close the result card" @click="cardOpen = false">
-            ×
-          </button>
-          <p class="result-kicker">{{ onlineMode ? `room ${online.state.code}` : mode === "practice" ? "practice game" : "two-player game" }}</p>
-          <h2 id="eir-result-title" class="result-title">{{ resultCard.title }}</h2>
-          <p class="result-score">
-            <span>{{ sideName("w") }}</span>
-            <b>{{ resultCard.score }}</b>
-            <span>{{ sideName("b") }}</span>
-          </p>
-          <p class="result-reason">{{ resultCard.reason }}</p>
-          <p class="result-detail">{{ resultCard.detail }}</p>
-          <p class="result-meta">{{ resultCard.meta }}</p>
-          <p v-if="spectatorNote" class="result-spectator">{{ spectatorNote }}</p>
-
-          <div class="result-actions">
-            <template v-if="onlineMode && online.state.seat">
-              <template v-if="rematchOfferedByThem">
-                <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
-                <button type="button" @click="declineRematch">no rematch</button>
-              </template>
-              <button
-                v-else
-                type="button"
-                class="rematch"
-                :disabled="online.state.rematchOffer === online.state.seat"
-                @click="rematch"
-              >
-                {{ online.state.rematchOffer === online.state.seat ? "rematch offered…" : "rematch" }}
-              </button>
-            </template>
-            <button type="button" @click="beginSetup">{{ onlineMode ? "new game" : "new game" }}</button>
-            <button type="button" :aria-pressed="reviewing" @click="startReview">review game</button>
-            <button type="button" @click="copyResult">{{ resultCopied ? "copied" : "copy result" }}</button>
-            <button v-if="onlineMode" type="button" @click="copyRoomLink">
-              {{ copied ? "link copied" : "copy invite link" }}
+        <div v-if="resultCard && cardOpen" class="result-shade" @click.self="cardOpen = false">
+          <section
+            class="result-card"
+            :class="resultCard.verdict || 'neutral'"
+            role="dialog"
+            aria-labelledby="eir-result-title"
+          >
+            <button type="button" class="result-close" aria-label="close the result card" @click="cardOpen = false">
+              ×
             </button>
-          </div>
-          <p v-if="onlineMode && !online.state.seat" class="result-spectator">
-            rematch and new game are for the two players · you can still review and copy the result
-          </p>
-        </section>
+            <p class="result-kicker">{{ onlineMode ? `room ${online.state.code}` : mode === "practice" ? "practice game" : "two-player game" }}</p>
+            <h2 id="eir-result-title" class="result-title">{{ resultCard.title }}</h2>
+            <p class="result-score">
+              <span>{{ sideName("w") }}</span>
+              <b>{{ resultCard.score }}</b>
+              <span>{{ sideName("b") }}</span>
+            </p>
+            <p class="result-reason">{{ resultCard.reason }}</p>
+            <p class="result-detail">{{ resultCard.detail }}</p>
+            <p class="result-meta">{{ resultCard.meta }}</p>
+            <p v-if="spectatorNote" class="result-spectator">{{ spectatorNote }}</p>
+
+            <div class="result-actions">
+              <template v-if="onlineMode && online.state.seat">
+                <template v-if="rematchOfferedByThem">
+                  <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
+                  <button type="button" @click="declineRematch">no rematch</button>
+                </template>
+                <button
+                  v-else
+                  type="button"
+                  class="rematch"
+                  :disabled="online.state.rematchOffer === online.state.seat"
+                  @click="rematch"
+                >
+                  {{ online.state.rematchOffer === online.state.seat ? "rematch offered…" : "rematch" }}
+                </button>
+              </template>
+              <button type="button" @click="beginSetup">new game</button>
+              <button type="button" :aria-pressed="reviewing" @click="startReview">review game</button>
+              <button type="button" @click="openHistory">saved games</button>
+              <button type="button" @click="copyResult">{{ resultCopied ? "copied" : "copy result" }}</button>
+              <button v-if="onlineMode" type="button" @click="copyRoomLink">
+                {{ copied ? "link copied" : "copy invite link" }}
+              </button>
+            </div>
+            <p v-if="onlineMode && !online.state.seat" class="result-spectator">
+              rematch and new game are for the two players · you can still review and copy the result
+            </p>
+          </section>
+        </div>
       </div>
 
       <!-- action tray: everything a game needs, reachable with a thumb -->
@@ -306,21 +311,27 @@
         <button type="button" @click="setLearn('1')">
           <span aria-hidden="true">◈</span> learn
         </button>
-        <template v-if="onlineMode && !over && online.state.seat">
+        <button type="button" @click="openHistory">
+          <span aria-hidden="true">▤</span> games
+        </button>
+        <template v-if="!over && (onlineMode ? online.state.seat : canAgreeDraw)">
           <button
             v-if="!drawOfferedByThem"
             type="button"
-            :disabled="online.state.drawOffer === online.state.seat"
+            :disabled="onlineMode && online.state.drawOffer === online.state.seat"
             @click="offerDraw"
           >
             <span aria-hidden="true">½</span>
-            {{ online.state.drawOffer === online.state.seat ? "offered…" : "draw" }}
+            {{ onlineMode && online.state.drawOffer === online.state.seat ? "offered…" : "draw" }}
           </button>
           <template v-else>
             <button type="button" class="accept" @click="acceptDraw">accept draw</button>
             <button type="button" @click="declineDraw">no draw</button>
           </template>
         </template>
+        <button v-if="canClaimDraw" type="button" class="claim" @click="claimDraw">
+          <span aria-hidden="true">∞</span> claim draw
+        </button>
         <template v-if="onlineMode && over">
           <template v-if="rematchOfferedByThem">
             <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
@@ -362,6 +373,7 @@
         <p class="board-note">
           {{ boardNote }}
         </p>
+        <p v-if="fiftyMoveNote" class="board-note fifty-note">{{ fiftyMoveNote }}</p>
         <p v-if="imageMode" class="board-note image-note">
           {{ imageNote }}
           <button type="button" @click="refreshPieceImages">check the folder again</button>
@@ -479,6 +491,14 @@
         @select="setLearn"
       />
     </Teleport>
+
+    <Teleport v-if="shell" :to="shell">
+      <EirchessHistory
+        v-if="historyOpen"
+        @close="historyOpen = false"
+        @changed="historyCount = readGames().length"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -488,6 +508,7 @@ import { useRoute, useRouter } from "vue-router";
 import EirchessPiece from "./EirchessPiece.vue";
 import EirchessRulebook from "./Rulebook.vue";
 import EirchessLearn from "./Learn.vue";
+import EirchessHistory from "./History.vue";
 import FullscreenButton from "@/shared/FullscreenButton.vue";
 import { useFullscreen } from "@/shared/fullscreen.js";
 import { rulebookFormat } from "./rulebook.js";
@@ -509,6 +530,8 @@ import { useEirchessOnline } from "./online.js";
 import { describeResult } from "./result.js";
 import { getPlayerName, setPlayerName } from "@/shared/profile.js";
 import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode, logResult } from "./room.js";
+import { claimableRepetition, FIFTY_MOVE_PLIES, FIVEFOLD } from "./draw.js";
+import { newGameId, readGames, saveGame } from "./history.js";
 import {
   analyze,
   applyMove,
@@ -542,6 +565,14 @@ const rulebook = ref(rulebookFormat(route.query.rules));
 const learnLesson = ref(learnFromQuery(route.query.learn));
 const learn = ref(Boolean(learnLesson.value));
 
+// the local game library: a finished game is written once, and the token is
+// what says which game a saved record belongs to, so a rematch or an undo
+// cannot save the same game twice or save a stale one
+const historyOpen = ref(false);
+const historyCount = ref(readGames().length);
+const gameToken = ref(newGameId());
+let savedToken = "";
+
 // the rules text lives in the panel. in the phone landscape layout that panel
 // is a closed sheet, so opening the rules has to open it too, and in portrait
 // the panel sits below the board, so the rules need scrolling into view.
@@ -565,8 +596,8 @@ watch(showSetup, (open) => {
 
 // on a phone the panel is a sheet: close it as soon as it opens one of the
 // full-screen views, and let Escape drop it like any other overlay
-watch([showSetup, learn, rulebook], ([setup, lesson, book]) => {
-  if (setup || lesson || book) sheetOpen.value = false;
+watch([showSetup, learn, rulebook, historyOpen], ([setup, lesson, book, games]) => {
+  if (setup || lesson || book || games) sheetOpen.value = false;
 });
 
 // rotating the phone from portrait to landscape turns the docked panel into a
@@ -667,7 +698,13 @@ const missingPieceImages = computed(() => {
 });
 const pendingPromotion = ref(null);
 const resigned = ref(null);
-const resultCopied = ref(false);const thinking = ref(false);
+// local games get the same draws as a room: an agreed draw and a threefold
+// claim. the automatic ones (fifty moves, fivefold, bare kings) are read
+// straight off the position history, so an undo takes them back with it.
+const localAgreedDraw = ref(false);
+const localClaimedDraw = ref(false);
+const resultCopied = ref(false);
+const thinking = ref(false);
 const listEl = ref(null);
 const stripEl = ref(null);
 const mode = ref("hotseat");
@@ -720,8 +757,14 @@ const finalPosition = computed(() => {
 const gameResult = computed(() => {
   if (onlineMode.value) return online.result.value;
   return logResult(
-    { resigned: resigned.value, flagged: null, agreedDraw: false },
-    [finalPosition.value],
+    {
+      resigned: resigned.value,
+      flagged: null,
+      agreedDraw: localAgreedDraw.value,
+      claimedDraw: localClaimedDraw.value,
+      autoDraw: null,
+    },
+    localPositions.value,
   );
 });
 // the game has ended, wherever the board is looking
@@ -859,6 +902,30 @@ const drawOfferedByThem = computed(
     online.state.drawOffer !== online.state.seat &&
     !online.over.value,
 );
+// in a local game both players share the screen, so an agreed draw is one
+// button. it is only worth offering while the game is still going.
+const canAgreeDraw = computed(
+  () => !onlineMode.value && !over.value && atEnd.value && !thinking.value,
+);
+// the threefold a player may claim, in whichever mode is being played
+const repetitionClaimable = computed(() =>
+  onlineMode.value ? online.claimable.value : claimableRepetition(localPositions.value),
+);
+const canClaimDraw = computed(() =>
+  onlineMode.value
+    ? Boolean(online.state.seat) && !online.over.value && repetitionClaimable.value > 0
+    : !over.value && atEnd.value && repetitionClaimable.value > 0,
+);
+// a quiet note about the fifty-move clock, so the ending is never a surprise
+const fiftyMoveNote = computed(() => {
+  if (over.value) return "";
+  const halfmove = finalPosition.value.halfmove || 0;
+  if (halfmove < FIFTY_MOVE_PLIES - 20) return "";
+  const left = Math.max(0, Math.ceil((FIFTY_MOVE_PLIES - halfmove) / 2));
+  return left === 0
+    ? "fifty moves without a capture or a pawn move · this is a draw"
+    : `${left} ${left === 1 ? "move" : "moves"} each left before the fifty-move draw`;
+});
 const rematchOfferedByThem = computed(
   () =>
     Boolean(online.state.rematchOffer) &&
@@ -903,7 +970,7 @@ const boardNote = computed(() => {
   if (thinking.value) return "the practice rival is cooking a move…";
   if (!atEnd.value) {
     return reviewing.value
-      ? `reviewing move ${cursor.value} of ${localHistory.value.length} · the result card keeps the ending`
+      ? `reviewing move ${cursor.value} of ${localHistory.value.length} · the result is still on the panel`
       : "peeking at an earlier position.";
   }
   if (over.value) return spectatorNote.value || "the game is over · the result card has the details";
@@ -1108,6 +1175,9 @@ function undo() {
     resigned.value = null;
     return;
   }
+  // undoing takes back a claimed or agreed draw as well, so the game can go on
+  localAgreedDraw.value = false;
+  localClaimedDraw.value = false;
   let length = localHistory.value.length - 1;
   if (mode.value === "practice" && length > 0 && localPositions.value[length].turn !== human.value) {
     length -= 1;
@@ -1120,6 +1190,9 @@ function undo() {
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
+  // taking the ending back means the game is not over after all, so the same
+  // record may be written again when it really does finish
+  savedToken = "";
 }
 
 // stepping is available in both modes: an online game may only be stepped
@@ -1173,6 +1246,8 @@ function jumpEnd() {
 function startReview() {
   reviewing.value = true;
   cursor.value = 0;
+  // the card covers the board, and the point of a review is to see the board
+  cardOpen.value = false;
   selected.value = null;
   pendingPromotion.value = null;
 }
@@ -1203,6 +1278,8 @@ function startGame() {
   localHistory.value = [];
   cursor.value = 0;
   resigned.value = null;
+  localAgreedDraw.value = false;
+  localClaimedDraw.value = false;
   selected.value = null;
   pendingPromotion.value = null;
   reviewing.value = false;
@@ -1212,6 +1289,7 @@ function startGame() {
   showRules.value = false;
   showSetup.value = false;
   setRulebook(null);
+  startNewGameRecord();
   queueBot();
 }
 
@@ -1242,6 +1320,7 @@ function hostRoom() {
   resultCopied.value = false;
   cursor.value = 0;
   showSetup.value = false;
+  startNewGameRecord();
   syncRoomQuery(code);
 }
 
@@ -1269,6 +1348,7 @@ function joinRoom(code) {
   joinError.value = "";
   joinCode.value = clean;
   showSetup.value = false;
+  startNewGameRecord();
   syncRoomQuery(clean);
   return true;
 }
@@ -1298,6 +1378,7 @@ function watchRoom(code) {
   joinError.value = "";
   joinCode.value = clean;
   showSetup.value = false;
+  startNewGameRecord();
   syncRoomQuery(clean, true);
   return true;
 }
@@ -1311,10 +1392,13 @@ function leaveRoom() {
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
+  localAgreedDraw.value = false;
+  localClaimedDraw.value = false;
   reviewing.value = false;
   cardOpen.value = false;
   resultCopied.value = false;
   flipped.value = false;
+  startNewGameRecord();
   if (route.query.room || route.query.watch) {
     const query = { ...route.query };
     delete query.room;
@@ -1345,7 +1429,14 @@ function declineRematch() {
 }
 
 function offerDraw() {
-  online.offerDraw();
+  if (onlineMode.value) {
+    online.offerDraw();
+    return;
+  }
+  // a local game is one shared board, so an agreed draw needs no offer
+  if (!canAgreeDraw.value) return;
+  localAgreedDraw.value = true;
+  selected.value = null;
 }
 
 function acceptDraw() {
@@ -1354,6 +1445,18 @@ function acceptDraw() {
 
 function declineDraw() {
   online.declineDraw();
+}
+
+// threefold repetition, claimed by a player in either mode
+function claimDraw() {
+  if (!canClaimDraw.value) return;
+  if (onlineMode.value) {
+    online.claimDraw();
+  } else {
+    localClaimedDraw.value = true;
+  }
+  selected.value = null;
+  pendingPromotion.value = null;
 }
 
 function submitChat() {
@@ -1428,11 +1531,89 @@ watch(
       cardOpen.value = true;
       reviewing.value = false;
       cursor.value = onlineMode.value ? livePly.value : localHistory.value.length;
+      saveFinishedGame();
       return;
     }
     cardOpen.value = false;
     reviewing.value = false;
     resultCopied.value = false;
+  },
+);
+
+// ---------------------------------------------------------------------------
+// the local game library
+
+// who played, in the words the history list uses. an online game names both
+// seats, a practice game names the rival, and a hotseat game is just two
+// people on one board.
+function historyNames() {
+  const fallback = getPlayerName();
+  if (onlineMode.value) {
+    const names = { w: "white", b: "black" };
+    for (const side of ["w", "b"]) {
+      const seat = online.state.seats[side];
+      names[side] = seat ? seat.name : sideName(side);
+    }
+    return names;
+  }
+  if (mode.value === "practice") {
+    return human.value === "w"
+      ? { w: fallback, b: "practice rival" }
+      : { w: "practice rival", b: fallback };
+  }
+  return { w: "white", b: "black" };
+}
+
+// a finished game is written to the library once. the token is what stops a
+// watcher, a spectator, or a re-render from saving the same game twice.
+function saveFinishedGame() {
+  const result = gameResult.value;
+  if (!result || !gameToken.value) return;
+  // a watcher never played this game, so it is not theirs to keep
+  if (onlineMode.value && !online.state.seat) return;
+  if (savedToken === gameToken.value) return;
+  const moves = onlineMode.value
+    ? online.moves.value.map((entry) => entry.move)
+    : localHistory.value.map((record) => record.move);
+  const saved = saveGame({
+    id: gameToken.value,
+    at: Date.now(),
+    mode: onlineMode.value ? "online" : mode.value,
+    tc: onlineMode.value ? online.state.tc : "none",
+    names: historyNames(),
+    human: mode.value === "practice" && !onlineMode.value ? human.value : null,
+    code: onlineMode.value ? online.state.code : null,
+    result,
+    moves,
+  });
+  // a browser that refuses storage still gets the game on screen, so a failed
+  // save is never allowed to break the result card
+  if (!saved.ok) return;
+  savedToken = gameToken.value;
+  historyCount.value = saved.games.length;
+}
+
+// a new game is a new record: the token changes, so the last one cannot be
+// saved again under the new game's id
+function startNewGameRecord() {
+  gameToken.value = newGameId();
+  savedToken = "";
+  historyCount.value = readGames().length;
+}
+
+function openHistory() {
+  setRulebook(null);
+  setLearn(null);
+  showSetup.value = false;
+  historyOpen.value = true;
+}
+
+// a rematch bumps the room's epoch, which is a brand new game: give it a fresh
+// record so the previous game's save cannot swallow the new one
+watch(
+  () => online.state.epoch,
+  () => {
+    if (onlineMode.value) startNewGameRecord();
   },
 );
 
@@ -1472,6 +1653,10 @@ function onKey(event) {
     if (event.key === "Escape") setRulebook(null);
     return;
   }
+  if (historyOpen.value) {
+    if (event.key === "Escape") historyOpen.value = false;
+    return;
+  }
   if (event.target?.tagName === "INPUT" || event.target?.tagName === "TEXTAREA") return;
   if (event.key === "ArrowLeft") {
     event.preventDefault();
@@ -1481,6 +1666,10 @@ function onKey(event) {
     step(1);
   } else if (event.key === "Escape") {
     pendingPromotion.value = null;
+    if (cardOpen.value && resultCard.value) {
+      cardOpen.value = false;
+      return;
+    }
     if (sheetOpen.value) {
       sheetOpen.value = false;
       return;
@@ -1691,19 +1880,25 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 }
 .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); width: 100%; height: 100%; border: 1px solid #555; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-/* the result card floats over the board's corner, never over the pieces that
-   matter: the board stays visible and readable behind it */
-.result-card {
+/* the result card is a centred dialog over a scrim: the board stays visible
+   behind it, but the ending is the one thing on screen that reads first */
+.result-shade {
   position: absolute;
   z-index: 12;
-  right: 14px;
-  bottom: 14px;
-  width: min(320px, calc(100% - 28px));
-  max-height: calc(100% - 28px);
-  padding: 14px 15px 13px;
+  inset: 0;
+  display: grid;
+  padding: 14px;
+  place-items: center;
+  background: #000000a8;
+}
+.result-card {
+  position: relative;
+  width: min(340px, 100%);
+  max-height: 100%;
+  padding: 15px 16px 14px;
   overflow: auto;
   border: 1px solid #777;
-  background: #080808f2;
+  background: #080808;
   box-shadow: 0 16px 60px #000c;
 }
 .result-card.win { border-color: #9c9; }
@@ -1795,6 +1990,8 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .board-notes { width: 100%; max-width: 1040px; min-width: 0; max-height: 22dvh; overflow: auto; text-align: center; }
 .board-note { margin: 0; color: #777; font-size: 12px; line-height: 1.4; }
 .board-note + .board-note { margin-top: 4px; }
+/* the fifty-move warning is a quiet heads-up, not an alarm */
+.fifty-note { color: #9a9; }
 .image-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-width: 100%; margin-inline: auto; text-align: center; }
 .image-note button {
   min-height: 0;
@@ -1831,6 +2028,8 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 .tray button[aria-pressed="true"] span { color: #fff; }
 .tray .give-up { color: #c99; }
 .tray .accept { border-color: #ddd; color: #fff; }
+/* a claim only exists while the repetition stands, so it reads as an offer */
+.tray .claim { border-color: #9ab; color: #cde; }
 
 /* the horizontal move strip is phone-only: on a wide screen the panel list
    already shows the history beside the board */
@@ -2022,13 +2221,12 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
 
   /* on a phone the card takes the whole board rather than a corner: a corner
      card would be a postage stamp over pieces nobody can then see */
+  .result-shade { padding: 8px; }
   .result-card {
-    inset: 0;
-    width: auto;
-    max-height: none;
+    width: 100%;
+    max-height: 100%;
     padding: 14px;
     border-width: 0;
-    background: #050505f7;
   }
   .result-title { font-size: 30px; }
   .result-actions button { flex: 1 1 44%; min-height: 42px; font-size: 12px; }

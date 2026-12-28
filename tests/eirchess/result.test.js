@@ -11,6 +11,7 @@ test("every ending the engine can report has a reason", () => {
     "flag",
     "immobilized",
     "mate",
+    "repetition",
     "resign",
   ]);
 });
@@ -92,8 +93,21 @@ test("player names replace the colour words when the room knows them", () => {
   assert.match(mine.detail, /you resigned/);
 });
 
-test("a game with no moves says so instead of counting zero", () => {
-  const card = describeResult({ type: "draw", winner: null, loser: null }, { moves: 0 });
+test("second person reads as a sentence, not 'you is'", () => {
+  const mated = describeResult({ type: "mate", winner: "w", loser: "b" }, { perspective: "b" });
+  assert.match(mated.detail, /^you are checkmated/);
+  assert.ok(!/you is/.test(mated.detail), mated.detail);
+
+  const stuck = describeResult({ type: "immobilized", winner: "w", loser: "b" }, { perspective: "b" });
+  assert.match(stuck.detail, /^you have no legal move/);
+  assert.ok(!/you has/.test(stuck.detail), stuck.detail);
+
+  // and a third party still gets the third person
+  const third = describeResult({ type: "mate", winner: "w", loser: "b" }, { perspective: "w" });
+  assert.match(third.detail, /^black is checkmated/);
+});
+
+test("a game with no moves says so instead of counting zero", () => {  const card = describeResult({ type: "draw", winner: null, loser: null }, { moves: 0 });
   assert.equal(card.meta, "no moves were played");
   assert.equal(card.summary, "draw — agreement");
 
@@ -106,4 +120,34 @@ test("an unknown or missing result makes no card", () => {
   assert.equal(describeResult(undefined), null);
   assert.equal(describeResult({ type: "nonsense", winner: "w" }), null);
   assert.equal(describeResult({}), null);
+});
+
+test("a claimed repetition reads as a draw with its own reason", () => {
+  const card = describeResult({ type: "repetition", winner: null, loser: null }, { perspective: "w" });
+  assert.equal(card.title, "draw");
+  assert.equal(card.verdict, "draw");
+  assert.equal(card.score, "½–½");
+  assert.equal(card.reason, "threefold repetition");
+  assert.match(card.detail, /three times/);
+  assert.equal(card.summary, "draw — threefold repetition");
+});
+
+test("each automatic draw names itself instead of just 'agreement'", () => {
+  const fifty = describeResult({ type: "draw", draw: { type: "fifty", count: 100 } }, { moves: 100 });
+  assert.equal(fifty.reason, "fifty-move rule");
+  assert.match(fifty.detail, /fifty moves each/);
+  assert.equal(fifty.score, "½–½");
+  assert.equal(fifty.summary, "draw — fifty-move rule after 100 moves");
+
+  const fivefold = describeResult({ type: "draw", draw: { type: "fivefold", count: 5 } });
+  assert.equal(fivefold.reason, "fivefold repetition");
+  assert.match(fivefold.detail, /five times/);
+
+  const bare = describeResult({ type: "draw", draw: { type: "material", count: 0 } });
+  assert.equal(bare.reason, "insufficient material");
+  assert.match(bare.detail, /only the kings/);
+
+  // an agreed draw is still the plain agreement
+  const agreed = describeResult({ type: "draw", winner: null, loser: null });
+  assert.equal(agreed.reason, "agreement");
 });

@@ -5,6 +5,21 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "a proper ending. when a game finishes, a result card names the winner, the reason (checkmate, immobilization, resignation, flag fall, a draw rule, or agreement) and the score, and puts the next steps on it: rematch in a room, start a new game, review the moves, or copy the whole game as text to paste somewhere. review steps through the finished game without touching it, and a dismissed card comes back from the result button under the board. spectators see the same card, without the rematch.",
+      },
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "recent games. every finished game you play — two players on one board, the practice rival, or a room — is kept in this browser, with the date, both names, the clock, the result and every move. filter the list by who played or by how it ended, then reopen any game and step through it move by move. a replay is a copy, so it can never change the game you saved. copy the move log, save a game as a text file, or delete one game or the whole library, each behind a second confirming tap.",
+      },
+      {
+        label: "eirchess",
+        to: "/eirchess",
+        text: "draws, properly. agree a draw in any game, or claim one when the same position has stood on the board three times. the fifty-move rule (a hundred plies with no capture and no pawn move), fivefold repetition and bare kings all end the game on their own, and a flag fall with only kings left is a draw rather than a loss. the board warns you when the fifty-move count gets close, and the rulebook's draw section now says all of it.",
+      },
+      {
         label: "connect",
         to: "/games/connect",
         text: "star and *star stop feeling like the unfinished half. the rules panel now has worked positions with a small board drawn from the real data, so a corner stone, a flat run, a slanted run, and two split groups each show exactly why they score what they score. the border cells are shaded on the board, and when a game ends a panel breaks the score down group by group, or into owned edges, corners, stars, and the star penalty.",

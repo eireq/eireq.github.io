@@ -4,6 +4,7 @@
 // server, and a full snapshot can repair anything that got lost on the way.
 
 import { applyMove, analyze, notation, opposite, startPosition } from "./logic.js";
+import { automaticDraw, claimableRepetition, insufficientMaterial } from "./draw.js";
 
 export const LOBBY_TOPIC = "eireq/eirchess/lobby";
 export const LOBBY_PATTERN = `${LOBBY_TOPIC}/+`;
@@ -70,6 +71,9 @@ export function emptyLog(tc = "none") {
     resigned: null,
     flagged: null,
     agreedDraw: false,
+    // the threefold a player asked for, and the draws the engine declared
+    claimedDraw: null,
+    autoDraw: null,
     tc: control,
     epoch: 1,
   };
@@ -109,11 +113,22 @@ export function logResult(log, positions) {
   if (log.resigned) {
     return { type: "resign", winner: opposite(log.resigned), loser: log.resigned };
   }
+  if (log.agreedDraw) return { type: "draw", winner: null, loser: null };
+  // a threefold repetition claimed by a player, which the referee has to be
+  // able to see on the board before it counts
+  if (log.claimedDraw) return { type: "repetition", winner: null, loser: null };
   if (log.flagged) {
+    // a flag fall against bare kings is a draw: there was nothing to mate with
+    if (insufficientMaterial(last)) return { type: "draw", winner: null, loser: null };
     return { type: "flag", winner: opposite(log.flagged), loser: log.flagged };
   }
-  // draws are by agreement only, exactly as the rulebook says
-  if (log.agreedDraw) return { type: "draw", winner: null, loser: null };
+  // fivefold repetition, the fifty-move rule and a dead position all end the
+  // game the moment the move that caused them lands. the snapshot only carries
+  // a marker that a draw was declared; the reason is read off the board, so
+  // both sides always name it the same way.
+  const automatic = automaticDraw(positions);
+  if (automatic) return { type: "draw", winner: null, loser: null, draw: automatic };
+  if (log.autoDraw) return { type: "draw", winner: null, loser: null };
   const verdict = analyze(last);
   if (verdict.type === "mate") return { type: "mate", winner: verdict.winner, loser: last.turn };
   if (verdict.type === "stalemate") {
@@ -125,6 +140,13 @@ export function logResult(log, positions) {
 // the clock only ever runs once somebody has actually moved
 export function clockRuns(log) {
   return log.tc !== "none" && log.moves.length > 0 && !logResult(log, replayLog(log).positions);
+}
+
+// what a player may claim right now: a threefold repetition, which the referee
+// checks against the real board rather than taking on trust
+export function claimableDraw(log, positions) {
+  if (logResult(log, positions)) return 0;
+  return claimableRepetition(positions);
 }
 
 // ---------------------------------------------------------------------------
@@ -234,6 +256,8 @@ export function parseMessage(text) {
       resigned: isSeat(value.resigned) ? value.resigned : null,
       flagged: isSeat(value.flagged) ? value.flagged : null,
       agreedDraw: Boolean(value.agreedDraw),
+      claimedDraw: isSeat(value.claimedDraw) ? value.claimedDraw : null,
+      autoDraw: isSeat(value.autoDraw) ? value.autoDraw : null,
       tc,
       seats: { w: safeSeat(value.seats?.w), b: safeSeat(value.seats?.b) },
     };
@@ -248,7 +272,8 @@ export function parseMessage(text) {
     value.kind === "rematch-decline" ||
     value.kind === "draw" ||
     value.kind === "draw-accept" ||
-    value.kind === "draw-decline"
+    value.kind === "draw-decline" ||
+    value.kind === "claim-draw"
   ) {
     if (!isSeat(value.seat)) return null;
     return { ...base, kind: value.kind, seat: value.seat };
@@ -289,6 +314,8 @@ export function syncPayload(log, seats) {
     resigned: log.resigned,
     flagged: log.flagged,
     agreedDraw: Boolean(log.agreedDraw),
+    claimedDraw: log.claimedDraw || null,
+    autoDraw: log.autoDraw || null,
     tc: log.tc,
     seats,
   };

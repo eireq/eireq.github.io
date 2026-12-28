@@ -4,6 +4,7 @@ import {
   CHALLENGE_STALE_MS,
   MAX_CHAT,
   TIME_CONTROLS,
+  claimableDraw,
   clockBudget,
   encodeMessage,
   formatClock,
@@ -19,7 +20,13 @@ import {
   syncPayload,
   trimLog,
 } from "../../src/eirchess/room.js";
-import { startPosition } from "../../src/eirchess/logic.js";
+import { FIFTY_MOVE_PLIES } from "../../src/eirchess/draw.js";
+import {
+  applyMove,
+  legalMoves,
+  makePosition,
+  startPosition,
+} from "../../src/eirchess/logic.js";
 
 test("room codes are short, lowercase and free of look-alike letters", () => {
   const code = newRoomCode();
@@ -263,8 +270,150 @@ test("an agreed draw ends the game with no winner", () => {
   assert.equal(logResult({ resigned: "w", flagged: null, agreedDraw: true }, positions).type, "resign");
 });
 
+test("a claimed repetition ends the game as a draw", () => {
+  const positions = replayLog({ moves: [] }).positions;
+  const result = logResult(
+    { resigned: null, flagged: null, agreedDraw: false, claimedDraw: "w" },
+    positions,
+  );
+  assert.deepEqual(result, { type: "repetition", winner: null, loser: null });
+
+  // the claim outranks a stale flag, but never a resignation
+  assert.equal(
+    logResult({ flagged: "b", claimedDraw: "w" }, positions).type,
+    "repetition",
+  );
+  assert.equal(
+    logResult({ resigned: "b", claimedDraw: "w" }, positions).type,
+    "resign",
+  );
+});
+
+test("the automatic draws are declared by the engine, not by a message", () => {
+  const quiet = makePosition(
+    [
+      ["f1", "w", "king"],
+      ["f10", "b", "king"],
+      ["c3", "w", "knight"],
+      ["c8", "b", "knight"],
+    ],
+    "w",
+    { halfmove: FIFTY_MOVE_PLIES },
+  );
+  const result = logResult({}, [quiet]);
+  assert.equal(result.type, "draw");
+  assert.deepEqual(result.draw, { type: "fifty", count: FIFTY_MOVE_PLIES });
+
+  // and the reason survives the snapshot as a plain seat, never as a guess
+  const parsed = parseMessage(
+    encodeMessage({
+      from: "host",
+      ...syncPayload(
+        { epoch: 1, moves: [], times: { w: 1, b: 1 }, autoDraw: "b", tc: "none" },
+        { w: null, b: null },
+      ),
+    }),
+  );
+  assert.equal(parsed.autoDraw, "b");
+});
+
+test("a flag fall against bare kings is a draw, not a loss", () => {
+  const bare = makePosition([["f1", "w", "king"], ["f10", "b", "king"]], "w");
+  const result = logResult({ flagged: "b" }, [bare]);
+  assert.equal(result.type, "draw");
+  assert.equal(result.winner, null);
+
+  // with anything else on the board a flag still loses the game
+  const live = makePosition(
+    [
+      ["f1", "w", "king"],
+      ["f10", "b", "king"],
+      ["c3", "w", "knight"],
+    ],
+    "w",
+  );
+  const loss = logResult({ flagged: "b" }, [live]);
+  assert.equal(loss.type, "flag");
+  assert.equal(loss.winner, "w");
+});
+
+test("an online automatic draw names the real reason, not the snapshot marker", () => {
+  // the snapshot carries a seat as a marker that a draw was declared, so the
+  // reason must always come off the board
+  const fifty = makePosition(
+    [
+      ["f1", "w", "king"],
+      ["f10", "b", "king"],
+      ["c3", "w", "knight"],
+      ["c8", "b", "knight"],
+    ],
+    "w",
+    { halfmove: FIFTY_MOVE_PLIES },
+  );
+  const declared = logResult({ autoDraw: "w" }, [fifty]);
+  assert.equal(declared.type, "draw");
+  assert.deepEqual(declared.draw, { type: "fifty", count: FIFTY_MOVE_PLIES });
+
+  // and the same board with no marker at all reads identically
+  assert.deepEqual(logResult({}, [fifty]), declared);
+
+  // a marker with a live board still draws, it just has no reason to print
+  const live = makePosition(
+    [["f1", "w", "king"], ["f10", "b", "king"], ["c3", "w", "knight"]],
+    "w",
+  );
+  const marked = logResult({ autoDraw: "b" }, [live]);
+  assert.equal(marked.type, "draw");
+  assert.equal(marked.draw, undefined);
+});
+
+test("a draw claim is only offered while the repetition stands", () => {
+  const start = [startPosition()];
+  assert.equal(claimableDraw({}, start), 0);
+
+  // a board with two knights, so the shuffle below is a live game
+  const pos = makePosition(
+    [
+      ["f1", "w", "king"],
+      ["f10", "b", "king"],
+      ["c3", "w", "knight"],
+      ["c8", "b", "knight"],
+    ],
+    "w",
+  );
+  const cycle = [
+    { from: "c3", to: "d5" },
+    { from: "c8", to: "d6" },
+    { from: "d5", to: "c3" },
+    { from: "d6", to: "c8" },
+  ];
+  const walked = [pos];
+  let current = pos;
+  for (const move of [...cycle, ...cycle]) {
+    const legal = legalMoves(current).find(
+      (candidate) => candidate.from === move.from && candidate.to === move.to,
+    );
+    assert.ok(legal, `${move.from}-${move.to}`);
+    current = applyMove(current, legal);
+    walked.push(current);
+  }
+  assert.equal(walked.length, 9);
+  assert.equal(claimableDraw({}, walked), 3);
+
+  // a game that is already over cannot be claimed
+  assert.equal(claimableDraw({ agreedDraw: true }, walked), 0);
+});
+
 test("draw offers and their answers survive the wire", () => {
-  for (const kind of ["draw", "draw-accept", "draw-decline", "rematch", "rematch-accept", "rematch-decline"]) {
+  for (const kind of [
+    "draw",
+    "draw-accept",
+    "draw-decline",
+    "claim-draw",
+    "rematch",
+    "rematch-accept",
+    "rematch-decline",
+  ]) {
     const parsed = parseMessage(encodeMessage({ from: "a", kind, seat: "b" }));
     assert.equal(parsed.kind, kind, kind);
     assert.equal(parsed.seat, "b", kind);

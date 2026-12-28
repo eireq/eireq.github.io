@@ -138,6 +138,8 @@ the two browsers talk over a public MQTT broker in `src/eirchess/mqtt.js` — th
 
 **image pieces (beta).** off by default: the board draws every piece with svg unless you press *image pieces (beta)* in the actions bar, and the choice is remembered in `eireEirchessImages`. when it is on, each piece looks for a picture of its own in [`public/eirchess/pieces/`](public/eirchess/pieces/README.md), named one side letter plus the lowercased piece id — `wking.png`, `bpawn.jpg`, `bfakehorse.jpeg` — where `w` is white and `b` is black. **the extension is free**: `png`, `jpg`, `jpeg` and `webp` are all tried in that order, so a folder that mixes them works. any piece without a file keeps its drawn svg, and a line under the board names exactly which pieces are still drawn. use pngs with a transparent background, because a jpg's background fills the whole cell. the toggle is view-only: it changes nothing in a game, a room, or a saved position.
 
+**recent games.** every finished hotseat, practice and online game you played is written to a local library in `eireEirchessGames`, under *recent games* in the panel or the tray. a saved game keeps the day, the mode, both names, the time control, the result and the whole move log, so the list can be filtered by who played and by how it ended, and any game can be reopened and stepped through move by move. a replay is a copy rebuilt from the stored log by the same engine, so stepping through an old game can never change it, and the list says so. each game can be copied as a move log or saved as a `.txt` file, and deleting one game or clearing the whole library both take two taps. the library is in `src/eirchess/history.js` (records, storage, replay, filtering) and `src/eirchess/History.vue` (the overlay), and `tests/eirchess/history.test.js` holds the storage, replay and filtering contract.
+
 ## KHT
 
 `/kht`. a 370-entry bracket. anyone can watch. i sign in with a supabase magic link and edit names and scores, and it saves as one JSON blob in `kht_bracket`. odd rounds give the last entry a bye.
@@ -321,7 +323,7 @@ src/
     flag_index.json         the slim copy for the database list
     flags.js                the accessor: load, filter, answers, colors
     database, weeks, detail, compare, tier list, random country
-  eirchess/               the board, pieces, logic, rulebook
+  eirchess/               the board, pieces, logic, rulebook, game library
   hexo/ connect/ go/ otrio/ hexchess/     one folder per board game
   onion/ run/ racing/ awf/               one folder per arcade or action game
                           run/ is kerf + roof run, which share a board

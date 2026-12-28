@@ -2,7 +2,10 @@
 // once, so the board, the panel and a copied summary all say the same thing.
 //
 // `result` is the shape room.js's logResult returns:
-//   { type: "mate" | "immobilized" | "resign" | "flag" | "draw", winner, loser }
+//   { type: "mate" | "immobilized" | "resign" | "flag" | "draw" | "repetition",
+//     winner, loser, draw? }
+// where `draw` carries the engine's own reason for an automatic draw:
+//   { type: "material" | "fifty" | "fivefold", count }
 
 const SIDE_NAME = { w: "white", b: "black" };
 
@@ -13,6 +16,15 @@ export const RESULT_REASONS = {
   resign: "resignation",
   flag: "flag fall",
   draw: "agreement",
+  repetition: "threefold repetition",
+};
+
+// the automatic draws all read as "draw", so the reason comes from the
+// engine's own note instead
+export const DRAW_REASONS = {
+  material: "insufficient material",
+  fifty: "fifty-move rule",
+  fivefold: "fivefold repetition",
 };
 
 export function sideName(side) {
@@ -31,9 +43,14 @@ export function describeResult(result, options = {}) {
   if (!result || !RESULT_REASONS[result.type]) return null;
   const { perspective = null, names = null, moves = 0 } = options;
   const kind = result.type;
-  const drawn = kind === "draw";
+  const drawn = kind === "draw" || kind === "repetition";
   const winner = drawn ? null : result.winner || null;
   const loser = drawn ? null : result.loser || null;
+  // the one reason that is not simply the result's type
+  const reason =
+    kind === "draw" && result.draw?.type
+      ? DRAW_REASONS[result.draw.type] || RESULT_REASONS.draw
+      : RESULT_REASONS[kind];
 
   // "you" only ever appears when the reader is one of the two sides
   const who = (side) => {
@@ -41,6 +58,9 @@ export function describeResult(result, options = {}) {
     if (perspective && side === perspective) return "you";
     return (names && names[side]) || sideName(side);
   };
+  // second person needs a different verb, or the card reads "you is checkmated"
+  const isYou = (side) => Boolean(side) && side === perspective;
+  const verb = (side, second, third) => (isYou(side) ? second : third);
   // the neutral label, for a summary someone else will read
   const label = (side) => (side ? (names && names[side]) || sideName(side) : "nobody");
 
@@ -61,13 +81,21 @@ export function describeResult(result, options = {}) {
 
   let detail;
   if (kind === "mate") {
-    detail = `${who(loser)} is checkmated: the king is in check with no legal move`;
+    detail = `${who(loser)} ${verb(loser, "are", "is")} checkmated: the king is in check with no legal move`;
   } else if (kind === "immobilized") {
-    detail = `${who(loser)} has no legal move at all`;
+    detail = `${who(loser)} ${verb(loser, "have", "has")} no legal move at all`;
   } else if (kind === "resign") {
     detail = `${who(loser)} resigned`;
   } else if (kind === "flag") {
     detail = `${who(loser)} ran out of time`;
+  } else if (kind === "repetition") {
+    detail = "the same position has stood on the board three times, and a player claimed it";
+  } else if (result.draw?.type === "material") {
+    detail = "only the kings are left, so there is no way to mate";
+  } else if (result.draw?.type === "fifty") {
+    detail = "fifty moves each without a capture or a pawn move";
+  } else if (result.draw?.type === "fivefold") {
+    detail = "the same position stood on the board five times";
   } else {
     detail = "both players agreed to a draw";
   }
@@ -83,12 +111,10 @@ export function describeResult(result, options = {}) {
     title,
     neutralTitle,
     score,
-    reason: RESULT_REASONS[kind],
+    reason,
     detail,
     moves,
     meta: moves === 0 ? "no moves were played" : countMoves(moves),
-    summary: `${neutralTitle} — ${RESULT_REASONS[kind]}${
-      moves === 0 ? "" : ` after ${countMoves(moves)}`
-    }`,
+    summary: `${neutralTitle} — ${reason}${moves === 0 ? "" : ` after ${countMoves(moves)}`}`,
   };
 }
