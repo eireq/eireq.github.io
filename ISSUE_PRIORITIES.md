@@ -1,6 +1,6 @@
 # Issue priorities
 
-A proposed ordering of the 30 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 31 open; the difference is the one listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 29 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 30 open; the difference is the one listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
 Ranked 2026-12-28 14:20. Items are ordered within each tier; the first line of P1 is next.
 
@@ -32,8 +32,7 @@ Done and closed:
 
 ## P1 — Next
 
-1. [#75 — Queue Kerf scores while offline and sync when reconnected](https://github.com/eireq/eireq.github.io/issues/75) — `src/run/` has no pending-submission path at all. Isolated from the rest of the site, but needs an idempotent submit plus a decision on how late scores are validated.
-2. [#55 — lingo: export a language to anki / csv](https://github.com/eireq/eireq.github.io/issues/55) — `.lingo.json` download exists; add CSV and an Anki-importable format alongside it. Moved up from P2: it is the smallest item left that finishes something people already use, and it needs no new storage or transport.
+1. [#55 — lingo: export a language to anki / csv](https://github.com/eireq/eireq.github.io/issues/55) — `.lingo.json` download exists; add CSV and an Anki-importable format alongside it. Moved up from P2: it is the smallest item left that finishes something people already use, and it needs no new storage or transport.
 
 ## P2 — After the near-term work
 
