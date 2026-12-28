@@ -4,8 +4,7 @@ A proposed ordering of the 44 open issues, based on user impact, finishing exist
 
 ## P1 — Prioritize next
 
-4. [#82 — eirchess: local game history and replay library](https://github.com/eireq/eireq.github.io/issues/82) — Preserve completed games and make them reviewable.
-5. [#63 — flag quiz: region filters, a timer, and skip flags you've already seen](https://github.com/eireq/eireq.github.io/issues/63) — Add high-impact controls to an existing game.
+4. [#63 — flag quiz: region filters, a timer, and skip flags you've already seen](https://github.com/eireq/eireq.github.io/issues/63) — Add high-impact controls to an existing game.
 6. [#51 — go: a weak bot and beginner scoring help](https://github.com/eireq/eireq.github.io/issues/51) — Make the existing game accessible to solo and new players.
 7. [#64 — flag of the week archive should look like an archive](https://github.com/eireq/eireq.github.io/issues/64) — Improve navigation and use of existing content.
 8. [#78 — eirchess: player panels with clocks and captured pieces](https://github.com/eireq/eireq.github.io/issues/78) — Clarify essential live-game information.
