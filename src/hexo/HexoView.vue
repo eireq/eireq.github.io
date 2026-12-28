@@ -497,6 +497,21 @@
               {{ t("play.playAs") }} {{ side }}
             </button>
           </div>
+          <template v-if="draft.mode === 'practice'">
+            <p class="kicker">{{ t("hexo.botLevel") }}</p>
+            <div class="choice">
+              <button
+                v-for="level in BOT_LEVELS"
+                :key="level"
+                type="button"
+                :aria-pressed="draft.bot === level"
+                @click="draft.bot = level"
+              >
+                {{ t(`hexo.levels.${level}`) }}
+              </button>
+            </div>
+            <p class="hint">{{ t(`hexo.levelNotes.${draft.bot}`) }}</p>
+          </template>
           <button type="submit" class="start">{{ t("play.start") }}</button>
         </form>
       </div>
@@ -521,8 +536,10 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import { useRoute } from "vue-router";
 import {
   applyMoves,
+  asBotLevel,
   asSize,
   boardFor,
+  BOT_LEVELS,
   chooseBotMove,
   decodeReplay,
   encodeReplay,
@@ -532,6 +549,7 @@ import {
   threatKeys,
   turnStart,
 } from "@/hexo/logic.ts";
+import { bookMove } from "@/hexo/book.ts";
 import { gameBoard } from "@/hexo/grids.ts";
 import {
   botPick,
@@ -683,6 +701,7 @@ const moveTimes = ref(
 const view = ref(openedMoves.length);
 const mode = ref(joined ? "together" : "hotseat");
 const human = ref(openedSeat ?? "X");
+const botLevel = ref(asBotLevel(window.localStorage.getItem("hexo-bot-level")));
 const room = ref(joined?.room ?? null);
 const seat = ref(openedSeat);
 const epoch = ref(remembered?.epoch || (openedMoves.length ? 1 : 0));
@@ -779,6 +798,7 @@ const draft = reactive({
   siege: openedRules.siege,
   pendulum: openedRules.pendulum,
   mine: openedRules.mine,
+  bot: asBotLevel(window.localStorage.getItem("hexo-bot-level")),
 });
 
 const variantHint = ref("");
@@ -1558,9 +1578,27 @@ function queueBot() {
     if (history.value.length !== seen || view.value !== seen) return;
     if (timeoutWinner.value || position.value.winner) return;
     if (turn.value !== botSide()) return;
-    const move = chooseBotMove(stones.value, turn.value, size.value);
+    const move = nextBotMove();
     if (move) pushMove(move);
   }, 380);
+}
+
+// the opening book answers the first few stones, so the start of a game looks
+// the same every time. anything past the book, or off its lines, goes to the
+// scoring bot at whatever level the player picked.
+function nextBotMove() {
+  const fromBook = bookMove(history.value, size.value);
+  if (fromBook) return fromBook;
+  return chooseBotMove(stones.value, turn.value, size.value, { level: botLevel.value });
+}
+
+function setBotLevel(level) {
+  botLevel.value = asBotLevel(level);
+  try {
+    window.localStorage.setItem("hexo-bot-level", botLevel.value);
+  } catch {
+    // a browser that refuses storage still gets the setting for this game
+  }
 }
 
 function flash(key) {
@@ -1677,6 +1715,7 @@ function startGame() {
   closeMatch();
   mode.value = draft.mode;
   human.value = draft.human;
+  setBotLevel(draft.bot);
   room.value = null;
   seat.value = null;
   peerKnown.value = false;

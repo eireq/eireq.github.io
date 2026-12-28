@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "hexo",
+        to: "/games/hexo",
+        text: "three bot strengths, and an opening book. practice now asks how hard the bot should be: easy takes a win when it sees one but otherwise plays near the middle, medium wins when it can and blocks when it must, and hard looks a stone ahead and rarely misses a block. the first stones of every game come from a small fixed book, so the start is something you can learn instead of a different scramble each time. the choice is remembered.",
+      },
+      {
         label: "eirchess",
         to: "/eirchess",
         text: "player panels. each side now has a plate that says who is playing, whether they are connected, and whether they are in check, with the clock on the plate of the player whose turn it is. under the name sits the haul: every piece that side has taken, most valuable first, and the points they lead by. a game being reviewed shows the material as it stood at the move on screen, not as it ended, and on a phone the same two plates sit on one line each just above the board.",

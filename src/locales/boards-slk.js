@@ -120,6 +120,17 @@ export const boardsSlk = {
     roomName: "názov miestnosti",
     roomHint: "miestnosť si pamätá partiu. prázdne pole spraví krátky kód.",
     hoverHint: "prejdi ponad tvar alebo pravidlo.",
+    botLevel: "bot",
+    levels: {
+      easy: "ľahký",
+      medium: "stredný",
+      hard: "ťažký",
+    },
+    levelNotes: {
+      easy: "ľahký bot zoberie výhru, keď ju vidí, inak hrá len pri strede.",
+      medium: "stredný bot vyhrá keď môže, blokuje keď musí a stavia pri strede.",
+      hard: "ťažký bot sa pozerá o kameň dopredu a blok málokedy prehliadne.",
+    },
     shapes: "tvary",
     buts: "pravidlá",
     sizes: "veľkosti",

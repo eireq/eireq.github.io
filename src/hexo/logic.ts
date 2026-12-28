@@ -555,12 +555,27 @@ function bestCovered(
   return best;
 }
 
-// the practice bot. win if it can, block if it has to, otherwise build near the middle
+export const BOT_LEVELS = ["easy", "medium", "hard"] as const;
+export type BotLevel = (typeof BOT_LEVELS)[number];
+
+export function asBotLevel(value: unknown): BotLevel {
+  return value === "easy" || value === "hard" ? value : "medium";
+}
+
+// the practice bot.
+//
+// easy plays the first empty cell near the middle and never looks for a win,
+// so a beginner can beat it. medium is the original bot: win if it can, block
+// if it has to, otherwise build near the middle. hard is the same search with
+// a deeper look at its own follow-up, and it never misses a block it can make.
 export function chooseBotMove(
   stones: Record<string, Player>,
   player: Player,
   size: BoardSize = 8,
+  options: { level?: BotLevel | string; random?: () => number } = {},
 ): Coord | null {
+  const level = asBotLevel(options.level);
+  const random = options.random ?? Math.random;
   const spec = metrics(asSize(size));
   const board = boardFor(spec.size);
   const empties = board.cells.filter((cell) => !stones[cell.key]);
@@ -576,6 +591,20 @@ export function chooseBotMove(
     const cell = bestCovered(counts, stones, player, opponent, spec.size);
     return cell ? { letter: cell.letter, number: cell.number } : null;
   };
+
+  // easy: no tactics at all, just a legal stone near the middle. it still takes
+  // an immediate win when one is sitting there, because a bot that refuses to
+  // win is confusing rather than easy.
+  if (level === "easy") {
+    const ownNow = holeCoverage(stones, player, 1, spec.size);
+    if (ownNow.size) return pick(ownNow);
+    const middle = [...empties].sort(
+      (a, b) => radiusOf(a) - radiusOf(b) || a.key.localeCompare(b.key),
+    );
+    const window = middle.slice(0, Math.max(1, Math.min(6, middle.length)));
+    const cell = window[Math.floor(random() * window.length)] ?? middle[0];
+    return { letter: cell.letter, number: cell.number };
+  }
 
   const ownNow = holeCoverage(stones, player, 1, spec.size);
   if (ownNow.size) return pick(ownNow);
@@ -600,5 +629,31 @@ export function chooseBotMove(
     }
   }
 
-  return { letter: best.letter, number: best.number };
+  if (level !== "hard") return { letter: best.letter, number: best.number };
+
+  // hard: of the stones that look good, keep the one that leaves the best
+  // follow-up for this player. the bot places two stones a turn, so a move that
+  // sets up its own pair is worth more than a slightly better isolated stone.
+  const ranked = [...empties]
+    .map((cell) => ({ cell, score: scoreMove(stones, cell, player, opponent, spec.size) }))
+    .sort((a, b) => b.score - a.score || radiusOf(a.cell) - radiusOf(b.cell))
+    .slice(0, 8);
+  if (!ranked.length) return { letter: best.letter, number: best.number };
+
+  let chosen = ranked[0].cell;
+  let chosenTotal = -Infinity;
+  for (const { cell } of ranked) {
+    const after = { ...stones, [cell.key]: player };
+    const followUp = holeCoverage(after, player, 1, spec.size);
+    let total = scoreMove(stones, cell, player, opponent, spec.size);
+    if (followUp.size) {
+      const next = bestCovered(followUp, after, player, opponent, spec.size);
+      if (next) total += scoreMove(after, next, player, opponent, spec.size) * 0.35;
+    }
+    if (total > chosenTotal) {
+      chosenTotal = total;
+      chosen = cell;
+    }
+  }
+  return { letter: chosen.letter, number: chosen.number };
 }

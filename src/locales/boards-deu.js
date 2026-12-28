@@ -120,6 +120,17 @@ export const boardsDeu = {
     roomName: "raumname",
     roomHint: "der raum merkt sich die partie. leer ergibt einen kurzen code.",
     hoverHint: "fahr über eine form oder ein extra.",
+    botLevel: "bot",
+    levels: {
+      easy: "leicht",
+      medium: "mittel",
+      hard: "schwer",
+    },
+    levelNotes: {
+      easy: "leicht nimmt einen sieg, wenn er da ist, spielt sonst aber nur in der mitte.",
+      medium: "mittel gewinnt wenn möglich, blockt wenn nötig und baut in der mitte.",
+      hard: "schwer schaut einen stein voraus und übersieht selten einen block.",
+    },
     shapes: "formen",
     buts: "extras",
     sizes: "größen",

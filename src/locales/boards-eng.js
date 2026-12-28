@@ -120,6 +120,17 @@ export const boardsEng = {
     roomName: "room name",
     roomHint: "the room keeps the game. blank makes a short code.",
     hoverHint: "hover a shape or a but.",
+    botLevel: "bot",
+    levels: {
+      easy: "easy",
+      medium: "medium",
+      hard: "hard",
+    },
+    levelNotes: {
+      easy: "easy takes a win when it sees one, but otherwise plays near the middle.",
+      medium: "medium wins when it can, blocks when it must, and builds in the middle.",
+      hard: "hard looks a stone ahead and rarely misses a block.",
+    },
     shapes: "shapes",
     buts: "buts",
     sizes: "sizes",

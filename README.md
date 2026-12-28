@@ -106,6 +106,8 @@ it goes way past that: 2 to 4 players, hex/triangle/square/octagon/radial grids,
 
 you can play on one screen, against a practice bot, or **together** over a link. the room name in the link is the only secret. two players get one invite, three or four get one per seat. there's chat under the move list, and rematch swaps sides. replays live in the url.
 
+the practice bot comes in three strengths. easy takes a win when it sees one but otherwise plays near the middle; medium wins when it can, blocks when it must, and builds in the middle; hard looks a stone ahead and rarely misses a block. the first stones of every game come from a small fixed opening book (`src/hexo/book.ts`), written as cube offsets from the centre so one book serves base 8 and base 13, and so the start of a game is something you can learn. the choice is remembered in `localStorage`.
+
 ### connect
 
 bluD!NG, Hex, TwixT, PÜNCT, Star, *Star, and Y. you win by connecting edges (or scoring off connections) instead of making a row. red goes first. hotseat or practice bot, swap rule where the game has one, pan and zoom, and links carry the game.
