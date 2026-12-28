@@ -1794,14 +1794,6 @@ button[aria-pressed="true"],
   stroke: #3a3a3a;
 }
 
-.cell.border-cell.red-edge {
-  fill: #2a1719;
-}
-
-.cell.border-cell.blue-edge {
-  fill: #131c2c;
-}
-
 .partial {
   stroke: #3a3a3a;
   stroke-width: 1;

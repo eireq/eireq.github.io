@@ -7,7 +7,7 @@
     <!-- phone strip: the one line of status a small screen has room for -->
     <div class="phone-bar">
       <button
-        v-if="!onlineMode"
+        v-if="!onlineMode || reviewing"
         type="button"
         class="phone-step"
         aria-label="previous move"
@@ -26,7 +26,7 @@
         </b>
       </span>
       <button
-        v-if="!onlineMode"
+        v-if="!onlineMode || reviewing"
         type="button"
         class="phone-step"
         aria-label="next move"
@@ -144,7 +144,7 @@
       <div class="moves-head">
         <span>moves</span>
         <span class="steps">
-          <button type="button" :disabled="cursor === 0" @click="step(-1)">‹</button>
+          <button type="button" :disabled="shownPly === 0" @click="step(-1)">‹</button>
           <button type="button" :disabled="atEnd" @click="step(1)">›</button>
           <button v-if="!atEnd" type="button" @click="jumpEnd">latest</button>
         </span>
@@ -153,16 +153,27 @@
         <li
           v-for="(record, index) in history"
           :key="index"
-          :class="{ current: cursor === index + 1 }"
+          :class="{ current: shownPly === index + 1 }"
         >
           <span class="num">{{ index + 1 }}.</span>
-          <button type="button" :class="{ on: cursor === index + 1 }" @click="viewMove(index + 1)">
+          <button type="button" :class="{ on: shownPly === index + 1 }" @click="viewMove(index + 1)">
             {{ record.text }}
           </button>
         </li>
-        <li v-if="over" class="result">{{ statusText }}</li>
       </ol>
       <p v-else class="empty">no moves yet. pick a piece and start causing trouble.</p>
+
+      <!-- the panel's own copy of the ending, for the wide layout -->
+      <div v-if="resultCard" class="panel-result" :class="resultCard.verdict || 'neutral'">
+        <p class="panel-result-title">{{ resultCard.title }}</p>
+        <p class="panel-result-line">{{ resultCard.reason }} · {{ resultCard.score }} · {{ resultCard.meta }}</p>
+        <div class="panel-result-actions">
+          <button type="button" :aria-pressed="reviewing" @click="reviewing ? stopReview() : startReview()">
+            {{ reviewing ? "stop reviewing" : "review game" }}
+          </button>
+          <button type="button" @click="cardOpen = true">show card</button>
+        </div>
+      </div>
 
       <div v-if="onlineMode" class="chat">
         <div class="chat-head">
@@ -227,6 +238,58 @@
             </button>
           </div>
         </div>
+
+        <!-- the result card: one clear ending, with the next moves on it -->
+        <section
+          v-if="resultCard && cardOpen"
+          class="result-card"
+          :class="resultCard.verdict || 'neutral'"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="eir-result-title"
+        >
+          <button type="button" class="result-close" aria-label="close the result card" @click="cardOpen = false">
+            ×
+          </button>
+          <p class="result-kicker">{{ onlineMode ? `room ${online.state.code}` : mode === "practice" ? "practice game" : "two-player game" }}</p>
+          <h2 id="eir-result-title" class="result-title">{{ resultCard.title }}</h2>
+          <p class="result-score">
+            <span>{{ sideName("w") }}</span>
+            <b>{{ resultCard.score }}</b>
+            <span>{{ sideName("b") }}</span>
+          </p>
+          <p class="result-reason">{{ resultCard.reason }}</p>
+          <p class="result-detail">{{ resultCard.detail }}</p>
+          <p class="result-meta">{{ resultCard.meta }}</p>
+          <p v-if="spectatorNote" class="result-spectator">{{ spectatorNote }}</p>
+
+          <div class="result-actions">
+            <template v-if="onlineMode && online.state.seat">
+              <template v-if="rematchOfferedByThem">
+                <button type="button" class="accept" @click="acceptRematch">accept rematch</button>
+                <button type="button" @click="declineRematch">no rematch</button>
+              </template>
+              <button
+                v-else
+                type="button"
+                class="rematch"
+                :disabled="online.state.rematchOffer === online.state.seat"
+                @click="rematch"
+              >
+                {{ online.state.rematchOffer === online.state.seat ? "rematch offered…" : "rematch" }}
+              </button>
+            </template>
+            <button type="button" @click="beginSetup">{{ onlineMode ? "new game" : "new game" }}</button>
+            <button type="button" :aria-pressed="reviewing" @click="startReview">review game</button>
+            <button type="button" @click="copyResult">{{ resultCopied ? "copied" : "copy result" }}</button>
+            <button v-if="onlineMode" type="button" @click="copyRoomLink">
+              {{ copied ? "link copied" : "copy invite link" }}
+            </button>
+          </div>
+          <p v-if="onlineMode && !online.state.seat" class="result-spectator">
+            rematch and new game are for the two players · you can still review and copy the result
+          </p>
+        </section>
       </div>
 
       <!-- action tray: everything a game needs, reachable with a thumb -->
@@ -273,6 +336,9 @@
             {{ online.state.rematchOffer === online.state.seat ? "offered…" : "rematch" }}
           </button>
         </template>
+        <button v-if="over" type="button" class="result-open" @click="cardOpen = true">
+          <span aria-hidden="true">◉</span> result
+        </button>
         <button type="button" class="give-up" :disabled="!canResign" @click="resign">
           <span aria-hidden="true">⚑</span> resign
         </button>
@@ -283,7 +349,7 @@
         <li v-for="(record, index) in history" :key="index">
           <button
             type="button"
-            :class="{ on: cursor === index + 1 }"
+            :class="{ on: shownPly === index + 1 }"
             :aria-label="`move ${index + 1}, ${record.text}`"
             @click="viewMove(index + 1)"
           >
@@ -440,8 +506,9 @@ import {
   setImageMode,
 } from "./pieceImages.js";
 import { useEirchessOnline } from "./online.js";
+import { describeResult } from "./result.js";
 import { getPlayerName, setPlayerName } from "@/shared/profile.js";
-import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode } from "./room.js";
+import { TIME_CONTROL_IDS, TIME_CONTROLS, formatClock, isRoomCode, logResult } from "./room.js";
 import {
   analyze,
   applyMove,
@@ -451,7 +518,6 @@ import {
   frozenAt,
   movesFrom,
   notation,
-  opposite,
   PROMOTION_KINDS,
   startPosition,
 } from "./logic.js";
@@ -464,6 +530,10 @@ const online = useEirchessOnline();
 const localPositions = ref([startPosition()]);
 const localHistory = ref([]);
 const cursor = ref(0);
+// a finished game can be stepped through without touching it: reviewing keeps
+// the result card in the panel but lets the board show any earlier position
+const reviewing = ref(false);
+const cardOpen = ref(false);
 const selected = ref(null);
 const flipped = ref(false);
 const showSetup = ref(false);
@@ -597,7 +667,7 @@ const missingPieceImages = computed(() => {
 });
 const pendingPromotion = ref(null);
 const resigned = ref(null);
-const thinking = ref(false);
+const resultCopied = ref(false);const thinking = ref(false);
 const listEl = ref(null);
 const stripEl = ref(null);
 const mode = ref("hotseat");
@@ -616,9 +686,19 @@ const botGeneration = ref(0);
 let botTimer;
 
 const onlineMode = computed(() => online.state.active);
-const atEnd = computed(() => (onlineMode.value ? true : cursor.value === localHistory.value.length));
+// in an online game the live ply is always the end of the log; reviewing moves
+// a separate index so the live board is never mistaken for the one on screen
+const livePly = computed(() => online.positions.value.length - 1);
+const shownPly = computed(() => {
+  if (!onlineMode.value) return cursor.value;
+  if (!reviewing.value) return livePly.value;
+  return Math.min(cursor.value, livePly.value);
+});
+const atEnd = computed(() =>
+  onlineMode.value ? shownPly.value >= livePly.value : cursor.value === localHistory.value.length,
+);
 const position = computed(() => {
-  if (onlineMode.value) return online.positions.value.at(-1) || startPosition();
+  if (onlineMode.value) return online.positions.value[shownPly.value] || startPosition();
   return localPositions.value[cursor.value] || localPositions.value.at(-1);
 });
 // the move list is shared by both modes so the panel renders one way
@@ -631,14 +711,59 @@ const kingSquare = computed(() =>
       position.value.board[square].kind === "king",
   ),
 );
-const localOver = computed(
-  () => atEnd.value && (Boolean(resigned.value) || analysis.value.type !== "play"),
+// the game's own verdict comes from the final position, never from whichever
+// earlier position a review happens to be showing
+const finalPosition = computed(() => {
+  if (onlineMode.value) return online.positions.value.at(-1) || startPosition();
+  return localPositions.value.at(-1) || startPosition();
+});
+const gameResult = computed(() => {
+  if (onlineMode.value) return online.result.value;
+  return logResult(
+    { resigned: resigned.value, flagged: null, agreedDraw: false },
+    [finalPosition.value],
+  );
+});
+// the game has ended, wherever the board is looking
+const over = computed(() => Boolean(gameResult.value));
+const mySide = computed(() => {
+  if (onlineMode.value) return online.state.seat;
+  if (mode.value === "practice") return human.value;
+  return null;
+});
+const playerNames = computed(() => {
+  if (!onlineMode.value) return null;
+  const names = {};
+  for (const side of ["w", "b"]) {
+    const seat = online.state.seats[side];
+    if (seat) names[side] = seat.id === online.id ? "you" : seat.name;
+  }
+  return names;
+});
+// the one description of the finished game that every surface reads from
+const resultCard = computed(() =>
+  describeResult(gameResult.value, {
+    perspective: mySide.value,
+    names: playerNames.value,
+    moves: history.value.length,
+  }),
 );
-const over = computed(() => (onlineMode.value ? online.over.value : localOver.value));
+// a spectator has no side, so the card says who won instead of "you"
+const spectatorNote = computed(() => {
+  if (!onlineMode.value) return "";
+  if (!online.state.seat) {
+    return online.state.watching || online.canWatch.value
+      ? "you are watching this game · the result card is read-only for you"
+      : "";
+  }
+  if (over.value && !online.opponentHere.value) return "your opponent has left the room";
+  return "";
+});
 const canPlay = computed(() => {
   if (onlineMode.value) {
     return (
       online.myTurn.value &&
+      !reviewing.value &&
       !showSetup.value &&
       !pendingPromotion.value &&
       !learn.value &&
@@ -647,7 +772,7 @@ const canPlay = computed(() => {
   }
   return (
     atEnd.value &&
-    !localOver.value &&
+    !over.value &&
     !showSetup.value &&
     !pendingPromotion.value &&
     !thinking.value &&
@@ -691,18 +816,18 @@ const squares = computed(() => {
   );
 });
 const lastMove = computed(() => {
-  if (onlineMode.value) return online.moves.value.at(-1)?.move || null;
+  if (onlineMode.value) return online.moves.value[shownPly.value - 1]?.move || null;
   return cursor.value ? localHistory.value[cursor.value - 1]?.move : null;
 });
 const statusText = computed(() => {
   if (onlineMode.value) return onlineStatus.value;
-  if (atEnd.value && resigned.value) {
-    return `${sideName(opposite(resigned.value))} wins because they gave up`;
+  // the card in the panel carries the result; the status line keeps the board
+  // readable, so while reviewing it says which move is on screen
+  if (reviewing.value && !atEnd.value) {
+    return `reviewing move ${cursor.value} of ${localHistory.value.length}`;
   }
-  if (analysis.value.type === "mate") return `${sideName(analysis.value.winner)} wins — checkmate, gg`;
-  if (analysis.value.type === "stalemate") {
-    return `${sideName(position.value.turn)} has no legal move · ${sideName(analysis.value.winner)} wins by immobilization`;
-  }
+  // one wording for the ending, the same one the result card prints
+  if (resultCard.value && atEnd.value) return resultCard.value.summary;
   if (thinking.value) return "practice rival is having a think…";
   if (pendingPromotion.value) return "pick a promotion";
   if (!atEnd.value) return `after ${history.value[cursor.value - 1]?.text || "the opening"}`;
@@ -713,14 +838,8 @@ const statusText = computed(() => {
   return `${sideName(position.value.turn)} to move`;
 });
 const onlineStatus = computed(() => {
-  const result = online.result.value;
-  if (result) {
-    if (result.type === "draw") return "draw by agreement";
-    if (result.type === "resign") return `${sideName(result.winner)} wins because they gave up`;
-    if (result.type === "flag") return `${sideName(result.winner)} wins on time`;
-    if (result.type === "mate") return `${sideName(result.winner)} wins — checkmate, gg`;
-    return `${sideName(result.loser)} has no legal move · ${sideName(result.winner)} wins by immobilization`;
-  }
+  // a finished game keeps its result on screen, whichever move is being reviewed
+  if (resultCard.value) return resultCard.value.summary;
   if (!online.state.linkUp) return "reconnecting to the room…";
   if (!online.started.value) return "waiting for an opponent to join";
   if (!online.state.seat) return "both seats are taken · you are watching";
@@ -767,18 +886,29 @@ const boardNote = computed(() => {
     if (!online.state.linkUp) return "reconnecting to the room…";
     if (!online.started.value) return "waiting for someone to join · share the room code";
     if (!online.state.seat) return "you are watching · this board is read-only";
-    if (online.over.value) return statusText.value;
+    if (over.value) {
+      if (reviewing.value && !atEnd.value) {
+        return `reviewing move ${shownPly.value} of ${livePly.value} · the game is already over`;
+      }
+      return spectatorNote.value || "the game is over · the result card has the details";
+    }
+    if (reviewing.value && !atEnd.value) {
+      return `reviewing move ${shownPly.value} of ${livePly.value} · step to the latest to play on`;
+    }
     if (!online.opponentHere.value) return "they are not connected right now · the clock is still running";
     return online.myTurn.value
       ? `you are ${sideName(online.state.seat)} · click a piece, then a square`
       : "waiting for their move…";
   }
   if (thinking.value) return "the practice rival is cooking a move…";
-  if (!atEnd.value) return "peeking at an earlier position.";
-  if (over.value) return statusText.value;
+  if (!atEnd.value) {
+    return reviewing.value
+      ? `reviewing move ${cursor.value} of ${localHistory.value.length} · the result card keeps the ending`
+      : "peeking at an earlier position.";
+  }
+  if (over.value) return spectatorNote.value || "the game is over · the result card has the details";
   return `${sideName(position.value.turn)} to move · click a piece, then a square, easy.`;
 });
-
 function sideName(side) {
   return side === "w" ? "white" : "black";
 }
@@ -919,6 +1049,8 @@ function commitMove(move) {
     after,
   ];
   cursor.value += 1;
+  reviewing.value = false;
+  cardOpen.value = false;
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
@@ -983,29 +1115,71 @@ function undo() {
   localHistory.value = localHistory.value.slice(0, length);
   localPositions.value = localPositions.value.slice(0, length + 1);
   cursor.value = length;
+  reviewing.value = false;
+  cardOpen.value = false;
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
 }
 
+// stepping is available in both modes: an online game may only be stepped
+// through once it is over, and the board is read-only while you do it
 function step(delta) {
-  if (onlineMode.value) return;
+  if (onlineMode.value) {
+    if (!over.value) return;
+    const next = Math.max(0, Math.min(livePly.value, shownPly.value + delta));
+    reviewing.value = next < livePly.value;
+    cursor.value = next;
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   cursor.value = Math.max(0, Math.min(localHistory.value.length, cursor.value + delta));
+  reviewing.value = cursor.value < localHistory.value.length;
   selected.value = null;
   pendingPromotion.value = null;
 }
 
 function viewMove(ply) {
-  if (onlineMode.value) return;
+  if (onlineMode.value) {
+    if (!over.value) return;
+    cursor.value = Math.max(0, Math.min(livePly.value, ply));
+    reviewing.value = cursor.value < livePly.value;
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   cursor.value = ply;
+  reviewing.value = cursor.value < localHistory.value.length;
   selected.value = null;
   pendingPromotion.value = null;
 }
 
 function jumpEnd() {
+  if (onlineMode.value) {
+    cursor.value = livePly.value;
+    reviewing.value = false;
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   cursor.value = localHistory.value.length;
+  reviewing.value = false;
   selected.value = null;
   pendingPromotion.value = null;
+}
+
+// the card's own actions
+function startReview() {
+  reviewing.value = true;
+  cursor.value = 0;
+  selected.value = null;
+  pendingPromotion.value = null;
+}
+
+function stopReview() {
+  jumpEnd();
+  reviewing.value = false;
 }
 
 function resign() {
@@ -1031,6 +1205,9 @@ function startGame() {
   resigned.value = null;
   selected.value = null;
   pendingPromotion.value = null;
+  reviewing.value = false;
+  cardOpen.value = false;
+  resultCopied.value = false;
   flipped.value = draft.mode === "practice" && draft.human === "b";
   showRules.value = false;
   showSetup.value = false;
@@ -1060,6 +1237,10 @@ function hostRoom() {
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
+  reviewing.value = false;
+  cardOpen.value = false;
+  resultCopied.value = false;
+  cursor.value = 0;
   showSetup.value = false;
   syncRoomQuery(code);
 }
@@ -1081,6 +1262,10 @@ function joinRoom(code) {
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
+  reviewing.value = false;
+  cardOpen.value = false;
+  resultCopied.value = false;
+  cursor.value = 0;
   joinError.value = "";
   joinCode.value = clean;
   showSetup.value = false;
@@ -1106,6 +1291,10 @@ function watchRoom(code) {
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
+  reviewing.value = false;
+  cardOpen.value = false;
+  resultCopied.value = false;
+  cursor.value = 0;
   joinError.value = "";
   joinCode.value = clean;
   showSetup.value = false;
@@ -1122,6 +1311,9 @@ function leaveRoom() {
   selected.value = null;
   pendingPromotion.value = null;
   resigned.value = null;
+  reviewing.value = false;
+  cardOpen.value = false;
+  resultCopied.value = false;
   flipped.value = false;
   if (route.query.room || route.query.watch) {
     const query = { ...route.query };
@@ -1188,6 +1380,61 @@ async function copyLink(url, flag) {
 async function copyRoomLink() {
   await copyLink(`${window.location.origin}/eirchess?room=${online.state.code}`, copied);
 }
+
+// a plain-text summary of the finished game, for pasting into a chat
+function resultText() {
+  const card = resultCard.value;
+  if (!card) return "";
+  const names = playerNames.value;
+  const white = (names && names.w) || "white";
+  const black = (names && names.b) || "black";
+  const lines = [
+    `eirchess · ${white} (white) vs ${black} (black)`,
+    `${card.neutralTitle} — ${card.reason} · ${card.score}`,
+    card.meta,
+  ];
+  if (history.value.length) {
+    const moves = history.value.map((record) => record.text);
+    for (let index = 0; index < moves.length; index += 2) {
+      lines.push(`${index / 2 + 1}. ${moves[index]} ${moves[index + 1] || ""}`.trim());
+    }
+  }
+  if (onlineMode.value) lines.push(`${window.location.origin}/eirchess?room=${online.state.code}`);
+  return lines.join("\n");
+}
+
+async function copyResult() {
+  const text = resultText();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    resultCopied.value = true;
+    window.setTimeout(() => {
+      resultCopied.value = false;
+    }, 1600);
+  } catch {
+    // no clipboard permission: put the summary where a player can select it
+    joinCode.value = online.state.code;
+  }
+}
+
+// the card opens by itself the moment a game ends, and closes when a new one
+// starts. a review or a dismissal is remembered per game so it does not pop
+// back up on every re-render.
+watch(
+  () => Boolean(resultCard.value),
+  (finished) => {
+    if (finished) {
+      cardOpen.value = true;
+      reviewing.value = false;
+      cursor.value = onlineMode.value ? livePly.value : localHistory.value.length;
+      return;
+    }
+    cardOpen.value = false;
+    reviewing.value = false;
+    resultCopied.value = false;
+  },
+);
 
 // a spectator link opens the same room in watch-only mode
 async function copyWatchLink() {
@@ -1428,6 +1675,7 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
    their own row, so a long note shrinks the board instead of hiding it */
 .board-stage {
   display: grid;
+  position: relative;
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -1442,6 +1690,62 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
   aspect-ratio: 1.2;
 }
 .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); width: 100%; height: 100%; border: 1px solid #555; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* the result card floats over the board's corner, never over the pieces that
+   matter: the board stays visible and readable behind it */
+.result-card {
+  position: absolute;
+  z-index: 12;
+  right: 14px;
+  bottom: 14px;
+  width: min(320px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  padding: 14px 15px 13px;
+  overflow: auto;
+  border: 1px solid #777;
+  background: #080808f2;
+  box-shadow: 0 16px 60px #000c;
+}
+.result-card.win { border-color: #9c9; }
+.result-card.loss { border-color: #c99; }
+.result-card.draw { border-color: #99c; }
+.result-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888;
+  font-size: 18px;
+  line-height: 1;
+}
+.result-close:hover { color: #fff; }
+.result-kicker { margin: 0 22px 6px 0; color: #777; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+.result-title { margin: 0; font-size: 27px; line-height: 1.05; letter-spacing: -1px; }
+.result-card.win .result-title { color: #b8e0a8; }
+.result-card.loss .result-title { color: #e8b0b0; }
+.result-score { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: #888; font-size: 12px; }
+.result-score b { padding: 1px 7px; border: 1px solid #444; color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
+.result-reason { margin: 10px 0 0; color: #ddd; font-size: 13px; text-transform: lowercase; }
+.result-detail { margin: 4px 0 0; color: #999; font-size: 12px; line-height: 1.45; }
+.result-meta { margin: 6px 0 0; color: #666; font-size: 11px; }
+.result-spectator { margin: 8px 0 0; color: #9ab; font-size: 11px; line-height: 1.45; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.result-actions button { flex: 1 1 44%; min-height: 34px; padding: 5px 8px; font-size: 12px; }
+.result-actions .rematch, .result-actions .accept { border-color: #ddd; color: #fff; }
+
+.panel-result { margin-top: 10px; padding: 9px; border: 1px solid #555; }
+.panel-result.win { border-color: #6a8f60; }
+.panel-result.loss { border-color: #8f6060; }
+.panel-result.draw { border-color: #606a8f; }
+.panel-result-title { margin: 0; font-size: 16px; letter-spacing: -.5px; }
+.panel-result-line { margin: 3px 0 0; color: #888; font-size: 11px; }
+.panel-result-actions { display: flex; gap: 5px; margin-top: 7px; }
+.panel-result-actions button { flex: 1; min-height: 30px; padding: 3px 6px; font-size: 11px; }
+.tray .result-open { color: #cdd; }
 .square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: #343434; color: #fff; }
 .square.light { background: #c9c9c9; color: #111; }
 .square:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #8fbd83; }
@@ -1715,6 +2019,20 @@ button:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
   .plates, .room-bar, .watchers, .actions, .moves-head, .chat, .notation-note { flex: none; }
   .coordinate.rank { top: 2px; left: 2px; }
   .coordinate.file { right: 2px; bottom: 2px; }
+
+  /* on a phone the card takes the whole board rather than a corner: a corner
+     card would be a postage stamp over pieces nobody can then see */
+  .result-card {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    padding: 14px;
+    border-width: 0;
+    background: #050505f7;
+  }
+  .result-title { font-size: 30px; }
+  .result-actions button { flex: 1 1 44%; min-height: 42px; font-size: 12px; }
+  .panel-result-actions button { min-height: 36px; }
 }
 
 /* a phone held sideways has more height pressure than width: there the panel

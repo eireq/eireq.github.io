@@ -109,6 +109,7 @@ export const pages = [
         <a href="/games/otrio">Otrio</a>
         <a href="/games/go">go</a>
         <a href="/games/connect">connect</a>
+        <a href="/games/connect/rules">connect rules</a>
         <a href="/games/hexchess">hex chess</a>
         <a href="/eirchess">eirchess</a>
         <a href="/games/actuallyworstfish">actuallyworstfish</a>
@@ -190,6 +191,13 @@ export const pages = [
     description:
       "Baduk for two players on one screen. Boards of 9, 13, or 19.",
     fallback: `<h1>go</h1><p>baduk. capture stones on 9, 13, or 19. two players, one screen.</p>`,
+  },
+  {
+    path: "/games/connect/rules",
+    title: "connect rules — eire",
+    description:
+      "Full rules for all seven connect games: bluD!NG, Hex, TwixT, PÜNCT, Star, *Star, and Y, with worked positions that explain exactly how a Star or *Star score is counted.",
+    fallback: `<h1>connect: the rules</h1><p>every game on the connect page, in full, with worked positions for star and *star so the score is never a mystery.</p><p><a href="/games/connect">play connect</a></p>`,
   },
   {
     path: "/games/hexchess",

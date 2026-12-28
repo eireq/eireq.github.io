@@ -17,7 +17,6 @@
             <span class="fig">{{ group.border }} − 2 = {{ group.points }}</span>
           </li>
         </ul>
-
         <ul v-else class="math">
           <li>
             <span class="label">{{ t("connect.scoreOwned") }}</span>

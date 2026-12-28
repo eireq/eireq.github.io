@@ -18,13 +18,13 @@ export const STAR_EXAMPLES = [
     id: "row",
     size: 3,
     cells: [
-      ["-3,-1", "red"],
       ["-3,0", "red"],
       ["-3,1", "red"],
+      ["-3,2", "red"],
     ],
   },
   {
-    id: "bent",
+    id: "points",
     size: 3,
     cells: [
       ["-3,-1", "red"],

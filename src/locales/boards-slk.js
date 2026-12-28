@@ -261,10 +261,10 @@ export const boardsSlk = {
       "napíš pole ako h3 a zahráš ho. otočenie obráti dosku. hodiny idú len v tvojom ťahu.",
     exampleNotes: {
       star: {
-        one: "kameň v rohu sa dotýka troch polí okraja a počíta 3 − 2 = 1. kameň na rovnom okraji sa dotýka len dvoch a nepočíta nič.",
-        row: "tri kamene v rade pozdĺž okraja sa spolu dotýkajú piatich polí okraja: 5 − 2 = 3.",
-        bent: "tie isté tri kamene zohnuté za roh sa dotýkajú šiestich polí okraja namiesto piatich, takže tie isté tri kamene dajú 4. rohy sú cennejšie než rovné línie.",
-        split: "štyri kamene v dvoch oddelených skupinách počítajú 1 + 2 = 3, lebo každá skupina sa počíta sama. spojené do jednej skupiny by sa dotýkali siedmich polí okraja a dali 5.",
+        one: "kameň na výčnelku okraja sa dotýka troch polí okraja a počíta 3 − 2 = 1. kameň na rovnom okraji sa dotýka len dvoch a nepočíta nič.",
+        row: "tri kamene v rade na rovnom okraji sa spolu dotýkajú štyroch polí okraja: 4 − 2 = 2.",
+        points: "tie isté tri kamene na šikmom okraji sa dotýkajú šiestich polí okraja namiesto štyroch, takže dajú 4. kde skupina sedí, rozhoduje o tom, čo je hodná.",
+        split: "štyri kamene v dvoch oddelených skupinách počítajú 1 + 2 = 3, lebo každá skupina sa počíta sama a každá znova platí −2. spájať skupiny je zvyčajne viac než ich rozhadzovať.",
       },
       sstar: {
         even: "každá strana má jednu hviezdu na troch poliach okraja, takže počty hviezd sú rovnaké a počítajú sa len vlastné polia okraja: 4 proti 3 pre červeného.",
@@ -306,7 +306,7 @@ export const boardsSlk = {
         "päťuholník zo šesťuholníkov, kruhmi von. hviezda v strede ostáva prázdna a spája päť polí okolo seba naraz pre obe farby, takže dva tvoje kamene na tom kruhu sú spojené, aj keď je medzi nimi druhá farba.",
         "hviezda je jedna súvislá skupina s dvoma a viac okrajovými poľami. vlastní svoje okrajové polia plus okrajové polia, ktoré obkľúči a ktoré nevlastní iná hviezda. oblúk z tvojich kameňov zamkne okrajové polia vnútri, ak sa tie nedostanú do stredu bez prechodu cez tvoje kamene.",
         "tri a viac rohov medzi tvojimi okrajovými poľami je bod navyše.",
-        "potom spočítaš hviezdy. kto ich má menej, pripočíta dvojnásobok rozdielu a druhá strana toľko stratí. menej hviezd nie je postih za rozptýlenie, to je hra: jedna hviezda cez polovicu okraja porazí tri malé.",
+        "potom spočítaš hviezdy. kto ich má menej, pripočíta dvojnásobok rozdielu a druhá strana toľko stratí. chceš teda málo veľkých hviezd: jedna hviezda cez polovicu okraja porazí tri malé.",
         "hra sa končí, keď je doska plná, keď obaja pasujú alebo keď niekto stlačí skóre. modrý sa môže vymeniť po prvom kameni.",
       ],
       y: [

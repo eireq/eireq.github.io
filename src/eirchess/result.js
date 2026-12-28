@@ -1,0 +1,94 @@
+// The post-game card. Every way an eirchess game can end is described here
+// once, so the board, the panel and a copied summary all say the same thing.
+//
+// `result` is the shape room.js's logResult returns:
+//   { type: "mate" | "immobilized" | "resign" | "flag" | "draw", winner, loser }
+
+const SIDE_NAME = { w: "white", b: "black" };
+
+// the reason a card prints under the headline, keyed by logResult's type
+export const RESULT_REASONS = {
+  mate: "checkmate",
+  immobilized: "immobilization",
+  resign: "resignation",
+  flag: "flag fall",
+  draw: "agreement",
+};
+
+export function sideName(side) {
+  return SIDE_NAME[side] || "";
+}
+
+function countMoves(moves) {
+  return moves === 1 ? "1 move" : `${moves} moves`;
+}
+
+// options:
+//   perspective  the side the reader is playing, or null for a neutral view
+//   names        { w, b } labels to use instead of the colour names
+//   moves        how many moves (plies) were played
+export function describeResult(result, options = {}) {
+  if (!result || !RESULT_REASONS[result.type]) return null;
+  const { perspective = null, names = null, moves = 0 } = options;
+  const kind = result.type;
+  const drawn = kind === "draw";
+  const winner = drawn ? null : result.winner || null;
+  const loser = drawn ? null : result.loser || null;
+
+  // "you" only ever appears when the reader is one of the two sides
+  const who = (side) => {
+    if (!side) return "nobody";
+    if (perspective && side === perspective) return "you";
+    return (names && names[side]) || sideName(side);
+  };
+  // the neutral label, for a summary someone else will read
+  const label = (side) => (side ? (names && names[side]) || sideName(side) : "nobody");
+
+  let title;
+  let verdict = null;
+  if (drawn) {
+    title = "draw";
+    verdict = "draw";
+  } else if (perspective && winner === perspective) {
+    title = "you win";
+    verdict = "win";
+  } else if (perspective && loser === perspective) {
+    title = "you lose";
+    verdict = "loss";
+  } else {
+    title = `${label(winner)} wins`;
+  }
+
+  let detail;
+  if (kind === "mate") {
+    detail = `${who(loser)} is checkmated: the king is in check with no legal move`;
+  } else if (kind === "immobilized") {
+    detail = `${who(loser)} has no legal move at all`;
+  } else if (kind === "resign") {
+    detail = `${who(loser)} resigned`;
+  } else if (kind === "flag") {
+    detail = `${who(loser)} ran out of time`;
+  } else {
+    detail = "both players agreed to a draw";
+  }
+
+  const score = drawn ? "½–½" : winner === "w" ? "1–0" : "0–1";
+  const neutralTitle = drawn ? "draw" : `${label(winner)} wins`;
+
+  return {
+    kind,
+    winner,
+    loser,
+    verdict,
+    title,
+    neutralTitle,
+    score,
+    reason: RESULT_REASONS[kind],
+    detail,
+    moves,
+    meta: moves === 0 ? "no moves were played" : countMoves(moves),
+    summary: `${neutralTitle} — ${RESULT_REASONS[kind]}${
+      moves === 0 ? "" : ` after ${countMoves(moves)}`
+    }`,
+  };
+}

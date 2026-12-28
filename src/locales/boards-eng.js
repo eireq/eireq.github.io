@@ -238,8 +238,8 @@ export const boardsEng = {
       hex: "red joins left to right. blue joins top to bottom.",
       twixt: "place a peg, then knight's-move links. links cannot cross.",
       punct: "three-dot pieces. join any opposite sides. the center is only entered by moving.",
-      star: "a group on three or more border cells scores two less than it touches.",
-      sstar: "own the edge with as few stars as you can. the center bridge joins both colors.",
+      star: "score off the edge. a group touching three or more border cells scores two less than it touches.",
+      sstar: "own the edge with as few stars as you can. the centre bridge joins both colours.",
       y: "both players join all three sides. a corner counts for both edges.",
     },
     kinds: {
@@ -261,10 +261,10 @@ export const boardsEng = {
       "type a square like h3 to play it. flip turns the board around. clocks only tick on your turn.",
     exampleNotes: {
       star: {
-        one: "one stone on a corner touches three border cells, so it scores 3 − 2 = 1. a stone on the flat part of the edge only touches two, so it scores nothing.",
-        row: "three in a row along the edge touch five border cells between them: 5 − 2 = 3.",
-        bent: "the same three stones bent around a corner touch six border cells instead of five, so the same number of stones scores 4. corners are worth more than straight lines.",
-        split: "four stones in two separate groups score 1 + 2 = 3, because each group is counted on its own. joined into one group they would touch seven border cells and score 5.",
+        one: "one stone on a point of the border touches three border cells, so it scores 3 − 2 = 1. a stone on the flat part of the edge only touches two, so it scores nothing.",
+        row: "three in a row on the flat part of the edge touch four border cells between them: 4 − 2 = 2.",
+        points: "the same three stones on the slanted part of the edge touch six border cells instead of four, so they score 4. where a group sits decides what it is worth.",
+        split: "four stones in two separate groups score 1 + 2 = 3, because each group is counted on its own and every separate group pays the −2 again. joining groups is usually worth more than spreading out.",
       },
       sstar: {
         even: "each side has one star on three edge cells, so the star counts are level and only the owned edge cells score: 4 to 3 for red.",
@@ -306,7 +306,7 @@ export const boardsEng = {
         "a pentagon of hexes, ringed outward. the star in the middle stays empty and joins the five cells around it for both colours at once, so two of your stones on that ring are connected even with the other colour between them.",
         "a star is one connected group with two or more edge cells. it owns its own edge cells, plus any edge cells it surrounds that no other star owns. an arc of your stones seals the edge cells inside it, as long as those cells cannot reach the middle without crossing your stones.",
         "three or more corners among the edge cells you own are worth one extra point.",
-        "then count the stars. whoever has fewer adds twice the difference to their score, and the other side loses the same amount. fewer stars is not a penalty for being spread out, it is the game: one star covering half the edge beats three small ones.",
+        "then count the stars. whoever has fewer adds twice the difference to their score, and the other side loses the same amount. so fewer, larger stars is what you want: one star covering half the edge beats three small ones.",
         "the game ends when the board is full, when both players pass, or when either player presses score. blue may swap seats after the first stone.",
       ],
       y: [

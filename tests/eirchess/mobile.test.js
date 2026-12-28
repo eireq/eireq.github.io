@@ -73,3 +73,34 @@ test("the moves stay reachable on a phone without hiding the board", () => {
   assert.ok(template.includes('class="move-strip"'), "the phone needs a move strip");
   assert.ok(/\.move-strip \{[^}]*overflow-x: auto/.test(style), "the strip scrolls sideways only");
 });
+
+test("the post-game card offers every way out of a finished game", () => {
+  const card = template.slice(
+    template.indexOf('class="result-card"'),
+    template.indexOf('class="tray"'),
+  );
+  assert.ok(card, "there must be a result card");
+  for (const action of ["rematch", "beginSetup", "startReview", "copyResult"]) {
+    assert.ok(card.includes(action), `the result card is missing ${action}`);
+  }
+  // the card reads the shared result model, so it cannot drift from the status
+  assert.ok(card.includes("resultCard.title"));
+  assert.ok(card.includes("resultCard.reason"));
+  assert.ok(card.includes("resultCard.score"));
+});
+
+test("the result card is reachable again after it is dismissed", () => {
+  assert.ok(template.includes('class="result-open"'), "the tray needs a way back to the card");
+  assert.ok(/\.tray \.result-open \{[^}]*color/.test(style));
+});
+
+test("a finished game can be stepped through in both modes", () => {
+  const script = source.slice(source.indexOf("<script setup>"), source.indexOf("</script>"));
+  // the cursor drives the local board and the online review alike
+  assert.ok(script.includes("function startReview()"), "review needs its own entry point");
+  assert.ok(script.includes("function stopReview()"), "review needs a way back to the live board");
+  assert.ok(
+    /function step\(delta\) \{[\s\S]*?if \(onlineMode\.value\) \{[\s\S]*?if \(!over\.value\) return;/.test(script),
+    "an online game may only be stepped through once it is over",
+  );
+});

@@ -17,6 +17,7 @@ const PAGES = new Set([
   "/lingo",
   "/tiers",
   "/games/connect",
+  "/games/connect/rules",
   "/games/daily",
   "/compare",
   "/saves",

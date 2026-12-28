@@ -5,6 +5,21 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "connect",
+        to: "/games/connect",
+        text: "star and *star stop feeling like the unfinished half. the rules panel now has worked positions with a small board drawn from the real data, so a corner stone, a flat run, a slanted run, and two split groups each show exactly why they score what they score. the border cells are shaded on the board, and when a game ends a panel breaks the score down group by group, or into owned edges, corners, stars, and the star penalty.",
+      },
+      {
+        label: "connect",
+        to: "/games/connect/rules",
+        text: "a permanent rules page: all seven games in full on one page, with a jump list, the worked positions, and a link back into each game. the rules button and the game panel both lead there.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-28",
+    items: [
+      {
         label: "eirchess",
         to: "/eirchess",
         text: "play it on a phone. the board fills the screen, a thumb tray under it carries undo, flip, rules, learn, draw, and resign, and one sideways row of moves keeps the history within reach. a drag never scrolls the page, and held sideways the panel folds into a menu sheet so the board keeps its full height.",

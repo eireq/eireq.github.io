@@ -261,10 +261,10 @@ export const boardsDeu = {
       "tippe ein feld wie h3, um es zu spielen. drehen wendet das brett. uhren laufen nur in deinem zug.",
     exampleNotes: {
       star: {
-        one: "ein stein auf einer ecke berührt drei randfelder und zählt 3 − 2 = 1. ein stein auf dem flachen rand berührt nur zwei und zählt nichts.",
-        row: "drei in einer reihe am rand berühren zusammen fünf randfelder: 5 − 2 = 3.",
-        bent: "dieselben drei steine um eine ecke gebogen berühren sechs randfelder statt fünf, also zählt dieselbe zahl steine 4. ecken sind mehr wert als gerade linien.",
-        split: "vier steine in zwei getrennten gruppen zählen 1 + 2 = 3, weil jede gruppe für sich zählt. verbunden wären sie eine gruppe mit sieben randfeldern und 5 punkten.",
+        one: "ein stein auf einer spitze des rands berührt drei randfelder und zählt 3 − 2 = 1. ein stein auf dem flachen rand berührt nur zwei und zählt nichts.",
+        row: "drei in einer reihe auf dem flachen rand berühren zusammen vier randfelder: 4 − 2 = 2.",
+        points: "dieselben drei steine auf dem schrägen rand berühren sechs randfelder statt vier, also zählen sie 4. wo eine gruppe liegt, entscheidet, was sie wert ist.",
+        split: "vier steine in zwei getrennten gruppen zählen 1 + 2 = 3, weil jede gruppe für sich zählt und jede das −2 erneut zahlt. gruppen zu verbinden ist meist mehr wert, als sie zu verteilen.",
       },
       sstar: {
         even: "jede seite hat einen stern auf drei randfeldern, also sind die sternzahlen gleich und nur die eigenen randfelder zählen: 4 zu 3 für rot.",
@@ -306,7 +306,7 @@ export const boardsDeu = {
         "ein fünfeck aus sechsecken, nach außen geringt. der stern in der mitte bleibt leer und verbindet die fünf felder darum für beide farben zugleich, also sind zwei deiner steine auf dem ring verbunden, auch wenn die andere farbe dazwischen liegt.",
         "ein stern ist eine zusammenhängende gruppe mit zwei oder mehr randfeldern. sie besitzt ihre eigenen randfelder plus die randfelder, die sie einschließt und die kein anderer stern besitzt. ein bogen aus deinen steinen sperrt die randfelder darin ein, solange diese felder die mitte nicht ohne deine steine erreichen.",
         "drei oder mehr ecken unter deinen randfeldern geben einen extra punkt.",
-        "dann zähl die sterne. wer weniger hat, addiert das doppelte der differenz, und die andere seite verliert dasselbe. weniger sterne ist keine strafe dafür, weit verteilt zu sein, sondern das spiel: ein stern über die halbe kante schlägt drei kleine.",
+        "dann zähl die sterne. wer weniger hat, addiert das doppelte der differenz, und die andere seite verliert dasselbe. du willst also wenige, große sterne: ein stern über die halbe kante schlägt drei kleine.",
         "das spiel endet, wenn das brett voll ist, wenn beide passen oder wenn jemand zählen drückt. blau darf nach dem ersten stein die seiten tauschen.",
       ],
       y: [

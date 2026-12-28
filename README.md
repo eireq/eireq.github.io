@@ -108,7 +108,11 @@ you can play on one screen, against a practice bot, or **together** over a link.
 
 ### connect
 
-bluD!NG, Hex, TwixT, PÜNCT, Star, *Star, and Y. you win by connecting edges (or scoring off connections) instead of making a row. red goes first. hotseat or practice bot, swap rule where the game has one, pan and zoom, and links carry the game. each game's rules show up the first time you play it. Star and *Star are still beta.
+bluD!NG, Hex, TwixT, PÜNCT, Star, *Star, and Y. you win by connecting edges (or scoring off connections) instead of making a row. red goes first. hotseat or practice bot, swap rule where the game has one, pan and zoom, and links carry the game.
+
+Star and *Star score instead of connecting, and both are finished games now. Star shades the border cells on the board and scores each connected group at its border count minus two, so where a group sits decides what it is worth. *Star owns edge cells, pays a bonus for three corners, and then hands the side with fewer stars twice the difference. The rules button opens a panel with worked positions — small boards drawn from the real board data, next to the numbers the engine returns for them — and `/games/connect/rules` is the permanent page with all seven games in full. When a game ends the panel breaks the score down group by group, or into owned edges, corners, stars, and the star penalty, so nobody has to guess where the number came from.
+
+`/games/connect/rules` renders from the same `connect.rules.*` strings the in-game panel uses, so the two can never disagree, and `tests/connect/examples.test.js` scores every worked position and asserts the claim in its caption.
 
 ### go
 

@@ -88,7 +88,9 @@ export function gameInfo(id) {
 }
 
 export function sizeLabel(id, size) {
-  if (id === "star") return { 3: "3–6", 4: "4–7", 5: "5–8" }[size] || String(size);
+  // star boards are hexagons with alternating sides, size and size + 1, so the
+  // label names both, which is how the shape is usually described
+  if (id === "star") return `${size}–${size + 1}`;
   if (id === "sstar") return `${size} rings`;
   if (id === "punct") return "211";
   if (id === "bluding") return `${size}`;
@@ -1707,7 +1709,10 @@ export function explainScore(state) {
   if (!scores) return null;
   const side = (color) => {
     if (state.game === "star") {
+      // only groups that actually touch the border are worth showing; a group
+      // stuck in the middle scores nothing and would only add noise
       const groups = scores.groups[color]
+        .filter((group) => group.border > 0)
         .map((group) => ({ border: group.border, points: group.points }))
         .sort((a, b) => b.points - a.points);
       return {

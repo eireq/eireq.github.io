@@ -31,20 +31,21 @@ function placeEdge(board, edge) {
 
 test("every star example lands on real cells and scores what the note says", () => {
   const byId = Object.fromEntries(STAR_EXAMPLES.map((example) => [example.id, example]));
-  assert.deepEqual(Object.keys(byId).sort(), ["bent", "one", "row", "split"]);
+  assert.deepEqual(Object.keys(byId).sort(), ["one", "points", "row", "split"]);
 
   const one = scoreStar(boardOf("star", 3), place(boardOf("star", 3), byId.one.cells));
-  assert.equal(one.red, 1, "a corner stone scores 3 - 2 = 1");
+  assert.equal(one.red, 1, "a stone on a border point scores 3 - 2 = 1");
   assert.equal(one.blue, 0);
+  assert.equal(one.groups.red[0].border, 3);
 
   const row = scoreStar(boardOf("star", 3), place(boardOf("star", 3), byId.row.cells));
-  assert.equal(row.red, 3, "three in a row touch five border cells");
-  assert.deepEqual(row.groups.red.map((group) => group.border), [5]);
+  assert.equal(row.red, 2, "three on the flat edge touch four border cells");
+  assert.deepEqual(row.groups.red.map((group) => group.border), [4]);
 
-  const bent = scoreStar(boardOf("star", 3), place(boardOf("star", 3), byId.bent.cells));
-  assert.equal(bent.red, 4, "the same three stones bent around a corner touch six");
-  assert.deepEqual(bent.groups.red.map((group) => group.border), [6]);
-  assert.ok(bent.red > row.red, "a bend beats a straight run of the same length");
+  const points = scoreStar(boardOf("star", 3), place(boardOf("star", 3), byId.points.cells));
+  assert.equal(points.red, 4, "the same three on the slanted edge touch six");
+  assert.deepEqual(points.groups.red.map((group) => group.border), [6]);
+  assert.ok(points.red > row.red, "placement decides the value of the same three stones");
 
   const split = scoreStar(boardOf("star", 3), place(boardOf("star", 3), byId.split.cells));
   assert.equal(split.red, 3, "two separate groups score 1 + 2");
@@ -52,7 +53,7 @@ test("every star example lands on real cells and scores what the note says", () 
     split.groups.red.map((group) => [group.border, group.points]).sort(),
     [[3, 1], [4, 2]],
   );
-  assert.ok(split.red < bent.red, "splitting the same stones scores less than joining them");
+  assert.ok(split.red < points.red, "separate groups pay the -2 more than once");
 });
 
 test("star border cells are exactly the cells the scorer counts", () => {
@@ -141,8 +142,8 @@ test("a worked shape draws every cell and keeps the example's score", () => {
       assert.ok(example.red >= 0 && example.blue >= 0);
     }
   }
-  const shape = shapeOf("star", 3, STAR_EXAMPLES[1]);
-  assert.equal(shape.red, 3);
+  const shape = shapeOf("star", 3, STAR_EXAMPLES.find((item) => item.id === "row"));
+  assert.equal(shape.red, 2);
   assert.equal(shape.cells.filter((cell) => cell.color).length, 3);
 });
 
