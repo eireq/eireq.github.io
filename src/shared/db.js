@@ -1,15 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
-import { QUIZ_MODE_VALUES } from "../flags/flags.js";
 import { rankFlagQuizScores } from "./flagQuizRanks.js";
+import {
+  flagQuizRow,
+  isMissingTimedColumn,
+  quizMode,
+  rowsForBoard,
+  withoutTimedColumn,
+} from "./flagQuizBoards.js";
 
 const OFFLINE = { ok: false, error: "database not configured", rows: [] };
 
 function cleanName(name, max) {
   return (name || "a guy").trim().slice(0, max) || "a guy";
-}
-
-function quizMode(mode) {
-  return QUIZ_MODE_VALUES.includes(mode) ? mode : "countries";
 }
 
 const RUN_GAMES = new Set([
@@ -110,44 +112,80 @@ export function createDb() {
     async submitFlagQuizScore(score, total) {
       if (!this.ready()) return OFFLINE;
 
-      const safeTotal = Math.max(1, Math.floor(total));
-      const safeScore = Math.max(0, Math.min(safeTotal, Math.floor(score.score)));
-      const { data, error } = await this.client
-        .from("flag_quiz_scores")
-        .insert({
-          name: cleanName(score.name, 30),
-          score: safeScore,
-          total: safeTotal,
-          percentage: Math.round((safeScore / safeTotal) * 100),
-          mode: quizMode(score.mode),
-        })
-        .select("id,name,score,total,percentage,created_at")
-        .single();
+      const row = flagQuizRow(score, total);
+      const insert = (payload) =>
+        this.client
+          .from("flag_quiz_scores")
+          .insert(payload)
+          .select("id,name,score,total,percentage,timed,created_at")
+          .single();
 
-      return error ? { ok: false, error: error.message } : { ok: true, row: data };
+      const first = await insert(row);
+      if (!first.error) return { ok: true, row: first.data };
+
+      // a database that has not run the timed migration yet still takes the run,
+      // it just lands on the untimed board
+      if (isMissingTimedColumn(first.error)) {
+        const retry = await insert(withoutTimedColumn(row));
+        if (!retry.error) return { ok: true, row: retry.data };
+        return { ok: false, error: retry.error.message };
+      }
+      return { ok: false, error: first.error.message };
     },
 
-    async getFlagQuizLeaderboard(limit = 50, mode = "countries") {
+    async getFlagQuizLeaderboard(limit = 50, mode = "countries", timed = false) {
       if (!this.ready()) return OFFLINE;
 
       const safeMode = quizMode(mode);
+      const safeTimed = timed === true;
       const cap = Math.max(1, Math.min(50, Math.floor(limit) || 50));
 
-      const rpc = await this.client.rpc("flag_quiz_best", { p_mode: safeMode, p_limit: cap });
+      const rpc = await this.client.rpc("flag_quiz_best_timed", {
+        p_mode: safeMode,
+        p_limit: cap,
+        p_timed: safeTimed,
+      });
       if (!rpc.error && Array.isArray(rpc.data)) return { ok: true, rows: rpc.data };
 
-      // older databases don't have flag_quiz_best yet, so sort the latest rows here instead
-      const { data, error } = await this.client
+      // a database that only has the older single-board function: timed runs
+      // still get their own board below, untimed runs can use the old function
+      if (!safeTimed) {
+        const older = await this.client.rpc("flag_quiz_best", {
+          p_mode: safeMode,
+          p_limit: cap,
+        });
+        if (!older.error && Array.isArray(older.data)) return { ok: true, rows: older.data };
+      }
+
+      // older databases don't have the timed-aware function yet, so sort the
+      // latest rows here instead
+      let query = this.client
         .from("flag_quiz_scores")
-        .select("id,name,score,total,percentage,created_at")
+        .select("id,name,score,total,percentage,timed,created_at")
         .eq("mode", safeMode)
         .order("score", { ascending: false })
         .order("percentage", { ascending: false })
         .order("created_at", { ascending: true })
         .limit(1000);
+      if (safeTimed) query = query.eq("timed", true);
+      else query = query.or("timed.is.null,timed.eq.false");
 
-      if (error) return { ok: false, error: error.message, rows: [] };
-      return { ok: true, rows: rankFlagQuizScores(data || [], cap) };
+      const { data, error } = await query;
+      if (error) {
+        // a database without the timed column at all only has the untimed board
+        if (safeTimed) return { ok: true, rows: [] };
+        const fallback = await this.client
+          .from("flag_quiz_scores")
+          .select("id,name,score,total,percentage,created_at")
+          .eq("mode", safeMode)
+          .order("score", { ascending: false })
+          .order("percentage", { ascending: false })
+          .order("created_at", { ascending: true })
+          .limit(1000);
+        if (fallback.error) return { ok: false, error: error.message, rows: [] };
+        return { ok: true, rows: rankFlagQuizScores(fallback.data || [], cap) };
+      }
+      return { ok: true, rows: rankFlagQuizScores(rowsForBoard(data, safeTimed), cap) };
     },
 
     async submitRunScore(score) {

@@ -36,6 +36,30 @@
           </option>
         </select>
 
+        <label for="region">{{ t("flagQuiz.region") }}</label>
+        <select id="region" v-model="quizRegion">
+          <option value="">{{ t("flagQuiz.regions.any") }}</option>
+          <option
+            v-for="region in regionOptions"
+            :key="region.value"
+            :value="region.value"
+            :disabled="!regionPoolCounts[region.value]"
+          >
+            {{ t(region.label) }} ({{ regionPoolCounts[region.value] || 0 }})
+          </option>
+        </select>
+
+        <label for="timer">{{ t("flagQuiz.timer") }}</label>
+        <select id="timer" v-model.number="timerSeconds">
+          <option
+            v-for="option in timerChoices"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ t(option.label) }}
+          </option>
+        </select>
+
         <label for="amount">{{ t("flagQuiz.amount") }}</label>
         <select id="amount" v-model.number="flagCount">
           <option
@@ -46,6 +70,16 @@
             {{ amount }} {{ t("flagQuiz.flags") }}
           </option>
         </select>
+
+        <label class="skip-toggle">
+          <input v-model="skipSeen" type="checkbox" />
+          <span>
+            {{ t("flagQuiz.skipSeen") }}
+            <small v-if="seenCount">
+              ({{ seenCount }} {{ t("flagQuiz.seenCount") }})
+            </small>
+          </span>
+        </label>
 
         <button type="button" class="ghost" :disabled="!ready" @click="copyChallenge">
           {{ challengeCopied ? t("flagQuiz.challengeCopied") : t("flagQuiz.challenge") }}
@@ -63,9 +97,14 @@
     </div>
 
     <div v-else-if="started" class="quiz">
-      <p class="progress">
-        {{ currentIndex + 1 }} / {{ questions.length }}
-      </p>
+      <div class="quiz-top">
+        <p class="progress">
+          {{ currentIndex + 1 }} / {{ questions.length }}
+        </p>
+        <p v-if="timed" class="clock" :class="{ urgent: remaining <= 10 }">
+          {{ timerText }}
+        </p>
+      </div>
 
       <img
         v-if="currentQuestion"
@@ -100,8 +139,12 @@
     <div v-else class="results">
       <h1>{{ t("flagQuiz.complete") }}</h1>
       <p class="result-message">{{ resultMessage }}</p>
+      <p v-if="endedByTime" class="flag-error">{{ t("flagQuiz.timeUp") }}</p>
       <p class="score-final">
         {{ score }} / {{ questions.length }} ({{ percentage }}%)
+      </p>
+      <p v-if="timed" class="run-note">
+        {{ t("flagQuiz.timedRunNote") }} · {{ timerLabel(timerSeconds) }}
       </p>
 
       <button class="ghost" @click="analysisOpen = !analysisOpen">
@@ -138,6 +181,21 @@
 
       <section class="leaderboard-block">
         <h2>{{ t("flagQuiz.leaderboard") }}</h2>
+        <div
+          class="leaderboard-boards"
+          role="tablist"
+          :aria-label="t('flagQuiz.leaderboard')"
+        >
+          <button
+            v-for="board in leaderboardBoards"
+            :key="board.value"
+            type="button"
+            :class="{ active: leaderboardTimed === board.value }"
+            @click="selectBoard(board.value)"
+          >
+            {{ t(board.label) }}
+          </button>
+        </div>
         <div
           class="leaderboard-modes"
           role="tablist"
@@ -184,6 +242,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { createDevtoolsGuard } from "@/flagquiz/devtoolsGuard.js";
+import { flagKey, markSeen, readSeenWeek } from "@/flagquiz/seenFlags.js";
+import { isExpired, remainingMs, timerLabel, TIMER_OPTIONS } from "@/flagquiz/quizTimer.js";
 import {
   filterFlagsByMode,
   isCorrectFlagAnswer,
@@ -192,6 +252,8 @@ import {
   shortName,
   shuffle,
 } from "@/flags/flags.js";
+import { filterFlagsByRegion, REGION_VALUES } from "@/flags/flagRegions.js";
+import { utcWeekKey } from "@/flags/flagOfTheWeek.js";
 import {
   cachedFlagImageUrl,
   prefetchFlagImages,
@@ -212,6 +274,10 @@ const ready = ref(false);
 const playerName = ref(getPlayerName());
 const flagCount = ref(10);
 const quizMode = ref("countries");
+const quizRegion = ref("");
+const timerSeconds = ref(0);
+const skipSeen = ref(false);
+const seenWeek = ref(new Set());
 const starting = ref(false);
 const started = ref(false);
 const finished = ref(false);
@@ -228,9 +294,14 @@ const leaderboardError = ref("");
 const scoreSubmitted = ref(false);
 const submittedScoreId = ref(null);
 const leaderboardMode = ref("countries");
+const leaderboardTimed = ref(false);
 const wrongAnswers = ref([]);
 const analysisOpen = ref(false);
 const flagError = ref(false);
+const endedByTime = ref(false);
+const endsAt = ref(0);
+const now = ref(0);
+let ticker = null;
 
 const quizModes = [
   { value: "countries", label: "flagQuiz.modes.countries" },
@@ -239,6 +310,29 @@ const quizModes = [
   { value: "subdivisions", label: "flagQuiz.modes.subdivisions" },
   { value: "organizations", label: "flagQuiz.modes.organizations" },
   { value: "all", label: "flagQuiz.modes.all" },
+];
+
+const regionChoices = [
+  { value: "europe", label: "flagQuiz.regions.europe" },
+  { value: "africa", label: "flagQuiz.regions.africa" },
+  { value: "asia", label: "flagQuiz.regions.asia" },
+  { value: "north-america", label: "flagQuiz.regions.northAmerica" },
+  { value: "south-america", label: "flagQuiz.regions.southAmerica" },
+  { value: "oceania", label: "flagQuiz.regions.oceania" },
+];
+
+const timerChoices = [
+  { value: 0, label: "flagQuiz.timers.none" },
+  { value: 60, label: "flagQuiz.timers.oneMinute" },
+  { value: 120, label: "flagQuiz.timers.twoMinutes" },
+  { value: 180, label: "flagQuiz.timers.threeMinutes" },
+  { value: 300, label: "flagQuiz.timers.fiveMinutes" },
+  { value: 600, label: "flagQuiz.timers.tenMinutes" },
+];
+
+const leaderboardBoards = [
+  { value: false, label: "flagQuiz.untimedBoard" },
+  { value: true, label: "flagQuiz.timedBoard" },
 ];
 
 const poolCounts = computed(() =>
@@ -250,10 +344,52 @@ const poolCounts = computed(() =>
   ),
 );
 
-const amountOptions = computed(() => {
-  const max = Math.max(1, poolCounts.value[quizMode.value] || 1);
-  return [5, 10, 20, 30, 50, 100].filter((amount) => amount <= max);
+const regionOptions = computed(() => {
+  const pool = filterFlagsByMode(flags.value, quizMode.value);
+  return regionChoices.filter(
+    (region) => filterFlagsByRegion(pool, region.value).length > 0,
+  );
 });
+
+const regionPoolCounts = computed(() => {
+  const pool = filterFlagsByMode(flags.value, quizMode.value);
+  return Object.fromEntries(
+    REGION_VALUES.map((region) => [
+      region,
+      filterFlagsByRegion(pool, region).length,
+    ]),
+  );
+});
+
+// The pool a run will draw from: mode, then region, then the week's skip list.
+const basePool = computed(() => {
+  const pool = filterFlagsByMode(flags.value, quizMode.value);
+  return quizRegion.value ? filterFlagsByRegion(pool, quizRegion.value) : pool;
+});
+
+const seenCount = computed(() => {
+  const keys = new Set(basePool.value.map(flagKey));
+  return [...seenWeek.value].filter((key) => keys.has(key)).length;
+});
+
+const runPool = computed(() => {
+  if (!skipSeen.value || !seenWeek.value.size) return basePool.value;
+  const unseen = basePool.value.filter((flag) => !seenWeek.value.has(flagKey(flag)));
+  // if the whole pool has been seen this week, the run falls back to all of it
+  return unseen.length ? unseen : basePool.value;
+});
+
+const amountOptions = computed(() => {
+  const max = Math.max(1, runPool.value.length);
+  const options = [5, 10, 20, 30, 50, 100].filter((amount) => amount <= max);
+  return options.length ? options : [max];
+});
+
+const timed = computed(() => timerSeconds.value > 0);
+
+const remaining = computed(() => Math.ceil(remainingMs(endsAt.value, now.value) / 1000));
+
+const timerText = computed(() => timerLabel(remaining.value));
 
 const currentQuestion = computed(() => questions.value[currentIndex.value]);
 
@@ -277,8 +413,14 @@ const guard = createDevtoolsGuard(() => {
 onMounted(async () => {
   ensureGameDb();
   flags.value = await loadFlags();
+  seenWeek.value = readSeenWeek(window.localStorage);
   const mode = route.query.mode;
   if (typeof mode === "string" && QUIZ_MODE_VALUES.includes(mode)) quizMode.value = mode;
+  const region = route.query.region;
+  if (typeof region === "string" && REGION_VALUES.includes(region)) quizRegion.value = region;
+  const timer = Number(route.query.timer);
+  if (TIMER_OPTIONS.includes(timer)) timerSeconds.value = timer;
+  if (route.query.skip === "1") skipSeen.value = true;
   ready.value = true;
   const count = Number(route.query.n);
   if (amountOptions.value.includes(count)) flagCount.value = count;
@@ -287,20 +429,55 @@ onMounted(async () => {
 
 onUnmounted(() => {
   guard.disarm();
+  stopClock();
   answerVault.clear();
 });
 
 watch(quizMode, () => {
+  if (quizRegion.value && !regionPoolCounts.value[quizRegion.value]) {
+    quizRegion.value = "";
+  }
+  clampCount();
+});
+
+watch(quizRegion, clampCount);
+watch(runPool, clampCount);
+
+function clampCount() {
   const options = amountOptions.value;
   if (!options.includes(flagCount.value)) {
     flagCount.value = options[options.length - 1] || 5;
   }
-});
+}
+
+function stopClock() {
+  if (ticker) {
+    window.clearInterval(ticker);
+    ticker = null;
+  }
+}
+
+function startClock() {
+  stopClock();
+  if (!timed.value) return;
+  endsAt.value = Date.now() + timerSeconds.value * 1000;
+  now.value = Date.now();
+  ticker = window.setInterval(() => {
+    now.value = Date.now();
+    if (isExpired(endsAt.value, now.value)) finishQuiz();
+  }, 250);
+}
 
 async function copyChallenge() {
   const url = new URL(window.location.href);
   url.searchParams.set("mode", quizMode.value);
   url.searchParams.set("n", String(flagCount.value));
+  if (quizRegion.value) url.searchParams.set("region", quizRegion.value);
+  else url.searchParams.delete("region");
+  if (timed.value) url.searchParams.set("timer", String(timerSeconds.value));
+  else url.searchParams.delete("timer");
+  if (skipSeen.value) url.searchParams.set("skip", "1");
+  else url.searchParams.delete("skip");
   try {
     await navigator.clipboard.writeText(url.toString());
     challengeCopied.value = true;
@@ -329,7 +506,8 @@ async function startQuiz() {
 
   try {
     answerVault.clear();
-    const pool = filterFlagsByMode(flags.value, quizMode.value);
+    seenWeek.value = readSeenWeek(window.localStorage);
+    const pool = runPool.value;
     const selected = shuffle(pool).slice(0, flagCount.value);
     await prefetchFlagImages(selected.map((flag) => flag.svgUrl));
 
@@ -352,9 +530,11 @@ async function startQuiz() {
     wrongAnswers.value = [];
     analysisOpen.value = false;
     leaderboardMode.value = quizMode.value;
+    leaderboardTimed.value = timed.value;
     flagError.value = false;
     finished.value = false;
     started.value = true;
+    startClock();
     guard.arm();
     nextTick(() => answerInput.value?.focus());
   } finally {
@@ -372,6 +552,12 @@ function submitAnswer() {
     return;
   }
 
+  // a timed run stops taking answers once the clock hits zero
+  if (timed.value && isExpired(endsAt.value, Date.now())) {
+    finishQuiz();
+    return;
+  }
+
   const question = currentQuestion.value;
   if (!question) return;
   const secret = answerVault.get(question.id);
@@ -384,8 +570,11 @@ function submitAnswer() {
   if (!guess) return;
 
   const correct = isCorrectFlagAnswer(guess, secret.record);
-  if (correct) score.value += 1;
-  else {
+  if (correct) {
+    score.value += 1;
+    // only a correct answer this week can be skipped later
+    seenWeek.value = markSeen([flagKey(secret.record)], window.localStorage, utcWeekKey());
+  } else {
     wrongAnswers.value.push({
       name: secret.name,
       image: secret.image,
@@ -407,6 +596,7 @@ function submitAnswer() {
 
 function voidRun() {
   guard.disarm();
+  stopClock();
   answerVault.clear();
   questions.value = [];
   wrongAnswers.value = [];
@@ -422,7 +612,11 @@ function voidRun() {
 }
 
 async function finishQuiz() {
+  if (!started.value && finished.value) return;
+  // a clock that hit zero ends the run, and the results say so
+  endedByTime.value = timed.value && isExpired(endsAt.value, Date.now());
   guard.disarm();
+  stopClock();
   started.value = false;
   finished.value = true;
   await submitScoreToLeaderboard();
@@ -446,6 +640,7 @@ async function submitScoreToLeaderboard() {
         name: playerName.value,
         score: score.value,
         mode: quizMode.value,
+        timed: timed.value,
       },
       questions.value.length,
     );
@@ -455,7 +650,7 @@ async function submitScoreToLeaderboard() {
     }
     scoreSubmitted.value = true;
     submittedScoreId.value = submitResult.row?.id || null;
-    await loadLeaderboard(quizMode.value);
+    await loadLeaderboard(quizMode.value, leaderboardTimed.value);
   } catch (error) {
     leaderboardError.value = "something went wrong with the leaderboard.";
     console.warn("flag quiz leaderboard error:", error);
@@ -466,10 +661,15 @@ async function submitScoreToLeaderboard() {
 
 async function selectLeaderboard(mode) {
   leaderboardMode.value = mode;
-  await loadLeaderboard(mode);
+  await loadLeaderboard(mode, leaderboardTimed.value);
 }
 
-async function loadLeaderboard(mode) {
+async function selectBoard(board) {
+  leaderboardTimed.value = board;
+  await loadLeaderboard(leaderboardMode.value, board);
+}
+
+async function loadLeaderboard(mode, timedBoard = leaderboardTimed.value) {
   leaderboardLoading.value = true;
   leaderboardError.value = "";
   try {
@@ -478,14 +678,18 @@ async function loadLeaderboard(mode) {
         "supabase is not configured. set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.";
       return;
     }
-    const leaderboardResult = await window.db.getFlagQuizLeaderboard(50, mode);
+    const leaderboardResult = await window.db.getFlagQuizLeaderboard(50, mode, timedBoard);
     if (!leaderboardResult.ok) {
       leaderboardError.value = "could not load leaderboard.";
       return;
     }
     leaderboard.value = leaderboardResult.rows;
     playerPosition.value = null;
-    if (mode === quizMode.value && submittedScoreId.value) {
+    if (
+      mode === quizMode.value &&
+      timedBoard === leaderboardTimed.value &&
+      submittedScoreId.value
+    ) {
       const index = leaderboard.value.findIndex(
         (row) => row.id === submittedScoreId.value,
       );
@@ -501,6 +705,7 @@ async function loadLeaderboard(mode) {
 
 function resetQuiz() {
   guard.disarm();
+  stopClock();
   answerVault.clear();
   cheated.value = false;
   started.value = false;
@@ -515,6 +720,7 @@ function resetQuiz() {
   playerPosition.value = null;
   submittedScoreId.value = null;
   flagError.value = false;
+  seenWeek.value = readSeenWeek(window.localStorage);
 }
 </script>
 
@@ -600,8 +806,64 @@ button:disabled {
 
 .progress,
 .score,
-.score-final {
+.score-final,
+.run-note {
   color: #aaa;
+}
+
+.quiz-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.clock {
+  color: #aaa;
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.clock.urgent {
+  color: #f5cf3d;
+}
+
+.skip-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #aaa;
+  font-size: 14px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.skip-toggle input {
+  width: auto;
+  margin-top: 2px;
+  accent-color: #fff;
+}
+
+.skip-toggle small {
+  color: #666;
+}
+
+.leaderboard-boards {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.leaderboard-boards button {
+  background: transparent;
+  color: #aaa;
+  border-color: #333;
+}
+
+.leaderboard-boards button.active {
+  color: #fff;
+  border-color: #fff;
 }
 
 .flag {

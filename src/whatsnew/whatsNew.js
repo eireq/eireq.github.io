@@ -5,6 +5,26 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "flag quiz",
+        to: "/games/flagquiz",
+        text: "pick where in the world. europe, africa, asia, north america, south america, or oceania narrows whichever mode you chose, and the count next to each region says how many flags are left in it. countries, territories, subdivisions, and historical states are all placed on a map, so \"europe, territories\" is a real quiz now.",
+      },
+      {
+        label: "flag quiz",
+        to: "/games/flagquiz",
+        text: "a clock, if you want one. one to ten minutes, and the run ends when the clock does — the last second still counts. a timed run goes on its own leaderboard, so a clock never competes with a relaxed run, and the board is picked with the same mode buttons.",
+      },
+      {
+        label: "flag quiz",
+        to: "/games/flagquiz",
+        text: "skip the ones you already know. every flag you get right is remembered for the week, and a run can draw only from the flags you have not got right yet. the form tells you how many that is, and it resets on its own when the week turns over.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-28",
+    items: [
+      {
         label: "eirchess",
         to: "/eirchess",
         text: "a proper ending. when a game finishes, a result card names the winner, the reason (checkmate, immobilization, resignation, flag fall, a draw rule, or agreement) and the score, and puts the next steps on it: rematch in a room, start a new game, review the moves, or copy the whole game as text to paste somewhere. review steps through the finished game without touching it, and a dismissed card comes back from the result button under the board. spectators see the same card, without the rematch.",

@@ -47,6 +47,13 @@ create index if not exists flag_quiz_scores_rank_idx
 create index if not exists flag_quiz_scores_mode_score_idx
   on public.flag_quiz_scores (mode, score desc, percentage desc, created_at asc);
 
+-- a timed run keeps its own board so a clock never competes with a relaxed run
+alter table public.flag_quiz_scores
+  add column if not exists timed boolean not null default false;
+
+create index if not exists flag_quiz_scores_mode_timed_rank_idx
+  on public.flag_quiz_scores (mode, timed, score desc, percentage desc, created_at asc);
+
 alter table public.scores enable row level security;
 alter table public.flag_quiz_scores enable row level security;
 
@@ -94,7 +101,6 @@ with check (
   and percentage between 0 and 100
   and mode in ('countries', 'territorial', 'historical', 'all', 'subdivisions', 'organizations')
 );
-
 -- no update/delete policy on purpose.
 -- players can submit scores and read the leaderboard,
 -- but the browser cannot edit or delete existing rows.
@@ -108,6 +114,7 @@ returns table (
   score integer,
   total integer,
   percentage integer,
+  timed boolean,
   created_at timestamptz
 )
 language sql
@@ -115,10 +122,10 @@ stable
 security invoker
 set search_path = public
 as $$
-  select best.id, best.name, best.score, best.total, best.percentage, best.created_at
+  select best.id, best.name, best.score, best.total, best.percentage, best.timed, best.created_at
   from (
     select distinct on (lower(btrim(name)))
-      id, name, score, total, percentage, created_at
+      id, name, score, total, percentage, timed, created_at
     from public.flag_quiz_scores
     where mode = p_mode
     order by lower(btrim(name)), score desc, percentage desc, created_at asc
@@ -128,3 +135,38 @@ as $$
 $$;
 
 grant execute on function public.flag_quiz_best(text, integer) to anon, authenticated;
+
+-- the timed-aware version: one board per (mode, timed), so the same name can
+-- hold a best relaxed run and a best timed run without them mixing
+create or replace function public.flag_quiz_best_timed(
+  p_mode text,
+  p_limit integer,
+  p_timed boolean
+)
+returns table (
+  id bigint,
+  name text,
+  score integer,
+  total integer,
+  percentage integer,
+  timed boolean,
+  created_at timestamptz
+)
+language sql
+stable
+security invoker
+set search_path = public
+as $$
+  select best.id, best.name, best.score, best.total, best.percentage, best.timed, best.created_at
+  from (
+    select distinct on (lower(btrim(name)))
+      id, name, score, total, percentage, timed, created_at
+    from public.flag_quiz_scores
+    where mode = p_mode and coalesce(timed, false) = coalesce(p_timed, false)
+    order by lower(btrim(name)), score desc, percentage desc, created_at asc
+  ) as best
+  order by best.score desc, best.percentage desc, best.created_at asc
+  limit least(greatest(coalesce(p_limit, 50), 1), 50);
+$$;
+
+grant execute on function public.flag_quiz_best_timed(text, integer, boolean) to anon, authenticated;
