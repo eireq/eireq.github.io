@@ -5,6 +5,16 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "go",
+        to: "/games/go",
+        text: "a bot to play against. pick opponent → bot and it takes white: it never fills its own eyes, takes stones you leave loose, and passes once the only moves left are its own eyes. it is weak on purpose, so a first game on 9×9 is winnable, and undo steps back over its reply as well as yours.",
+      },
+      {
+        label: "go",
+        to: "/games/go",
+        text: "scoring help. when you both pass, the groups that look dead come up crossed with a ?, and one line explains the count: black's stones plus its empty points, white's stones plus its empty points plus 7.5 komi. mark them in one tap, change any group yourself, or hide the help. the groups it points at are the ones walled in with at most one eye, so it stays quiet when the position is still open.",
+      },
+      {
         label: "flag quiz",
         to: "/games/flagquiz",
         text: "pick where in the world. europe, africa, asia, north america, south america, or oceania narrows whichever mode you chose, and the count next to each region says how many flags are left in it. countries, territories, subdivisions, and historical states are all placed on a map, so \"europe, territories\" is a real quiz now.",

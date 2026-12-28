@@ -51,6 +51,7 @@ export function createGame({ size = 9 } = {}) {
     passes: 0,
     phase: "play",
     dead: [],
+    suggested: [],
     last: null,
     winner: null,
     resigned: null,
@@ -79,7 +80,7 @@ export function fromDiagram(rows, turn = BLACK) {
   };
 }
 
-function neighbors(size, index) {
+export function neighbors(size, index) {
   const row = Math.floor(index / size);
   const col = index - row * size;
   const out = [];
@@ -124,6 +125,7 @@ function snapshot(game) {
     passes: game.passes,
     phase: game.phase,
     dead: game.dead.slice(),
+    suggested: game.suggested.slice(),
     last: game.last,
     winner: game.winner,
     resigned: game.resigned,
@@ -131,7 +133,36 @@ function snapshot(game) {
   };
 }
 
-function tryPlace(game, row, col) {
+// Empty areas, each with the colours of the stones around it.
+function emptyRegions(board, size) {
+  const at = new Int32Array(board.length).fill(-1);
+  const regions = [];
+  for (let start = 0; start < board.length; start += 1) {
+    if (board[start] || at[start] >= 0) continue;
+    const id = regions.length;
+    const points = [];
+    const colors = new Set();
+    const stack = [start];
+    at[start] = id;
+    while (stack.length) {
+      const index = stack.pop();
+      points.push(index);
+      for (const next of neighbors(size, index)) {
+        const value = board[next];
+        if (!value) {
+          if (at[next] < 0) {
+            at[next] = id;
+            stack.push(next);
+          }
+        } else colors.add(value);
+      }
+    }
+    regions.push({ id, points, colors });
+  }
+  return { regions, at };
+}
+
+function tryPlace(game, row, col, mover) {
   const { size, board } = game;
   if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || col < 0 || row >= size || col >= size) {
     return { ok: false, reason: "off" };
@@ -140,7 +171,7 @@ function tryPlace(game, row, col) {
   if (board[index]) return { ok: false, reason: "occupied" };
 
   const next = board.slice();
-  const color = game.turn;
+  const color = mover || game.turn;
   const foe = other(color);
   next[index] = color;
 
@@ -189,6 +220,7 @@ export function play(game, row, col) {
       passes: 0,
       phase: "play",
       dead: [],
+      suggested: [],
       last: { row, col },
       winner: null,
       resigned: null,
@@ -206,10 +238,19 @@ export function scorePosition(board, size, komi, dead) {
   let black = 0;
   let white = komi;
   const territory = new Array(board.length).fill(0);
+  let blackStones = 0;
+  let whiteStones = 0;
   for (let index = 0; index < stones.length; index += 1) {
-    if (stones[index] === BLACK) black += 1;
-    else if (stones[index] === WHITE) white += 1;
+    if (stones[index] === BLACK) {
+      black += 1;
+      blackStones += 1;
+    } else if (stones[index] === WHITE) {
+      white += 1;
+      whiteStones += 1;
+    }
   }
+  let blackTerritory = 0;
+  let whiteTerritory = 0;
 
   const visited = new Uint8Array(stones.length);
   for (let index = 0; index < stones.length; index += 1) {
@@ -235,12 +276,24 @@ export function scorePosition(board, size, komi, dead) {
     }
     if (touchBlack === touchWhite) continue;
     const owner = touchBlack ? BLACK : WHITE;
-    if (owner === BLACK) black += region.length;
-    else white += region.length;
+    if (owner === BLACK) {
+      black += region.length;
+      blackTerritory += region.length;
+    } else {
+      white += region.length;
+      whiteTerritory += region.length;
+    }
     for (const point of region) territory[point] = owner;
   }
 
-  return { black, white, komi, territory };
+  return {
+    black,
+    white,
+    komi,
+    territory,
+    stones: { black: blackStones, white: whiteStones },
+    area: { black: blackTerritory, white: whiteTerritory },
+  };
 }
 
 function withScore(game, dead) {
@@ -256,18 +309,163 @@ export function pass(game) {
     passes: game.passes + 1,
     last: { pass: true },
     dead: [],
+    suggested: [],
     score: null,
     winner: null,
     resigned: null,
   };
   if (next.passes < 2) return next;
-  return { ...next, phase: "mark", score: withScore(next, []) };
+  return beginMarking({ ...next, phase: "mark", score: withScore(next, []) });
 }
 
 export function undo(game) {
   if (!game.history.length) return game;
   const previous = game.history[game.history.length - 1];
   return { ...previous, history: game.history.slice(0, -1) };
+}
+
+// A point is an eye of `color` when every neighbour on the board is that colour.
+function eyePoint(board, size, index, color) {
+  for (const next of neighbors(size, index)) {
+    if (board[next] !== color) return false;
+  }
+  return true;
+}
+
+function rateMove(game, placed, row, col) {
+  const { size, board, turn: color } = game;
+  const foe = other(color);
+  const index = row * size + col;
+  const next = placed.board;
+  let value = placed.captured * 14;
+
+  const mine = groupAt(next, size, index);
+  value += Math.min(mine.libs.size, 5) * 3;
+  if (mine.libs.size === 1) value -= 8;
+
+  for (const near of neighbors(size, index)) {
+    if (board[near] === foe) {
+      const before = groupAt(board, size, near);
+      if (before.libs.size === 2) value += 3;
+    } else if (board[near] === color) {
+      const before = groupAt(board, size, near);
+      if (before.libs.size === 1) value += 9;
+      value += 1;
+    }
+  }
+
+  // Stay off the first line until the board is busy, and play near the action.
+  const line = Math.min(row, col, size - 1 - row, size - 1 - col) + 1;
+  if (line === 1) value -= 3;
+  else if (line >= 3 && line <= 4) value += 2;
+  return value;
+}
+
+// The bot never fills one of its own eyes, takes free stones when it sees them,
+// and passes once the only moves left are its own eyes. It is still weak: it
+// picks among the good-enough moves at random instead of always the best one.
+export function chooseBotMove(game, { level = "weak", random = Math.random } = {}) {
+  if (game.phase !== "play") return null;
+  const { size, board, turn } = game;
+  const options = [];
+  for (let row = 0; row < size; row += 1) {
+    for (let col = 0; col < size; col += 1) {
+      const index = row * size + col;
+      if (board[index]) continue;
+      const placed = tryPlace(game, row, col, turn);
+      if (!placed.ok) continue;
+      if (!placed.captured && eyePoint(board, size, index, turn)) continue;
+      options.push({
+        row,
+        col,
+        captured: placed.captured,
+        value: level === "random" ? 0 : rateMove(game, placed, row, col),
+      });
+    }
+  }
+  if (!options.length) return { pass: true };
+  if (level === "random") {
+    const pick = options[Math.floor(random() * options.length) % options.length];
+    return { row: pick.row, col: pick.col };
+  }
+
+  let best = -Infinity;
+  for (const option of options) if (option.value > best) best = option.value;
+  if (game.passes > 0 && best <= 2) return { pass: true };
+  const pool = options.filter((option) => option.value >= best - 5);
+  const pick = pool[Math.floor(random() * pool.length) % pool.length];
+  return { row: pick.row, col: pick.col };
+}
+
+// Beginner help, kept deliberately cautious. A chain is suggested dead when it
+// is walled in by the opponent (every empty point it touches also touches enemy
+// stones), has at most one small eye, and is smaller than the enemy chain holding
+// it. Two eyes, one big eye, or being the larger group all keep it alive, so the
+// help only speaks up about shapes that really are dead.
+function deadOnBoard(board, size) {
+  const seen = new Uint8Array(board.length);
+  const found = [];
+  const { regions, at } = emptyRegions(board, size);
+  const area = new Map(regions.map((region) => [region.id, region]));
+
+  for (let start = 0; start < board.length; start += 1) {
+    const color = board[start];
+    if (!color || seen[start]) continue;
+    const { stones, libs } = groupAt(board, size, start);
+    for (const stone of stones) seen[stone] = 1;
+
+    const eyes = new Set();
+    const enemies = new Set();
+    let walled = true;
+    for (const stone of stones) {
+      for (const near of neighbors(size, stone)) {
+        if (board[near] && board[near] !== color) enemies.add(near);
+      }
+    }
+    for (const lib of libs) {
+      const region = area.get(at[lib]);
+      if (!region) continue;
+      const others = new Set(region.colors);
+      others.delete(color);
+      if (!others.size) eyes.add(region.id);
+      else if (region.points.length > 6) walled = false;
+    }
+    if (!enemies.size || !walled || eyes.size >= 2) continue;
+    let biggest = 0;
+    for (const id of eyes) biggest = Math.max(biggest, area.get(id).points.length);
+    if (biggest >= 5) continue;
+
+    // Only call a chain dead when an enemy chain beside it is strictly larger, so
+    // a large surrounding wall is never reported as the dead one, and two equal
+    // chains in a shared open area are left to the players.
+    let holds = false;
+    for (const stone of enemies) {
+      if (groupAt(board, size, stone).stones.length > stones.length) {
+        holds = true;
+        break;
+      }
+    }
+    if (!holds) continue;
+    found.push(...stones);
+  }
+  return found;
+}
+
+export function suggestDead(game) {
+  const { size } = game;
+  const board = game.board.slice();
+  const dead = new Set();
+  for (let round = 0; round < 3; round += 1) {
+    let added = false;
+    for (const index of deadOnBoard(board, size)) {
+      if (dead.has(index)) continue;
+      dead.add(index);
+      board[index] = 0;
+      added = true;
+    }
+    if (!added) break;
+  }
+  return [...dead].sort((a, b) => a - b);
 }
 
 export function resign(game, color) {
@@ -294,7 +492,36 @@ export function toggleDead(game, row, col) {
     else dead.add(stone);
   }
   const list = [...dead];
-  return { ...game, dead: list, score: withScore(game, dead) };
+  const suggested = game.suggested.filter((stone) => !stones.includes(stone));
+  return { ...game, dead: list, suggested, score: withScore(game, dead) };
+}
+
+// Begin the marking step with the beginner help: the chains that look dead are
+// listed as suggestions but are not marked, so the score on screen is always the
+// players' own count until they accept the help.
+export function beginMarking(game) {
+  if (game.phase !== "mark") return game;
+  const suggested = suggestDead(game);
+  const dead = game.dead.filter((index) => !suggested.includes(index));
+  return { ...game, dead, suggested, score: withScore(game, dead) };
+}
+
+// The suggestion is not a mark, so the count on screen stays the players' own
+// until they ask for the help.
+export function applySuggestion(game) {
+  if (game.phase !== "mark" || !game.suggested.length) return game;
+  const dead = new Set(game.dead);
+  for (const index of game.suggested) dead.add(index);
+  return { ...game, dead: [...dead].sort((a, b) => a - b), score: withScore(game, dead) };
+}
+
+// Dropping the help removes the suggested marks again, leaving any the players
+// made themselves.
+export function clearSuggestion(game) {
+  if (game.phase !== "mark" || !game.suggested.length) return game;
+  const dead = new Set(game.dead);
+  for (const index of game.suggested) dead.delete(index);
+  return { ...game, dead: [...dead].sort((a, b) => a - b), suggested: [], score: withScore(game, dead) };
 }
 
 export function acceptScore(game) {
@@ -318,6 +545,7 @@ export function resume(game) {
     phase: "play",
     passes: 0,
     dead: [],
+    suggested: [],
     score: null,
   };
 }

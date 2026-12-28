@@ -20,6 +20,7 @@ const PAGES = new Set([
   "/games/connect/rules",
   "/games/daily",
   "/games/flagquiz",
+  "/games/go",
   "/compare",
   "/saves",
   "/pumpernickel",

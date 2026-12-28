@@ -116,7 +116,7 @@ Star and *Star score instead of connecting, and both are finished games now. Sta
 
 ### go
 
-baduk on 9×9, 13×13, or 19×19. click a crossing, use the arrows and enter, or type a point like `d4`. chinese rules, area scoring, 7.5 komi, positional superko. pass twice, click the dead groups, accept.
+baduk on 9×9, 13×13, or 19×19. click a crossing, use the arrows and enter, or type a point like `d4`. chinese rules, area scoring, 7.5 komi, positional superko. play a friend on one screen or take on a weak bot that never fills its own eyes. pass twice, and the scoring step suggests which groups look dead (crossed out with a `?`) and spells the count out as stones + empty points + komi. accept the suggestion, tap groups yourself, or drop the help.
 
 ### hex chess
 

@@ -29,12 +29,32 @@
           </div>
         </div>
 
+        <div class="group">
+          <span>{{ t("go.opponent") }}</span>
+          <div class="choice" role="group" :aria-label="t('go.opponent')">
+            <button
+              type="button"
+              :aria-pressed="opponent === 'human'"
+              @click="setOpponent('human')"
+            >
+              {{ t("play.twoPlayers") }}
+            </button>
+            <button
+              type="button"
+              :aria-pressed="opponent === 'bot'"
+              @click="setOpponent('bot')"
+            >
+              {{ t("play.bot") }}
+            </button>
+          </div>
+        </div>
+
         <div class="choice actions">
           <button type="button" :class="{ solid: game.phase !== 'mark' }" @click="start()">
             {{ t("play.newGame") }}
           </button>
           <button type="button" :disabled="!game.history.length" @click="onUndo">{{ t("play.undo") }}</button>
-          <button type="button" :disabled="game.phase !== 'play'" @click="onPass">{{ t("play.pass") }}</button>
+          <button type="button" :disabled="game.phase !== 'play' || botBusy" @click="onPass">{{ t("play.pass") }}</button>
           <button v-if="game.phase === 'play'" type="button" @click="onResign">
             {{ resignArmed ? t("play.yesResign") : t("play.resign") }}
           </button>
@@ -65,6 +85,19 @@
         <span><i class="stone-dot black" aria-hidden="true" /> {{ formatPoints(game.score.black) }}</span>
         <span><i class="stone-dot white" aria-hidden="true" /> {{ formatPoints(game.score.white) }}</span>
         <span class="komi">{{ t("go.whiteIncludes") }} {{ formatPoints(game.komi) }} {{ t("go.komi") }}</span>
+      </div>
+
+      <p v-if="game.score && !game.resigned && scoreLine" class="count">{{ scoreLine }}</p>
+
+      <div v-if="game.phase === 'mark' && !helpHidden" class="help">
+        <p class="help-title">{{ t("go.helpTitle") }}</p>
+        <p class="help-text">{{ game.suggested.length ? t("go.helpDead") : t("go.helpNone") }}</p>
+        <div class="choice">
+          <button v-if="game.suggested.length" type="button" @click="onApplySuggestion">
+            {{ t("go.helpApply") }}
+          </button>
+          <button type="button" @click="onHideHelp">{{ t("go.helpClear") }}</button>
+        </div>
       </div>
 
       <div class="frame">
@@ -129,7 +162,7 @@
           <g v-for="stone in stones" :key="stone.index" pointer-events="none">
             <circle
               class="stone"
-              :class="[stone.color, { dead: stone.dead, fresh: stone.last && !stone.dead }]"
+              :class="[stone.color, { dead: stone.dead, suggested: stone.suggested, fresh: stone.last && !stone.dead }]"
               :cx="stone.col + 1"
               :cy="stone.row + 1"
               r="0.475"
@@ -152,6 +185,15 @@
               font-size="0.7"
             >
               ×
+            </text>
+            <text
+              v-else-if="stone.suggested"
+              class="suggest-x"
+              :x="stone.col + 1"
+              :y="stone.row + 1"
+              font-size="0.6"
+            >
+              ?
             </text>
           </g>
 
@@ -203,7 +245,10 @@ import {
   SIZES,
   WHITE,
   acceptScore,
+  applySuggestion,
   canPlay,
+  chooseBotMove,
+  clearSuggestion,
   columnLabel,
   createGame,
   pass,
@@ -221,11 +266,16 @@ const folded = ref(true);
 const shell = ref(null);
 const full = useFullscreen(shell);
 const game = ref(createGame());
+const opponent = ref("human");
+const thinking = ref(false);
 const hover = ref(null);
 const note = ref("");
 const resignArmed = ref(false);
 const boardEl = ref(null);
 const typedPoint = ref("");
+const helpHidden = ref(false);
+let botTimer = 0;
+let botToken = 0;
 
 const swatch = computed(() => {
   const current = game.value;
@@ -266,12 +316,25 @@ const statusText = computed(() => {
   }
   const where = placeName.value ? ` · ${placeName.value}` : "";
   const passed = current.passes === 1 ? `. ${t("go.opponentPassed")}` : "";
+  if (thinking.value) return `${t("play.bot")} ${t("play.thinking")}`;
   return `${sideName(current.turn)} ${t("play.toPlay")}${where}${passed}`;
+});
+
+// One sentence that shows where the score comes from, so the numbers are not a
+// mystery on the first game.
+const scoreLine = computed(() => {
+  const score = game.value.score;
+  if (!score) return "";
+  const num = (value) => formatPoints(value);
+  const black = `${t("play.black")}: ${num(score.stones.black)} ${t("go.stones")} + ${num(score.area.black)} ${t("go.emptyPoints")} = ${num(score.black)}`;
+  const white = `${t("play.white")}: ${num(score.stones.white)} ${t("go.stones")} + ${num(score.area.white)} ${t("go.emptyPoints")} + ${num(score.komi)} ${t("go.komi")} = ${num(score.white)}`;
+  return `${black}. ${white}.`;
 });
 
 const stones = computed(() => {
   const current = game.value;
   const dead = new Set(current.dead);
+  const suggested = new Set(current.suggested);
   const last = current.last;
   const list = [];
   for (let index = 0; index < current.board.length; index += 1) {
@@ -285,6 +348,7 @@ const stones = computed(() => {
       col,
       color,
       dead: dead.has(index),
+      suggested: suggested.has(index) && !dead.has(index),
       last: !!(last && last.row === row && last.col === col),
     });
   }
@@ -337,8 +401,13 @@ const ghost = computed(() => {
   const point = hover.value;
   const current = game.value;
   if (!point || current.phase !== "play") return null;
+  if (opponent.value === "bot" && (current.turn !== BLACK || thinking.value)) return null;
   return canPlay(current, point.row, point.col) ? point : null;
 });
+
+const botBusy = computed(
+  () => opponent.value === "bot" && (thinking.value || game.value.turn !== BLACK),
+);
 
 function formatPoints(value) {
   const rounded = Math.round(value * 10) / 10;
@@ -350,14 +419,58 @@ function clearPrompt() {
   resignArmed.value = false;
 }
 
+function stopBot() {
+  botToken += 1;
+  window.clearTimeout(botTimer);
+  botTimer = 0;
+  thinking.value = false;
+}
+
+// The bot sits on white, so it only moves when it is white's turn and the game
+// is still being played. The token guards against a move landing after the
+// player has undone or started over.
+function queueBot() {
+  stopBot();
+  const current = game.value;
+  if (opponent.value !== "bot" || current.phase !== "play" || current.turn !== WHITE) return;
+  const token = botToken;
+  thinking.value = true;
+  botTimer = window.setTimeout(() => {
+    if (token !== botToken) return;
+    const live = game.value;
+    if (live.phase !== "play" || live.turn !== WHITE) {
+      thinking.value = false;
+      return;
+    }
+    const move = chooseBotMove(live);
+    thinking.value = false;
+    if (!move || move.pass) {
+      game.value = pass(live);
+      return;
+    }
+    const result = play(live, move.row, move.col);
+    if (result.ok) game.value = result.game;
+    else game.value = pass(live);
+  }, 260);
+}
+
 function start(size = game.value.size) {
+  stopBot();
   game.value = createGame({ size });
   hover.value = null;
+  helpHidden.value = false;
   clearPrompt();
+  queueBot();
 }
 
 function setSize(size) {
   if (size !== game.value.size) start(size);
+}
+
+function setOpponent(kind) {
+  if (kind === opponent.value) return;
+  opponent.value = kind;
+  start();
 }
 
 function pointAt(event) {
@@ -382,6 +495,7 @@ function onPoint(point) {
     return;
   }
   if (current.phase !== "play") return;
+  if (opponent.value === "bot" && (current.turn !== BLACK || thinking.value)) return;
   const result = play(current, point.row, point.col);
   if (!result.ok) {
     note.value = result.reason ? t(`go.notes.${result.reason}`) : "";
@@ -390,6 +504,7 @@ function onPoint(point) {
   }
   clearPrompt();
   game.value = result.game;
+  queueBot();
 }
 
 function onBoardClick(event) {
@@ -467,17 +582,26 @@ function onKey(event) {
 }
 
 function onPass() {
+  if (opponent.value === "bot" && (game.value.turn !== BLACK || thinking.value)) return;
   const next = pass(game.value);
   if (next === game.value) return;
   clearPrompt();
   game.value = next;
+  queueBot();
 }
 
 function onUndo() {
+  stopBot();
   const next = undo(game.value);
   if (next === game.value) return;
   clearPrompt();
   game.value = next;
+  // In a game against the bot, undo steps back over its reply as well, so the
+  // player always gets their own move back.
+  if (opponent.value === "bot" && next.turn !== BLACK && next.phase === "play") {
+    const again = undo(next);
+    if (again !== next) game.value = again;
+  }
 }
 
 function onResign() {
@@ -486,6 +610,7 @@ function onResign() {
     resignArmed.value = true;
     return;
   }
+  stopBot();
   game.value = resign(game.value, game.value.turn);
   clearPrompt();
 }
@@ -497,12 +622,28 @@ function onAccept() {
   game.value = next;
 }
 
+function onApplySuggestion() {
+  const next = applySuggestion(game.value);
+  if (next === game.value) return;
+  game.value = next;
+}
+
+function onHideHelp() {
+  helpHidden.value = true;
+  const next = clearSuggestion(game.value);
+  if (next !== game.value) game.value = next;
+}
+
 function onResume() {
   const next = resume(game.value);
   if (next === game.value) return;
   clearPrompt();
+  helpHidden.value = false;
   game.value = next;
+  queueBot();
 }
+
+onUnmounted(stopBot);
 </script>
 
 <style scoped>
@@ -732,6 +873,40 @@ h1 {
   font-size: 14px;
 }
 
+.count {
+  max-width: 68ch;
+  margin: -6px 0 14px;
+  color: #999;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.help {
+  display: grid;
+  gap: 8px;
+  max-width: 68ch;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #333;
+  border-left: 3px solid #e2b33a;
+  background: #0b0b0b;
+}
+
+.help-title {
+  margin: 0;
+  color: #e2b33a;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.help-text {
+  margin: 0;
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .frame {
   width: min(100%, 720px);
   padding: 8px;
@@ -779,6 +954,19 @@ h1 {
 .stone.dead {
   opacity: 0.38;
   filter: none;
+}
+
+.stone.suggested {
+  opacity: 0.72;
+}
+
+.suggest-x {
+  fill: #e2b33a;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
 }
 
 .stone.fresh {

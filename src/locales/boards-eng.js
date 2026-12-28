@@ -318,7 +318,7 @@ export const boardsEng = {
   },
   go: {
     title: "go",
-    intro: "baduk. two players, one screen. click a crossing to play.",
+    intro: "baduk. a friend on one screen, or the bot. click a crossing to play.",
     board: "go board",
     boardSize: "board size",
     whiteIncludes: "white includes",
@@ -328,6 +328,16 @@ export const boardsEng = {
     bothPassed: "both passed.",
     markDead: "click a group to mark it dead.",
     opponentPassed: "opponent passed",
+    opponent: "opponent",
+    youPlay: "you play",
+    helpTitle: "scoring help",
+    helpDead:
+      "the groups with a ? have no way to make two eyes, so they look dead. mark them, or tap a group to decide yourself.",
+    helpNone: "no group looks clearly dead. tap a group if you count it dead.",
+    helpApply: "mark those",
+    helpClear: "hide help",
+    stones: "stones",
+    emptyPoints: "empty points",
     blurb:
       "neighbors of the same color share liberties, the empty points beside a group. no liberties, and the group comes off. suicide is illegal, and a move can't restore an earlier board. pass twice, click groups you both count as dead, then score stones plus empty points. white gets 7.5 komi. arrows and enter work on the board, and a coordinate such as d4 plays that point.",
     notes: {

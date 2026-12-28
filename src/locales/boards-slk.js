@@ -318,7 +318,7 @@ export const boardsSlk = {
   },
   go: {
     title: "go",
-    intro: "baduk. dvaja hráči, jedna obrazovka. klikni na križovatku.",
+    intro: "baduk. kamarát na jednej obrazovke alebo bot. klikni na križovatku.",
     board: "doska go",
     boardSize: "veľkosť dosky",
     whiteIncludes: "biely už má",
@@ -328,6 +328,16 @@ export const boardsSlk = {
     bothPassed: "obaja pasovali.",
     markDead: "klikni skupinu a označ ju za mŕtvu.",
     opponentPassed: "súper pasoval",
+    opponent: "súper",
+    youPlay: "hráš",
+    helpTitle: "pomoc s počítaním",
+    helpDead:
+      "skupiny s otáznikom si nevedia spraviť dva oči, preto vyzerajú mŕtve. označ ich, alebo klikni skupinu a rozhodni sám.",
+    helpNone: "žiadna skupina nevyzerá jasne mŕtva. klikni skupinu, ak ju za mŕtvu počítaš.",
+    helpApply: "označ tieto",
+    helpClear: "skryť pomoc",
+    stones: "kamene",
+    emptyPoints: "prázdne body",
     blurb:
       "susedia tej istej farby zdieľajú dychy, prázdne body vedľa skupiny. žiadny dych a skupina ide preč. samovražda je zakázaná a ťah nesmie vrátiť staršiu pozíciu. dvakrát pas, klikni skupiny, ktoré obaja počítate za mŕtve, potom sa počítajú kamene plus prázdne body. biely dostane 7,5 komi. šípky a enter platia na doske a súradnica ako d4 zahrá ten bod.",
     notes: {

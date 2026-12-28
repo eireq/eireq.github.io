@@ -318,7 +318,7 @@ export const boardsDeu = {
   },
   go: {
     title: "go",
-    intro: "baduk. zwei spieler, ein bildschirm. klick eine kreuzung.",
+    intro: "baduk. ein freund an einem bildschirm oder der bot. klick eine kreuzung.",
     board: "go-brett",
     boardSize: "brettgröße",
     whiteIncludes: "weiß enthält",
@@ -328,6 +328,16 @@ export const boardsDeu = {
     bothPassed: "beide haben gepasst.",
     markDead: "klick eine gruppe, um sie als tot zu markieren.",
     opponentPassed: "gegner hat gepasst",
+    opponent: "gegner",
+    youPlay: "du spielst",
+    helpTitle: "hilfe beim werten",
+    helpDead:
+      "die gruppen mit einem ? können keine zwei augen bilden, sehen also tot aus. markiere sie, oder klick eine gruppe, um selbst zu entscheiden.",
+    helpNone: "keine gruppe sieht klar tot aus. klick eine gruppe, wenn du sie als tot zählst.",
+    helpApply: "diese markieren",
+    helpClear: "hilfe ausblenden",
+    stones: "steine",
+    emptyPoints: "leere punkte",
     blurb:
       "nachbarn derselben farbe teilen freiheiten, die leeren punkte neben einer gruppe. keine freiheit, und die gruppe kommt vom brett. selbstmord ist verboten, und ein zug darf keine frühere stellung wiederherstellen. zweimal passen, gruppen anklicken, die ihr beide als tot zählt, dann steine plus leere punkte werten. weiß bekommt 7,5 komi. pfeile und enter gelten auf dem brett, eine koordinate wie d4 spielt den punkt.",
     notes: {
