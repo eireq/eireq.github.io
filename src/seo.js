@@ -310,8 +310,9 @@ export const pages = [
   {
     path: "/flagdb/weeks",
     title: "flag of the week — eire",
-    description: "Every flag of the week on eire's site, with a short write-up for each.",
-    fallback: `<h1>flag of the week</h1><p>every flag that shows up on the home page, with what i think of it.</p>`,
+    description:
+      "The flag of the week archive: one written-up flag per week, newest first, each with a compare link against the week before.",
+    fallback: `<h1>flag of the week</h1><p>the archive. one written-up flag per week, newest first, with a link to compare it against the week before.</p>`,
   },
   {
     path: "/flagdb",

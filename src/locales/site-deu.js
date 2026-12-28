@@ -37,6 +37,18 @@ export const siteDeu = {
     ariaCollections: "Flaggensammlungen",
     ariaSubdivisions: "Subdivision-Länder",
     ariaPages: "Flaggenlisten-Seiten",
+    weeksTitle: "Flagge der Woche",
+    weeksIntro:
+      "das Archiv. jede Woche eine ausführlich beschriebene Flagge, die neueste zuerst — was sie ist und warum sie die Woche bekommen hat.",
+    weeksBack: "Flaggendatenbank",
+    weeksThisWeek: "diese Woche",
+    weeksArchive: "das Archiv",
+    weeksArchiveNote:
+      "die Wochen wechseln der Reihe nach durch die beschriebenen Flaggen, damit jede erst wieder kommt, wenn alle dran waren.",
+    weeksEmpty: "keine Flaggen geladen, also gibt es noch kein Archiv.",
+    weeksOpenFlag: "Flagge öffnen",
+    weeksCompare: "mit letzter Woche vergleichen",
+    weeksCompareOne: "eine Flagge damit vergleichen",
   },
   flagDetail: {
     loading: "Flaggeneintrag wird geladen…",

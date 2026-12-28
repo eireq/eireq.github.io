@@ -33,7 +33,7 @@ it's a vue 3 app built with vite. github pages deploys it from the `zapadoslavia
 | `/lingo` | name 500 basic words and translate with them |
 | `/dum` | learn dum languag, lesson by lesson |
 | `/flagdb` | flag database |
-| `/flagdb/weeks` | every flag of the week, with the little write-ups |
+| `/flagdb/weeks` | the flag of the week archive: every week, its write-up, and a compare link |
 | `/flagdb/detail/:flagId` | one flag: colors, dates, wikipedia, similar flags |
 | `/compare` | two flags side by side with a similarity score. takes `?a=` and `?b=` |
 | `/tiers` | country tier list, S to F |
@@ -54,7 +54,7 @@ everything flag-related reads `src/flags/master_flags.json`: 1,755 records of co
 
 - **flag pages** pull the colors out of the svg, show dates, ratio, and designer when the record has them, grab a wikipedia summary, and list similar flags. click a color to find it in the database.
 - **daily flag** is one country per utc day, six guesses. the streak lives in your browser, and missing a day puts it back to 0. you can copy the result as text or as a little image.
-- **flag of the week** comes from a short list i wrote (or the country pool if that runs out). it's on the home page, and the old ones are on `/flagdb/weeks`.
+- **flag of the week** comes from a short list i wrote (or the country pool if that runs out). the list rotates one flag per iso week, so no flag repeats until every write-up has had a turn. it's on the home page, and `/flagdb/weeks` is the archive: this week's flag large, then every past week with its dates, a longer "why this one" write-up, and a button that opens `/compare` with that week and the week before already filled in.
 - **flag quiz** has countries, territories, historical, subdivisions, organizations, and all flags. pick a length, type names, see what you missed. `USA` and `UK` count. on top of the modes there are region filters (europe, africa, asia, north america, south america, oceania) and a timer, and a run can skip the flags you already got right this week (saved as `eireFlagQuizSeen`, one week at a time). a timed run keeps its own leaderboard so it never mixes with a relaxed one. scores go to a supabase leaderboard per mode and board (most correct, then percentage, one best run per name). opening devtools mid-run voids the run, nice try. "challenge a friend" copies a link with the same mode, region, length, and timer. your name is shared with lane runner and saved as `eirePlayerName`.
 - **random country** uses the same pools.
 

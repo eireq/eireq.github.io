@@ -37,6 +37,18 @@ export const siteRus = {
     ariaCollections: "коллекции флагов",
     ariaSubdivisions: "страны с субъектами",
     ariaPages: "страницы списка флагов",
+    weeksTitle: "флаг недели",
+    weeksIntro:
+      "архив. каждую неделю один флаг с заметкой, новые сверху — что это и почему он выбран.",
+    weeksBack: "база флагов",
+    weeksThisWeek: "эта неделя",
+    weeksArchive: "архив",
+    weeksArchiveNote:
+      "недели идут по кругу через флаги с заметками, так что флаг возвращается только после остальных.",
+    weeksEmpty: "флаги не загрузились, поэтому архива пока нет.",
+    weeksOpenFlag: "открыть флаг",
+    weeksCompare: "сравнить с прошлой неделей",
+    weeksCompareOne: "сравнить с ним другой флаг",
   },
   flagDetail: {
     loading: "загрузка записи о флаге…",

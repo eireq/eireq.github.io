@@ -679,8 +679,17 @@ export const siteSlk = {
     hasDesigner: "Má autora",
     clearColor: "Zrušiť farbu",
     weeksTitle: "Vlajka týždňa",
-    weeksIntro: "Redakčný výber za vlajkou týždňa na domovskej stránke.",
+    weeksIntro:
+      "archív. každý týždeň jedna vlajka s dlhším textom, najnovšia hore — čo to je a prečo dostala týždeň.",
     weeksBack: "Databáza vlajok",
+    weeksThisWeek: "tento týždeň",
+    weeksArchive: "archív",
+    weeksArchiveNote:
+      "týždne sa striedajú cez vlajky s textom po poradí, takže vlajka sa vráti až po ostatných.",
+    weeksEmpty: "vlajky sa nenačítali, takže archív zatiaľ nie je.",
+    weeksOpenFlag: "otvoriť vlajku",
+    weeksCompare: "porovnať s minulým týždňom",
+    weeksCompareOne: "porovnať s ňou inú vlajku",
   },
   flagDetail: {
     loading: "načítavam záznam vlajky…",

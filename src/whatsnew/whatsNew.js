@@ -5,6 +5,11 @@ export const whatsNew = [
     date: "2026-12-28",
     items: [
       {
+        label: "flag of the week",
+        to: "/flagdb/weeks",
+        text: "the archive looks like an archive now. this week's flag is large at the top, and every past week gets its own entry with the dates it ran, a longer write-up on why it got the week, and a compare button that opens the comparison page with that week and the week before already filled in.",
+      },
+      {
         label: "go",
         to: "/games/go",
         text: "a bot to play against. pick opponent → bot and it takes white: it never fills its own eyes, takes stones you leave loose, and passes once the only moves left are its own eyes. it is weak on purpose, so a first game on 9×9 is winnable, and undo steps back over its reply as well as yours.",

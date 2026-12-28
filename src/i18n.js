@@ -865,8 +865,17 @@ export const messages = {
       hasDesigner: "has a known designer",
       clearColor: "clear color",
       weeksTitle: "flag of the week",
-      weeksIntro: "every flag that can show up as flag of the week on the home page, plus why.",
+      weeksIntro:
+        "the archive. one written-up flag per week, newest first — what it is, and why it got the week.",
       weeksBack: "flag database",
+      weeksThisWeek: "this week",
+      weeksArchive: "the archive",
+      weeksArchiveNote:
+        "each week rotates through the written-up flags in turn, so a flag comes back around before it repeats.",
+      weeksEmpty: "no flags could be loaded, so there is no archive to show yet.",
+      weeksOpenFlag: "open the flag",
+      weeksCompare: "compare with last week",
+      weeksCompareOne: "compare a flag against it",
     },
     flagDetail: {
       loading: "loading flag record…",
