@@ -1,6 +1,6 @@
 # Issue priorities
 
-A proposed ordering of the 29 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 30 open; the difference is the one listed under "Not in the queue". The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 29 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 31 open; the difference is #49, claimed with no code yet, and #75, done in the tree and still open on GitHub. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
 Ranked 2026-12-28 14:20. Items are ordered within each tier; the first line of P1 is next.
 
@@ -25,6 +25,7 @@ Done and closed:
 - **#78** eirchess: player panels with clocks and captured pieces — `4b942c6`. `panels.js` reads each side's haul off the move list (so a promotion is not mistaken for a capture and a review rewinds the material), `PlayerPlate.vue` draws one plate and is used twice, and the plates show presence, check and the active clock. Portrait gets a compact two-plate strip above the board with no board-height cost; sideways the strip is dropped and the lead moves into the bar. Tests in `tests/eirchess/panels.test.js` and `tests/eirchess/mobile.test.js`.
 - **#80** eirchess increment and richer time controls — `d83eff0`. Controls are now a base plus an increment (`5|2`, `15|10`) with a custom option, `MAX_INCREMENT` caps it, and the clock arithmetic moved into `src/eirchess/clock.js` so it is tested apart from the view (`tests/eirchess/clock.test.js`). The room protocol carries the increment, so a reconnecting game keeps the control it was played at.
 - **#60** tier list short share links — `92fe44f`. `src/flags/tierLinks.js` publishes a list to a `tier_lists` table and hands back `/tiers/s/<code>`; the hash and PNG paths stay as fallbacks. Tests in `tests/flags/tierLinks.test.js`.
+- **#75** kerf offline score queue — `808a06f`. A finished run is written to localStorage before it is sent, so a reload, a closed tab, or a restart keeps it; `src/run/pendingScores.js` holds the queue and its week-long age limit and `src/run/scoreSync.js` flushes it oldest first, marking a refusal that cannot change as rejected rather than retrying forever. The result screen says on the board, still waiting, or refused. Resends carry the entry id as `run_scores.client_id` behind a partial unique index in `src/run/supabase.sql`, so a lost response cannot become a second row. Tests in `tests/run/pendingScores.test.js` and `tests/run/scoreSync.test.js`, and 23 browser checks over the real page.
 
 ## Claimed, no code yet
 
