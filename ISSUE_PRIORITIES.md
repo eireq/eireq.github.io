@@ -4,8 +4,7 @@ A proposed ordering of the 44 open issues, based on user impact, finishing exist
 
 ## P1 — Prioritize next
 
-1. [#52 — connect: finish star and *star, and put the rules somewhere permanent](https://github.com/eireq/eireq.github.io/issues/52) — Complete existing playable modes and explain them clearly.
-3. [#81 — eirchess: polished post-game result panel](https://github.com/eireq/eireq.github.io/issues/81) — Improve a key end-to-end game moment.
+2. [#81 — eirchess: polished post-game result panel](https://github.com/eireq/eireq.github.io/issues/81) — Improve a key end-to-end game moment.
 4. [#82 — eirchess: local game history and replay library](https://github.com/eireq/eireq.github.io/issues/82) — Preserve completed games and make them reviewable.
 5. [#63 — flag quiz: region filters, a timer, and skip flags you've already seen](https://github.com/eireq/eireq.github.io/issues/63) — Add high-impact controls to an existing game.
 6. [#51 — go: a weak bot and beginner scoring help](https://github.com/eireq/eireq.github.io/issues/51) — Make the existing game accessible to solo and new players.
