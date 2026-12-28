@@ -342,6 +342,13 @@ export const siteKgn = {
     copied: "De'wI' ghItlhlu'ta'",
     copyFail:
       "De'wI' ghItlhlaHbe'. 'emDaq yIwIv.",
+    linking: "De'wI' tIq chenmoHlu'…",
+    copyHint: "tetlh poSpa'Daq yIlan. De'wI' ghajbogh vay' tetlhvam legh.",
+    copiedLong: "De'wI' tIq ghItlhlu'ta'. browservam tIqHom toblaHbe'.",
+    linkOpened: "tetlh 'elmoHlu'ta'",
+    linkMissing: "De'wI'vetlh tu'lu'be'.",
+    linkFail: "De'wI' poSlaHbe'lu'. browservam tetlh QaptaH.",
+    linkBad: "tier tetlh De'wI' 'oHbe'.",
     download: "jan yISuq",
     rendering: "jan chenmoHlu'…",
     downloaded: "jan pollu'ta'",

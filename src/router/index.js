@@ -155,6 +155,14 @@ const router = createRouter({
       meta: { title: "country tier list - eire" },
     },
     {
+      // a short link is the same page, it just opens with a code to fetch
+      path: "/tiers/s/:code",
+      name: "tier-list-short",
+      component: () => import("../flags/TierListView.vue"),
+      props: true,
+      meta: { title: "country tier list - eire" },
+    },
+    {
       path: "/politics",
       redirect: "/misc",
     },
@@ -333,6 +341,9 @@ const router = createRouter({
 router.afterEach((to) => {
   const seo = seoForPath(to.path);
   const flagDetail = to.path.startsWith("/flagdb/detail/");
+  // a tier list link is one person's list, so it points search engines at the
+  // plain page instead of at itself
+  const tierLink = to.path.startsWith("/tiers/s/");
 
   if (seo) document.title = seo.title;
   else if (!flagDetail) document.title = to.meta.title || "eire (eireq)";
@@ -353,7 +364,7 @@ router.afterEach((to) => {
     canonical.setAttribute("rel", "canonical");
     document.head.appendChild(canonical);
   }
-  canonical.setAttribute("href", pageUrl(to.path));
+  canonical.setAttribute("href", pageUrl(tierLink ? "/tiers" : to.path));
 });
 
 // after a deploy, a tab that was already open asks for old chunk files that

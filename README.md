@@ -156,7 +156,7 @@ the two browsers talk over a public MQTT broker in `src/eirchess/mqtt.js` — th
 
 ## tier list
 
-`/tiers`. drag country flags from S to F (or tap a flag, then a row). it stays in your browser. you can share a link, download it as a PNG, and import that PNG later to get the list back.
+`/tiers`. drag country flags from S to F (or tap a flag, then a row). it stays in your browser. copy link saves the list once in supabase (`src/flags/supabase.sql`, table `tier_lists`) and copies a short link like `/tiers/s/abcd2345`; the plain `#t.` hash and the PNG download plus import stay as offline fallbacks.
 
 ## lingo
 

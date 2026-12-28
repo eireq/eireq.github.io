@@ -7,6 +7,7 @@
 
     <p v-if="loadError" class="status">{{ t("tiers.loadError") }}</p>
     <p v-else-if="!ready" class="status">{{ t("tiers.loading") }}</p>
+    <p v-if="linkError" class="status">{{ linkError }}</p>
 
     <template v-else>
       <div class="toolbar">
@@ -27,7 +28,9 @@
           <button type="button" :disabled="!past.length" @click="undo">
             {{ t("tiers.undo") }}
           </button>
-          <button type="button" @click="copyLink">{{ t("tiers.copy") }}</button>
+          <button type="button" :disabled="linking" @click="copyLink">
+            {{ linking ? t("tiers.linking") : t("tiers.copy") }}
+          </button>
           <button type="button" :disabled="rendering" @click="downloadImage">
             {{ rendering ? t("tiers.rendering") : t("tiers.download") }}
           </button>
@@ -61,6 +64,7 @@
         :value="shareUrl"
         @focus="selectShareUrl"
       />
+      <p v-if="shareUrl" class="share-hint">{{ shareHint }}</p>
 
       <div v-if="pendingShare" class="notice">
         <p>{{ t("tiers.shared") }}</p>
@@ -312,6 +316,7 @@ import {
   addTierPngMetadata,
   countryInitials,
   defaultTiers,
+  encodeTierShare,
   labelInk,
   loadCountryRecords,
   readTierPngMetadata,
@@ -323,7 +328,21 @@ import {
   tierStatesEqual,
   writeTierStorage,
 } from "./tierList.js";
+import {
+  longTierUrl,
+  loadTierLink,
+  normalizeTierCode,
+  publishTierLink,
+  readTierLinkCode,
+  shortTierUrl,
+  writeTierLinkCode,
+} from "./tierLinks.js";
 import { useI18n } from "../i18n.js";
+
+// /tiers/s/<code> is the same page, opened with a list code instead of a hash
+const props = defineProps({
+  code: { type: String, default: "" },
+});
 
 const { t } = useI18n();
 
@@ -341,6 +360,9 @@ const ghost = ref(null);
 const past = ref([]);
 const message = ref("");
 const shareUrl = ref("");
+const shareHint = ref("");
+const linkError = ref("");
+const linking = ref(false);
 const pendingShare = ref(null);
 const confirm = ref(null);
 const rendering = ref(false);
@@ -378,6 +400,9 @@ let editBaseline = "";
 let editPushed = false;
 let persistTimer = 0;
 let flashTimer = 0;
+let lastLink = { code: "", payload: "" };
+let pendingCode = "";
+let hadSaved = false;
 let removeDragListeners = () => {};
 
 onMounted(async () => {
@@ -392,6 +417,7 @@ onMounted(async () => {
   countries.value = records;
   const saved = readTierStorage();
   const savedClean = saved ? sanitizeTierState(saved, validIds.value) : null;
+  hadSaved = Boolean(savedClean);
   const shared = readShareHash(window.location.hash);
   const sharedClean = shared ? sanitizeTierState(shared, validIds.value) : null;
   hydrated.value = true;
@@ -406,7 +432,56 @@ onMounted(async () => {
     applyState(savedClean);
   }
   ready.value = true;
+
+  // a short link is fetched after the board is up, so a slow or missing
+  // database still leaves a usable page
+  if (props.code) await openLinkCode(props.code);
 });
+
+async function openLinkCode(raw) {
+  const code = normalizeTierCode(raw);
+  if (!code) {
+    linkError.value = t("tiers.linkBad");
+    return;
+  }
+  linkError.value = "";
+
+  // reopening a link this browser already opened: the local copy is the one
+  // with any edits made after the link was opened
+  if (readTierLinkCode() === code && hadSaved) return;
+
+  linking.value = true;
+  try {
+    const result = await loadTierLink(code);
+    if (disposed) return;
+    if (!result.ok) {
+      linkError.value =
+        result.error === "not found" ? t("tiers.linkMissing") : t("tiers.linkFail");
+      return;
+    }
+    const clean = sanitizeTierState(result.state, validIds.value);
+    const current = { title: title.value, tiers: tiers.value };
+    if (tierStatesEqual(clean, current)) {
+      writeTierLinkCode(code);
+      return;
+    }
+    // a different list already in this browser is not thrown away: the same
+    // choice the long link offers is offered here
+    if (hadSaved) {
+      pendingShare.value = clean;
+      pendingCode = code;
+      return;
+    }
+    applyState(clean);
+    selectedId.value = null;
+    writeTierLinkCode(code);
+    lastLink = { code, payload: currentPayload() };
+    persistNow();
+    flash(t("tiers.linkOpened"));
+  } finally {
+    linking.value = false;
+  }
+}
 
 onUnmounted(() => {
   disposed = true;
@@ -480,19 +555,15 @@ function schedulePersist() {
 function persistNow() {
   if (!hydrated.value) return;
   window.clearTimeout(persistTimer);
-  const state = {
-    title: title.value,
-    tiers: tiers.value.map(({ id, label, color, ids }) => ({
-      id,
-      label,
-      color,
-      ids: [...ids],
-    })),
-  };
+  const state = currentState();
   writeTierStorage(state);
-  const hash = shareHash(state);
-  if (window.location.hash !== hash) {
-    history.replaceState(history.state, "", hash);
+  // on a short link the address bar keeps the code, so copying the url from the
+  // browser bar still gives a short link; the long hash is only for /tiers
+  if (!props.code) {
+    const hash = shareHash(state);
+    if (window.location.hash !== hash) {
+      history.replaceState(history.state, "", hash);
+    }
   }
   pendingShare.value = null;
 }
@@ -631,11 +702,22 @@ function useSharedList() {
   applyState(pendingShare.value);
   selectedId.value = null;
   pendingShare.value = null;
+  if (pendingCode) {
+    writeTierLinkCode(pendingCode);
+    // copying the link of an unchanged list hands back the link it came from
+    lastLink = { code: pendingCode, payload: currentPayload() };
+  }
+  pendingCode = "";
   persistNow();
+  if (props.code) flash(t("tiers.linkOpened"));
 }
 
 function keepMine() {
   pendingShare.value = null;
+  // the code is remembered either way, so the same link does not ask again on
+  // the next reload. the list in this browser is what stays
+  if (pendingCode) writeTierLinkCode(pendingCode);
+  pendingCode = "";
   persistNow();
 }
 
@@ -781,15 +863,57 @@ function selectShareUrl(event) {
   event.target.select();
 }
 
+function currentState() {
+  return {
+    title: title.value,
+    tiers: tiers.value.map(({ id, label, color, ids }) => ({
+      id,
+      label,
+      color,
+      ids: [...ids],
+    })),
+  };
+}
+
+function currentPayload() {
+  return encodeTierShare(currentState());
+}
+
 async function copyLink() {
   persistNow();
-  const url = window.location.href;
+  linking.value = true;
+  linkError.value = "";
+  try {
+    const state = currentState();
+    const payload = currentPayload();
+    // copying twice without touching the list hands out the same link instead
+    // of filling the table with identical rows
+    if (lastLink.code && lastLink.payload === payload) {
+      await offerLink(shortTierUrl(lastLink.code), t("tiers.copied"));
+      return;
+    }
+    const result = await publishTierLink(state);
+    if (result.ok) {
+      lastLink = { code: result.code, payload };
+      await offerLink(result.url, t("tiers.copied"));
+      return;
+    }
+    // no database, or the list was too big for one row: the long link still
+    // opens the whole list, it is just not short
+    await offerLink(longTierUrl(state), t("tiers.copiedLong"));
+  } finally {
+    linking.value = false;
+  }
+}
+
+async function offerLink(url, done) {
+  shareUrl.value = url;
+  shareHint.value = t("tiers.copyHint");
   try {
     await navigator.clipboard.writeText(url);
     shareUrl.value = "";
-    flash(t("tiers.copied"));
+    flash(done);
   } catch {
-    shareUrl.value = url;
     flash(t("tiers.copyFail"));
   }
 }
@@ -1026,6 +1150,12 @@ h2 {
   color: #fff;
   font: inherit;
   font-size: 16px;
+}
+
+.share-hint {
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: #777;
 }
 
 .toolbar-actions {
