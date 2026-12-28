@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div ref="shell" class="hexchess" :class="{ screen: full.active, folded }">
     <aside class="panel">
       <header class="top">
@@ -49,6 +49,27 @@
         <button type="button" :disabled="!scorePlain()" @click="copyScore">
           {{ scoreCopied ? t("play.copied") : t("play.copyMoves") }}
         </button>
+        <button type="button" :disabled="!history.length" @click="copyPgn">
+          {{ pgnCopied ? t("play.copied") : t("play.copyPgn") }}
+        </button>
+        <button
+          v-if="!variation"
+          type="button"
+          :disabled="thinking"
+          @click="openAnalysis"
+        >
+          {{ t("play.analyse") }}
+        </button>
+        <button v-else type="button" class="analysis-back" @click="closeAnalysis">
+          {{ t("play.backToGame") }}
+        </button>
+      </div>
+
+      <div v-if="variation" class="analysis-bar">
+        <p class="analysis-title">{{ t("play.analysis") }}</p>
+        <p class="analysis-note">{{ t("play.analysisNote") }}</p>
+        <p v-if="variation.truncated" class="analysis-note warn">{{ t("play.analysisShort") }}</p>
+        <p v-if="lineText()" class="analysis-line">{{ lineText() }}</p>
       </div>
 
       <div v-if="promo" class="promote">
@@ -82,16 +103,16 @@
           <span class="num">{{ row.n }}.</span>
           <button
             type="button"
-            :class="{ on: view === row.wPly }"
-            @click="view = row.wPly"
+            :class="{ on: shownPly === row.wPly }"
+            @click="viewMove(row.wPly)"
           >
             {{ row.w }}
           </button>
           <button
             v-if="row.b"
             type="button"
-            :class="{ on: view === row.bPly }"
-            @click="view = row.bPly"
+            :class="{ on: shownPly === row.bPly }"
+            @click="viewMove(row.bPly)"
           >
             {{ row.b }}
           </button>
@@ -260,8 +281,13 @@ import {
   positionKey,
   rankLabels,
   startPosition,
-} from "@/hexchess/logic.js";
-import { useFullscreen } from "@/shared/fullscreen.js";
+} from "@/hexchess/logic.js";import { useFullscreen } from "@/shared/fullscreen.js";
+import {
+  appendMove,
+  buildLine,
+  dropMove,
+} from "@/shared/variation.js";
+import { hexEngine, hexPgn } from "@/hexchess/engine.js";
 import { useI18n } from "@/i18n.js";
 import FullscreenButton from "@/shared/FullscreenButton.vue";
 
@@ -315,6 +341,17 @@ function sideName(color) {
 
 const history = ref([]);
 const view = ref(0);
+// the analysis board: a line of its own, branched from wherever the player is
+// looking. `null` means no variation is open and the real game is on screen.
+const variation = ref(null);
+// the ply the variation grew from, so "back to the game" knows what it branched
+// off and the panel can say how many moves deep the line is
+const variationBase = ref(0);
+// which ply of the variation is on screen. playing from an earlier one truncates
+// the line forward, exactly as an analysis board does.
+const variationView = ref(0);
+
+const pgnCopied = ref(false);
 const mode = ref("hotseat");
 const human = ref("w");
 const flipped = ref(false);
@@ -341,11 +378,37 @@ const zoom = ref(1);
 const draft = reactive({ mode: "hotseat", human: "w" });
 
 const trail = computed(() => replay(history.value));
-const shown = computed(() => trail.value.positions[view.value] || trail.value.pos);
-const atEnd = computed(() => view.value === history.value.length);
-const analyzed = computed(() =>
-  analyze(shown.value, trail.value.keys.slice(0, view.value + 1)),
+// what the board shows: the variation when one is open, otherwise the game
+const shown = computed(() => {
+  if (variation.value) {
+    return (
+      variation.value.positions[variationView.value] ||
+      variation.value.positions[variation.value.positions.length - 1]
+    );
+  }
+  return trail.value.positions[view.value] || trail.value.pos;
+});
+const atEnd = computed(() =>
+  variation.value
+    ? variationView.value === variation.value.history.length
+    : view.value === history.value.length,
 );
+// the moves on the board are the variation's while one is open
+const shownHistory = computed(() =>
+  variation.value ? variation.value.history : history.value,
+);
+const shownPly = computed(() =>
+  variation.value ? variationView.value : view.value,
+);
+const analyzed = computed(() => {
+  if (variation.value) return analyze(shown.value, variationKeys.value.slice(0, variationView.value + 1));
+  return analyze(shown.value, trail.value.keys.slice(0, view.value + 1));
+});
+// every position the variation has passed through, for its own repetition check
+const variationKeys = computed(() => {
+  if (!variation.value) return [];
+  return variation.value.positions.map((pos) => positionKey(pos));
+});
 
 const result = computed(() => {
   if (atEnd.value && resigned.value) {
@@ -359,17 +422,23 @@ const result = computed(() => {
   return analyzed.value;
 });
 
-const over = computed(() => result.value.type !== "play" && atEnd.value);
+const over = computed(() => !variation.value && result.value.type !== "play" && atEnd.value);
 
 const canPlay = computed(() => {
-  if (!atEnd.value || showSetup.value || thinking.value) return false;
+  if (showSetup.value || thinking.value) return false;
+  // a variation is a board of its own: no clock, no opponent, no resigning, so
+  // the only rule is that the game is not already decided there
+  if (variation.value) return result.value.type === "play";
+  if (!atEnd.value) return false;
   if (result.value.type !== "play") return false;
   if (mode.value === "practice" && shown.value.turn !== human.value) return false;
   return true;
 });
 
-const canUndo = computed(
-  () => atEnd.value && (history.value.length > 0 || Boolean(resigned.value)),
+const canUndo = computed(() =>
+  variation.value
+    ? variation.value.history.length > variationBase.value
+    : atEnd.value && (history.value.length > 0 || Boolean(resigned.value)),
 );
 
 const placed = computed(() => {
@@ -383,7 +452,14 @@ const placed = computed(() => {
   return list;
 });
 
-const lastMove = computed(() => (view.value > 0 ? history.value[view.value - 1] : null));
+// the game's move log stores flat moves; a variation's history stores
+// { move, text }. both are read here so the marker never depends on which
+// board happens to be on screen.
+const lastMove = computed(() => {
+  if (shownPly.value <= 0) return null;
+  const entry = shownHistory.value[shownPly.value - 1];
+  return entry?.move || entry || null;
+});
 
 const quietDots = computed(() => {
   if (selected.value == null || !canPlay.value) return [];
@@ -420,20 +496,36 @@ const ghost = computed(() => {
 });
 
 const rows = computed(() => {
-  const list = [];
-  for (let index = 0; index < history.value.length; index += 2) {
-    list.push({
-      n: list.length + 1,
-      w: history.value[index]?.text || "",
+  const list = shownHistory.value;
+  const result = [];
+  for (let index = 0; index < list.length; index += 2) {
+    result.push({
+      n: result.length + 1,
+      w: list[index]?.text || "",
       wPly: index + 1,
-      b: history.value[index + 1]?.text || "",
+      b: list[index + 1]?.text || "",
       bPly: index + 2,
     });
   }
-  return list;
+  return result;
 });
 
 const statusText = computed(() => {
+  if (variation.value) {
+    // a variation is not the game, so it says so plainly and then reports the
+    // position it has reached, never a result of its own
+    const depth = variation.value.history.length - variationBase.value;
+    const base = `${t("play.analysis")} · ${depth} ${depth === 1 ? t("play.moveDeep") : t("play.lineDepth")}`;
+    if (analyzed.value.type === "mate") {
+      return `${base} · ${sideName(analyzed.value.winner)} ${t("hexchess.winsMate")}`;
+    }
+    if (analyzed.value.type === "stalemate") {
+      return `${base} · ${t("play.draw")} · ${t("hexchess.winsStale")}`;
+    }
+    const who = sideName(shown.value.turn);
+    if (analyzed.value.check) return `${base} · ${who} ${t("play.toMove")} · ${t("play.check")}`;
+    return `${base} · ${who} ${t("play.toMove")}`;
+  }
   if (atEnd.value && resigned.value) {
     return `${sideName(resigned.value === "w" ? "b" : "w")} ${t("play.winsResign")}`;
   }
@@ -523,6 +615,69 @@ async function copyScore() {
   }
 }
 
+// the whole game as pgn, tags and all, for pasting into an analysis tool
+function pgnPlain() {
+  return hexPgn({ history: history.value, result: result.value });
+}
+
+async function copyPgn() {
+  const text = pgnPlain();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    pgnCopied.value = true;
+    window.setTimeout(() => {
+      pgnCopied.value = false;
+    }, 1400);
+  } catch {
+    window.prompt(t("play.copyThis"), text);
+  }
+}
+
+// opening the analysis board branches a line off the move on screen, so a
+// player can try a different move from any position the game has reached
+function openAnalysis() {
+  if (variation.value) return;
+  thinkGen += 1;
+  thinking.value = false;
+  const line = buildLine(hexEngine, history.value, view.value);
+  variation.value = line;
+  variationBase.value = line.history.length;
+  variationView.value = line.history.length;
+
+  selected.value = null;
+  promo.value = null;
+}
+
+function closeAnalysis() {
+  variation.value = null;
+  variationBase.value = 0;
+  variationView.value = 0;
+
+  selected.value = null;
+  promo.value = null;
+  hoverIndex.value = null;
+  // the game is exactly where it was left, so the move on screen is still the
+  // one the player was looking at before the board was borrowed
+  queueBot();
+}
+
+// the variation's own moves, as text, for pasting into a chat
+function lineText() {
+  const base = variationBase.value;
+  const parts = [];
+  for (let index = base; index < shownHistory.value.length; index += 1) {
+    const text = shownHistory.value[index]?.text || "";
+    if (!text) continue;
+    parts.push(
+      index % 2 === 0
+        ? `${Math.floor(index / 2) + 1}. ${text}`
+        : `${Math.floor(index / 2) + 1}... ${text}`,
+    );
+  }
+  return parts.join(" ");
+}
+
 let thinkGen = 0;
 let typeTimer = 0;
 
@@ -555,6 +710,19 @@ function queueBot() {
 }
 
 function commit(move) {
+  // in a variation the move goes into the line, never into the game: the real
+  // game keeps its own history, which is the whole point of the analysis board
+  if (variation.value) {
+    const next = appendMove(hexEngine, variation.value, move, variationView.value);
+    if (!next) return;
+    variation.value = next;
+    variationView.value = next.history.length;
+    selected.value = null;
+    promo.value = null;
+    hoverIndex.value = null;
+    typed.value = "";
+    return;
+  }
   const before = replay(history.value).pos;
   const after = applyMove(before, move);
   const text = notation(before, move, after);
@@ -602,6 +770,16 @@ function choosePromo(kind) {
 }
 
 function undo() {
+  if (variation.value) {
+    // stepping back inside a variation stops at the move it branched from, so
+    // the line can never be shortened past the real game's last move
+    if (variation.value.history.length <= variationBase.value) return;
+    variation.value = dropMove(variation.value);
+    variationView.value = Math.min(variationView.value, variation.value.history.length);
+    selected.value = null;
+    promo.value = null;
+    return;
+  }
   thinkGen += 1;
   thinking.value = false;
   if (resigned.value) {
@@ -630,13 +808,40 @@ function resign() {
   promo.value = null;
 }
 
+function viewMove(ply) {
+  if (variation.value) {
+    variationView.value = Math.max(0, Math.min(variation.value.history.length, ply));
+    selected.value = null;
+    promo.value = null;
+    return;
+  }
+  view.value = Math.max(0, Math.min(history.value.length, ply));
+  selected.value = null;
+  promo.value = null;
+}
+
 function step(delta) {
+  if (variation.value) {
+    variationView.value = Math.min(
+      variation.value.history.length,
+      Math.max(0, variationView.value + delta),
+    );
+    selected.value = null;
+    promo.value = null;
+    return;
+  }
   view.value = Math.min(history.value.length, Math.max(0, view.value + delta));
   selected.value = null;
   promo.value = null;
 }
 
 function jumpEnd() {
+  if (variation.value) {
+    variationView.value = variation.value.history.length;
+    selected.value = null;
+    promo.value = null;
+    return;
+  }
   view.value = history.value.length;
   selected.value = null;
   promo.value = null;
@@ -657,6 +862,12 @@ function toggleRules() {
 function startGame() {
   thinkGen += 1;
   thinking.value = false;
+  // a new game closes any variation: the line belonged to the game it branched
+  // from, and carrying it over would be a board with no game behind it
+  variation.value = null;
+  variationBase.value = 0;
+  variationView.value = 0;
+
   mode.value = draft.mode;
   human.value = draft.human;
   history.value = [];
@@ -1131,6 +1342,51 @@ h1 {
 
 .actions {
   margin-bottom: 12px;
+}
+
+/* the analysis board announces itself: a borrowed board must never be mistaken
+   for the game, so the strip is bordered and the note says the game is safe */
+.analysis-bar {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid #fff;
+  background: #0b0b0b;
+}
+
+.analysis-bar p {
+  margin: 0;
+}
+
+.analysis-title {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.analysis-note {
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.analysis-note.warn {
+  color: #ffb4b4;
+}
+
+.analysis-line {
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.analysis-back {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
 }
 
 .promote {

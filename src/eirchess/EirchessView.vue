@@ -103,6 +103,13 @@
         <button type="button" class="history-open" @click="openHistory">
           recent games{{ historyCount ? ` (${historyCount})` : "" }}
         </button>
+        <button type="button" :disabled="!history.length" @click="copyPgn">
+          {{ pgnCopied ? "pgn copied" : "copy pgn" }}
+        </button>
+        <button v-if="!variation" type="button" @click="openAnalysis">analyse</button>
+        <button v-else type="button" class="analysis-back" @click="closeAnalysis">
+          back to the game
+        </button>
         <button type="button" :aria-pressed="showLabels" @click="showLabels = !showLabels">
           {{ showLabels ? "hide names" : "piece names" }}
         </button>
@@ -110,6 +117,15 @@
           {{ imageMode ? "drawn pieces" : "image pieces (beta)" }}
         </button>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
+      </div>
+
+      <div v-if="variation" class="analysis-bar">
+        <p class="analysis-title">analysis board</p>
+        <p class="analysis-note">a line of its own · the game is untouched</p>
+        <p v-if="variation.truncated" class="analysis-note warn">
+          the move list could not be fully replayed, so the line starts at the last position the engine agrees with
+        </p>
+        <p v-if="lineText()" class="analysis-line">{{ lineText() }}</p>
       </div>
 
       <div v-if="showRules" class="rules">
@@ -307,8 +323,10 @@
               </template>
               <button type="button" @click="beginSetup">new game</button>
               <button type="button" :aria-pressed="reviewing" @click="startReview">review game</button>
+              <button type="button" @click="openAnalysis">analyse</button>
               <button type="button" @click="openHistory">saved games</button>
               <button type="button" @click="copyResult">{{ resultCopied ? "copied" : "copy result" }}</button>
+              <button type="button" @click="copyPgn">{{ pgnCopied ? "pgn copied" : "copy pgn" }}</button>
               <button v-if="onlineMode" type="button" @click="copyRoomLink">
                 {{ copied ? "link copied" : "copy invite link" }}
               </button>
@@ -597,6 +615,8 @@ import {
 } from "./room.js";
 import { claimableRepetition, FIFTY_MOVE_PLIES, FIVEFOLD } from "./draw.js";
 import { newGameId, readGames, saveGame } from "./history.js";
+import { appendMove, buildLine, dropMove } from "@/shared/variation.js";
+import { eirEngine, eirPgn } from "./engine.js";
 import {
   analyze,
   applyMove,
@@ -646,6 +666,16 @@ function startClockTicker() {
 // the result card in the panel but lets the board show any earlier position
 const reviewing = ref(false);
 const cardOpen = ref(false);
+// the analysis board: a line of its own, branched from wherever the player is
+// looking. `null` means no variation is open and the real game is on screen.
+const variation = ref(null);
+// the ply the variation grew from, so "back to the game" knows what it branched
+// off and the panel can say how many moves deep the line is
+const variationBase = ref(0);
+// which ply of the variation is on screen. playing from an earlier one truncates
+// the line forward, exactly as an analysis board does.
+const variationView = ref(0);
+const pgnCopied = ref(false);
 const selected = ref(null);
 const flipped = ref(false);
 const showSetup = ref(false);
@@ -854,19 +884,31 @@ function pickPreset(id) {
 // a separate index so the live board is never mistaken for the one on screen
 const livePly = computed(() => online.positions.value.length - 1);
 const shownPly = computed(() => {
+  if (variation.value) return variationView.value;
   if (!onlineMode.value) return cursor.value;
   if (!reviewing.value) return livePly.value;
   return Math.min(cursor.value, livePly.value);
 });
-const atEnd = computed(() =>
-  onlineMode.value ? shownPly.value >= livePly.value : cursor.value === localHistory.value.length,
-);
+const atEnd = computed(() => {
+  if (variation.value) return variationView.value === variation.value.history.length;
+  return onlineMode.value ? shownPly.value >= livePly.value : cursor.value === localHistory.value.length;
+});
 const position = computed(() => {
+  if (variation.value) {
+    return (
+      variation.value.positions[variationView.value] ||
+      variation.value.positions[variation.value.positions.length - 1]
+    );
+  }
   if (onlineMode.value) return online.positions.value[shownPly.value] || startPosition();
   return localPositions.value[cursor.value] || localPositions.value.at(-1);
 });
-// the move list is shared by both modes so the panel renders one way
-const history = computed(() => (onlineMode.value ? online.history.value : localHistory.value));
+// the move list is shared by both modes so the panel renders one way. in a
+// variation the list is the line's, so the panel shows what is on the board.
+const history = computed(() => {
+  if (variation.value) return variation.value.history;
+  return onlineMode.value ? online.history.value : localHistory.value;
+});
 const analysis = computed(() => analyze(position.value));
 const kingSquare = computed(() =>
   Object.keys(position.value.board).find(
@@ -895,7 +937,7 @@ const gameResult = computed(() => {
   );
 });
 // the game has ended, wherever the board is looking
-const over = computed(() => Boolean(gameResult.value));
+const over = computed(() => !variation.value && Boolean(gameResult.value));
 const mySide = computed(() => {
   if (onlineMode.value) return online.state.seat;
   if (mode.value === "practice") return human.value;
@@ -930,6 +972,17 @@ const spectatorNote = computed(() => {
   return "";
 });
 const canPlay = computed(() => {
+  // a variation is a board of its own: no clock, no opponent, no resigning, so
+  // the only rule is that the game is not already decided there
+  if (variation.value) {
+    return (
+      !showSetup.value &&
+      !pendingPromotion.value &&
+      !learn.value &&
+      !rulebook.value &&
+      analysis.value.type === "play"
+    );
+  }
   if (onlineMode.value) {
     return (
       online.myTurn.value &&
@@ -986,12 +1039,13 @@ const squares = computed(() => {
   );
 });
 const lastMove = computed(() => {
-  if (onlineMode.value) return online.moves.value[shownPly.value - 1]?.move || null;
-  return cursor.value ? localHistory.value[cursor.value - 1]?.move : null;
+  if (shownPly.value <= 0) return null;
+  return history.value[shownPly.value - 1]?.move || null;
 });
 // what each player has taken, read from the moves up to the one on screen so a
 // review shows the material as it stood then, not as it ended
 const captures = computed(() => {
+  if (variation.value) return sideCaptures(variation.value.positions, variation.value.history, shownPly.value);
   const positions = onlineMode.value ? online.positions.value : localPositions.value;
   const moves = onlineMode.value ? online.moves.value : localHistory.value;
   return sideCaptures(positions, moves, shownPly.value);
@@ -1006,6 +1060,18 @@ function lowOnTime(side) {
   return localClocked.value && localTimes.value[side] < 20000;
 }
 const statusText = computed(() => {
+  if (variation.value) {
+    // a variation is not the game, so it says so plainly and then reports the
+    // position it has reached, never a result of its own
+    const depth = variation.value.history.length - variationBase.value;
+    const base = `analysis board · ${depth} ${depth === 1 ? "move" : "moves"} deep`;
+    if (analysis.value.type === "mate") return `${base} · ${sideName(analysis.value.winner)} has mate`;
+    if (analysis.value.type === "stalemate") {
+      return `${base} · ${sideName(analysis.value.winner)} is immobilized`;
+    }
+    if (analysis.value.check) return `${base} · ${sideName(position.value.turn)} to move · cheeky check`;
+    return `${base} · ${sideName(position.value.turn)} to move`;
+  }
   if (onlineMode.value) return onlineStatus.value;
   // the card in the panel carries the result; the status line keeps the board
   // readable, so while reviewing it says which move is on screen
@@ -1092,6 +1158,9 @@ const canResign = computed(() =>
   onlineMode.value ? Boolean(online.state.seat) && !online.over.value : canPlay.value,
 );
 const boardNote = computed(() => {
+  if (variation.value) {
+    return "analysis board · this line is yours alone · the real game is untouched";
+  }
   if (onlineMode.value) {
     if (!online.state.linkUp) return "reconnecting to the room…";
     if (!online.started.value) return "waiting for someone to join · share the room code";
@@ -1379,6 +1448,17 @@ function keepHistoryVisible() {
 }
 
 function commitMove(move) {
+  // in a variation the move goes into the line, never into the game: the real
+  // game keeps its own history, which is the whole point of the analysis board
+  if (variation.value) {
+    const next = appendMove(eirEngine, variation.value, move, variationView.value);
+    if (!next) return;
+    variation.value = next;
+    variationView.value = next.history.length;
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   if (onlineMode.value) {
     online.play(move);
     selected.value = null;
@@ -1470,6 +1550,16 @@ function queueBot() {
 }
 
 function undo() {
+  if (variation.value) {
+    // stepping back inside a variation stops at the move it branched from, so
+    // the line can never be shortened past the real game's last move
+    if (variation.value.history.length <= variationBase.value) return;
+    variation.value = dropMove(variation.value);
+    variationView.value = Math.min(variationView.value, variation.value.history.length);
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   if (!canUndo.value) return;
   cancelBot();
   if (resigned.value) {
@@ -1504,6 +1594,15 @@ function undo() {
 // stepping is available in both modes: an online game may only be stepped
 // through once it is over, and the board is read-only while you do it
 function step(delta) {
+  if (variation.value) {
+    variationView.value = Math.min(
+      variation.value.history.length,
+      Math.max(0, variationView.value + delta),
+    );
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   if (onlineMode.value) {
     if (!over.value) return;
     const next = Math.max(0, Math.min(livePly.value, shownPly.value + delta));
@@ -1520,6 +1619,12 @@ function step(delta) {
 }
 
 function viewMove(ply) {
+  if (variation.value) {
+    variationView.value = Math.max(0, Math.min(variation.value.history.length, ply));
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   if (onlineMode.value) {
     if (!over.value) return;
     cursor.value = Math.max(0, Math.min(livePly.value, ply));
@@ -1535,6 +1640,12 @@ function viewMove(ply) {
 }
 
 function jumpEnd() {
+  if (variation.value) {
+    variationView.value = variation.value.history.length;
+    selected.value = null;
+    pendingPromotion.value = null;
+    return;
+  }
   if (onlineMode.value) {
     cursor.value = livePly.value;
     reviewing.value = false;
@@ -1563,6 +1674,74 @@ function stopReview() {
   reviewing.value = false;
 }
 
+// opening the analysis board branches a line off the move on screen, so a
+// player can try a different move from any position the game has reached
+function openAnalysis() {
+  if (variation.value) return;
+  cancelBot();
+  const moves = onlineMode.value
+    ? online.moves.value.map((entry) => entry.move)
+    : localHistory.value.map((record) => record.move);
+  const line = buildLine(eirEngine, moves, shownPly.value);
+  variation.value = line;
+  variationBase.value = line.history.length;
+  variationView.value = line.history.length;
+  cardOpen.value = false;
+  selected.value = null;
+  pendingPromotion.value = null;
+}
+
+function closeAnalysis() {
+  variation.value = null;
+  variationBase.value = 0;
+  variationView.value = 0;
+  selected.value = null;
+  pendingPromotion.value = null;
+  // the game is exactly where it was left, so the move on screen is still the
+  // one the player was looking at before the board was borrowed
+  if (!onlineMode.value) queueBot();
+}
+
+// the variation's own moves, as text, for pasting into a chat
+function lineText() {
+  const base = variationBase.value;
+  const parts = [];
+  for (let index = base; index < history.value.length; index += 1) {
+    const text = history.value[index]?.text || "";
+    if (!text) continue;
+    parts.push(
+      index % 2 === 0
+        ? `${Math.floor(index / 2) + 1}. ${text}`
+        : `${Math.floor(index / 2) + 1}... ${text}`,
+    );
+  }
+  return parts.join(" ");
+}
+
+// the whole game as pgn, tags and all, for pasting into an analysis tool
+function pgnPlain() {
+  return eirPgn({
+    history: onlineMode.value ? online.history.value : localHistory.value,
+    result: gameResult.value,
+    names: historyNames(),
+  });
+}
+
+async function copyPgn() {
+  const text = pgnPlain();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    pgnCopied.value = true;
+    window.setTimeout(() => {
+      pgnCopied.value = false;
+    }, 1600);
+  } catch {
+    // no clipboard permission: put the game where a player can select it
+    window.prompt("copy the pgn", text);
+  }
+}
+
 function resign() {
   if (onlineMode.value) {
     if (!online.state.seat || online.over.value) return;
@@ -1578,6 +1757,11 @@ function resign() {
 function startGame() {
   cancelBot();
   online.leave();
+  // a new game closes any variation: the line belonged to the game it branched
+  // from, and carrying it over would be a board with no game behind it
+  variation.value = null;
+  variationBase.value = 0;
+  variationView.value = 0;
   mode.value = draft.mode;
   human.value = draft.human;
   localPositions.value = [startPosition()];
@@ -2135,6 +2319,39 @@ h1 { margin: 0; font-size: 34px; line-height: .95; letter-spacing: -1.5px; }
 
 .actions, .steps, .promote, .choice { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions { margin-bottom: 13px; }
+
+/* the analysis board announces itself: a borrowed board must never be mistaken
+   for the game, so the strip is bordered and the note says the game is safe */
+.analysis-bar {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 13px;
+  padding: 8px 10px;
+  border: 1px solid #fff;
+  background: #0b0b0b;
+}
+
+.analysis-bar p { margin: 0; }
+
+.analysis-title {
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.analysis-note { color: #aaa; font-size: 12px; line-height: 1.4; }
+
+.analysis-note.warn { color: #ffb4b4; }
+
+.analysis-line {
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.analysis-back { background: #fff; color: #000; border-color: #fff; }
 button, select { min-height: 35px; border: 1px solid #333; border-radius: 0; background: #050505; color: #ddd; font: inherit; }
 button { padding: 7px 10px; cursor: pointer; }
 button:hover:not(:disabled), button[aria-pressed="true"] { border-color: #ddd; color: #fff; }
