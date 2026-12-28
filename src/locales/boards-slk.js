@@ -215,6 +215,24 @@ export const boardsSlk = {
     connects: "spája",
     winsResign: "vyhráva · vzdanie",
     allLinks: "všetky spoje",
+    rulesPage: "všetky pravidlá",
+    rulesPlay: "hrať túto hru",
+    rulesPageTitle: "connect: pravidlá",
+    rulesPageIntro:
+      "každá hra tu je o spájaní okrajov. nižšie sú všetky pravidlá pre všetkých sedem, s rozobranými pozíciami pre star a *star, aby skóre nikdy nebolo záhadou.",
+    jump: "skoč na",
+    exampleTitle: "rozobrané pozície",
+    exampleGroups: "skupiny",
+    scoreTitle: "ako sa skóre počítalo",
+    scoreGroup: "skupina",
+    scoreNone: "žiadna skupina sa nedotýka troch polí okraja",
+    scoreStars: "hviezdy",
+    scoreOwned: "vlastné polia okraja",
+    scoreCorners: "rohy",
+    scoreCornerBonus: "tri a viac rohov",
+    scorePenalty: "menej hviezd",
+    scoreWhy: "vyššie skóre vyhráva.",
+    scoreTie: "skóre je vyrovnané.",
     blurbs: {
       bluding: "spoj svoje body. červený ide zhora dole, modrý spája strany.",
       hex: "červený spája ľavo a pravo. modrý spája hore a dole.",
@@ -241,6 +259,19 @@ export const boardsSlk = {
     },
     rulesFoot:
       "napíš pole ako h3 a zahráš ho. otočenie obráti dosku. hodiny idú len v tvojom ťahu.",
+    exampleNotes: {
+      star: {
+        one: "kameň v rohu sa dotýka troch polí okraja a počíta 3 − 2 = 1. kameň na rovnom okraji sa dotýka len dvoch a nepočíta nič.",
+        row: "tri kamene v rade pozdĺž okraja sa spolu dotýkajú piatich polí okraja: 5 − 2 = 3.",
+        bent: "tie isté tri kamene zohnuté za roh sa dotýkajú šiestich polí okraja namiesto piatich, takže tie isté tri kamene dajú 4. rohy sú cennejšie než rovné línie.",
+        split: "štyri kamene v dvoch oddelených skupinách počítajú 1 + 2 = 3, lebo každá skupina sa počíta sama. spojené do jednej skupiny by sa dotýkali siedmich polí okraja a dali 5.",
+      },
+      sstar: {
+        even: "každá strana má jednu hviezdu na troch poliach okraja, takže počty hviezd sú rovnaké a počítajú sa len vlastné polia okraja: 4 proti 3 pre červeného.",
+        corners: "červený vlastní deväť polí okraja vrátane troch rohov a počíta 9 + 1 za rohy = 10. modrý vlastní tri.",
+        fewer: "červený má jednu hviezdu, modrý dve. červený vlastní sedem polí okraja, modrý štyri, ale červený pripočíta 2 × (2 − 1) = 2 za hviezdu navyše a modrý toľko stratí, takže červený vyhráva 9 proti 2. jedna hviezda cez celý okraj porazí dve malé.",
+      },
+    },
     rules: {
       bluding: [
         "červený spája hranaté body a chce hore s dole. modrý spája okrúhle body a chce ľavo s pravo.",
@@ -265,14 +296,18 @@ export const boardsSlk = {
         "štandard: nová figúrka sa nesmie dotknúť stredných devätnástich, ani čiastočne. dnu sa dostaneš len ťahom. ak niekto položí poslednú figúrku a nikto nespája, vyhráva ten, kto má viac stredu. základ zruší zákaz stredu po otvorení a keď dôjdu figúrky bez spojenia, je remíza.",
       ],
       star: [
-        "strany sa striedajú, takže okraj má nepárny počet a plná doska nemôže skončiť nerozhodne.",
-        "súvislá skupina, ktorá sa dotýka troch a viac polí okraja, počíta ich počet mínus dva. kto sa dotýka menej, nepočíta nič.",
-        "pas, alebo stlač skóre, keď zvyšok už nič nezmení. dva pasy za sebou to tiež končia. vyššie skóre vyhráva. modrý sa môže vymeniť po prvom kameni.",
+        "doska je šesťuholník s zubatým okrajom. kruh polí, ktorý sa dotýka prázdna vonku, je okraj, a počítajú sa len polia okraja. panel ich tieňuje a bočné panely ich rátajú.",
+        "skupina tvojich kameňov, ktorá sa dotýka troch a viac polí okraja, počíta ich počet mínus dva. skupina na jednom alebo dvoch poliach okraja nepočíta nič.",
+        "skupiny sa počítajú jednotlivo. spojiť dve skupiny na okraji je takmer vždy viac než držať ich oddelene, lebo súčet sa počíta po skupinách a dve polia okraja prepadnú.",
+        "hra sa končí, keď je doska plná, keď obaja pasujú alebo keď niekto stlačí skóre. nič sa tu nespája, takže nikto nevyhrá skôr.",
+        "modrý sa môže vymeniť po prvom kameni. pozície nižšie sú skutočné dosky počítané tým istým kódom ako v hre.",
       ],
       sstar: [
-        "päťuholník zo šesťuholníkov. hviezda v strede ostáva prázdna a spája všetkých päť polí okolo seba naraz pre obe farby, takže dva tvoje kamene na kruhu sú spojené, aj keď je medzi nimi druhá farba.",
-        "hviezda je jedna súvislá skupina s dvoma a viac okrajovými poľami. vlastní ich, plus okrajové polia, ktoré obkľúči a ktoré nevlastní iná hviezda. tri a viac rohov sú bod navyše.",
-        "spočítaš hviezdy každého. kto ich má menej, pripočíta dvojnásobok rozdielu, druhý ho odpočíta. vyššie skóre vyhráva a plná doska nemôže skončiť nerozhodne. pas alebo skóre počítajú skôr. modrý sa môže vymeniť po prvom kameni.",
+        "päťuholník zo šesťuholníkov, kruhmi von. hviezda v strede ostáva prázdna a spája päť polí okolo seba naraz pre obe farby, takže dva tvoje kamene na tom kruhu sú spojené, aj keď je medzi nimi druhá farba.",
+        "hviezda je jedna súvislá skupina s dvoma a viac okrajovými poľami. vlastní svoje okrajové polia plus okrajové polia, ktoré obkľúči a ktoré nevlastní iná hviezda. oblúk z tvojich kameňov zamkne okrajové polia vnútri, ak sa tie nedostanú do stredu bez prechodu cez tvoje kamene.",
+        "tri a viac rohov medzi tvojimi okrajovými poľami je bod navyše.",
+        "potom spočítaš hviezdy. kto ich má menej, pripočíta dvojnásobok rozdielu a druhá strana toľko stratí. menej hviezd nie je postih za rozptýlenie, to je hra: jedna hviezda cez polovicu okraja porazí tri malé.",
+        "hra sa končí, keď je doska plná, keď obaja pasujú alebo keď niekto stlačí skóre. modrý sa môže vymeniť po prvom kameni.",
       ],
       y: [
         "obaja sa chcú dotknúť všetkých troch strán trojuholníka. roh patrí obom stranám, na ktorých sedí.",

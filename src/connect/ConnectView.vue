@@ -13,6 +13,8 @@
       <p class="status" :class="{ over: shown.result || flag }" aria-live="polite">{{ statusText }}</p>
       <p v-if="badLink" class="warn">{{ t("play.badLink") }}</p>
 
+      <ScoreBreakdown v-if="atEnd && shown.result && scores" :state="shown" />
+
       <div class="plates">
         <div
           v-for="color in ['red', 'blue']"
@@ -69,6 +71,12 @@
         <button type="button" :disabled="!log.length" @click="copyScore">
           {{ scoreCopied ? t("play.copied") : t("play.copyScore") }}
         </button>
+        <router-link
+          class="rules-link"
+          :to="`/games/connect/rules?g=${shown.game}`"
+        >
+          {{ t("connect.rulesPage") }}
+        </router-link>
         <FullscreenButton :active="full.active" @toggle="full.toggle" />
       </div>
 
@@ -390,6 +398,7 @@ import { useRoute } from "vue-router";
 import { useFullscreen } from "@/shared/fullscreen.js";
 import FullscreenButton from "@/shared/FullscreenButton.vue";
 import ConnectRules from "@/connect/ConnectRules.vue";
+import ScoreBreakdown from "@/connect/ScoreBreakdown.vue";
 import { formatClock } from "@/shared/clock.js";
 import { useI18n } from "@/i18n.js";
 import { chooseMove } from "@/connect/bot.js";
@@ -721,6 +730,7 @@ function cellClass(cell) {
   if (cell.center) tint.push("center");
   if (cell.corner) tint.push("corner");
   if (cell.edge) tint.push("edge");
+  if (cell.border) tint.push("border-cell");
   if (cell.tint?.includes("red")) tint.push("red-edge");
   if (cell.tint?.includes("blue")) tint.push("blue-edge");
   if (cell.sides?.length && shown.value.game === "y") tint.push("y-edge");
@@ -1518,6 +1528,20 @@ h1 {
   gap: 6px;
 }
 
+.rules-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid #333;
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.rules-link:hover {
+  border-color: #fff;
+}
+
 .actions,
 .tray {
   margin-bottom: 12px;
@@ -1763,6 +1787,19 @@ button[aria-pressed="true"],
 
 .cell.corner {
   stroke-width: 2.2;
+}
+
+.cell.border-cell {
+  fill: #1c1c1c;
+  stroke: #3a3a3a;
+}
+
+.cell.border-cell.red-edge {
+  fill: #2a1719;
+}
+
+.cell.border-cell.blue-edge {
+  fill: #131c2c;
 }
 
 .partial {

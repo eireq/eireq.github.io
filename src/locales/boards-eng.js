@@ -215,6 +215,24 @@ export const boardsEng = {
     connects: "connects",
     winsResign: "wins · resignation",
     allLinks: "all links",
+    rulesPage: "all the rules",
+    rulesPlay: "play this game",
+    rulesPageTitle: "connect: the rules",
+    rulesPageIntro:
+      "every game here is about joining edges. these are the full rules for all seven, with worked positions for star and *star so the score never has to be a mystery.",
+    jump: "jump to",
+    exampleTitle: "worked positions",
+    exampleGroups: "groups",
+    scoreTitle: "how the score was counted",
+    scoreGroup: "group",
+    scoreNone: "no group reaches three border cells",
+    scoreStars: "stars",
+    scoreOwned: "edge cells owned",
+    scoreCorners: "corners",
+    scoreCornerBonus: "three or more corners",
+    scorePenalty: "fewer stars",
+    scoreWhy: "higher score wins.",
+    scoreTie: "the scores are level.",
     blurbs: {
       bluding: "link your own dots. red joins top to bottom, blue joins the sides.",
       hex: "red joins left to right. blue joins top to bottom.",
@@ -241,6 +259,19 @@ export const boardsEng = {
     },
     rulesFoot:
       "type a square like h3 to play it. flip turns the board around. clocks only tick on your turn.",
+    exampleNotes: {
+      star: {
+        one: "one stone on a corner touches three border cells, so it scores 3 − 2 = 1. a stone on the flat part of the edge only touches two, so it scores nothing.",
+        row: "three in a row along the edge touch five border cells between them: 5 − 2 = 3.",
+        bent: "the same three stones bent around a corner touch six border cells instead of five, so the same number of stones scores 4. corners are worth more than straight lines.",
+        split: "four stones in two separate groups score 1 + 2 = 3, because each group is counted on its own. joined into one group they would touch seven border cells and score 5.",
+      },
+      sstar: {
+        even: "each side has one star on three edge cells, so the star counts are level and only the owned edge cells score: 4 to 3 for red.",
+        corners: "red owns nine edge cells including three corners, so it scores 9 + 1 for the corners = 10. blue owns three.",
+        fewer: "red has one star and blue has two. red owns seven edge cells and blue four, but red adds 2 × (2 − 1) = 2 for the extra star while blue loses the same, so red wins 9 to 2. one star over the whole edge beats two small ones.",
+      },
+    },
     rules: {
       bluding: [
         "red links the square dots and wants to join top to bottom. blue links the round dots and wants left to right.",
@@ -265,14 +296,18 @@ export const boardsEng = {
         "standard: a new piece can't touch the center nineteen, even partly. only moving a piece gets you in there. if someone places their last piece and nobody has connected, whoever has more of the center wins. basic drops the center ban after the opening, and running out of pieces with no connection is a draw.",
       ],
       star: [
-        "the sides alternate, so the border has an odd count and a full board can't tie.",
-        "a connected group touching three or more border cells scores the number it touches minus two. groups touching fewer score nothing.",
-        "pass, or press score, once the rest can't change anything. two passes in a row also ends it. higher score wins. blue can swap after the first stone.",
+        "the board is a hexagon with a jagged edge. the ring of cells that touches the empty space outside is the border, and only border cells score. the panel shades them and the side plates count them.",
+        "a group of your stones that touches three or more border cells scores the number it touches minus two. a group on one or two border cells scores nothing.",
+        "groups are counted one at a time. joining two groups on the border almost always scores more than keeping them apart, because the total is worked out per group and two border cells are thrown away.",
+        "the game ends when the board is full, when both players pass, or when either player presses score. there is no connection to make, so no one wins early.",
+        "blue may swap seats after the first stone. the worked positions below are real boards scored by the same code the game uses.",
       ],
       sstar: [
-        "a pentagon of hexes. the star in the middle stays empty and joins all five cells around it for both colors at once, so two of your stones on that ring are connected even with the other color between them.",
-        "a star is one connected group with two or more edge cells. it owns those cells, plus the edge cells it surrounds that no other star owns. three or more corners are worth an extra point.",
-        "count each player's stars. whoever has fewer adds twice the difference, the other subtracts it. higher score wins and a full board can't tie. pass, or press score, to count early. blue can swap after the first stone.",
+        "a pentagon of hexes, ringed outward. the star in the middle stays empty and joins the five cells around it for both colours at once, so two of your stones on that ring are connected even with the other colour between them.",
+        "a star is one connected group with two or more edge cells. it owns its own edge cells, plus any edge cells it surrounds that no other star owns. an arc of your stones seals the edge cells inside it, as long as those cells cannot reach the middle without crossing your stones.",
+        "three or more corners among the edge cells you own are worth one extra point.",
+        "then count the stars. whoever has fewer adds twice the difference to their score, and the other side loses the same amount. fewer stars is not a penalty for being spread out, it is the game: one star covering half the edge beats three small ones.",
+        "the game ends when the board is full, when both players pass, or when either player presses score. blue may swap seats after the first stone.",
       ],
       y: [
         "both players want to touch all three sides of the triangle. a corner belongs to both sides it sits on.",

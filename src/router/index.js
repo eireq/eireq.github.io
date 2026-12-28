@@ -223,6 +223,12 @@ const router = createRouter({
       },
     },
     {
+      path: "/games/connect/rules",
+      name: "game-connect-rules",
+      component: () => import("../connect/ConnectRulesView.vue"),
+      meta: { title: "connect rules - eire" },
+    },
+    {
       path: "/games/hexchess",
       name: "game-hexchess",
       component: () => import("../hexchess/HexChessView.vue"),

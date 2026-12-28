@@ -140,18 +140,76 @@ function chooseRace(state) {
 function chooseScore(state) {
   const board = boardOf(state.game, state.size);
   const me = code(state.turn);
-  let pool = [];
+  const opp = me === 1 ? 2 : 1;
+  const moves = [];
   for (let id = 0; id < state.stones.length; id += 1) {
     if (state.stones[id]) continue;
     const stones = state.stones.slice();
     stones[id] = me;
-    const scores = state.game === "star" ? scoreStar(board, stones) : scoreSStar(board, stones);
-    const score = scores[state.turn] - scores[state.turn === "red" ? "blue" : "red"];
-    const move = { t: "cell", id };
-    if (!pool.length || score > pool[0].score) pool = [{ move, score }];
-    else if (score === pool[0].score) pool.push({ move, score });
+    moves.push({ move: { t: "cell", id }, value: edgeValue(board, stones, me) });
+  }
+  if (!moves.length) return null;
+  // the best few by the static read get a real reply search, so the bot does not
+  // hand the other side a bigger group for a one-point gain now
+  moves.sort((a, b) => b.value - a.value);
+  const shortlist = moves.slice(0, 8);
+  let pool = [];
+  let best = -Infinity;
+  for (const entry of shortlist) {
+    const mine = state.stones.slice();
+    mine[entry.move.id] = me;
+    const reply = bestReply(board, mine, opp);
+    const score = entry.value * 4 + reply;
+    if (score > best) {
+      best = score;
+      pool = [entry];
+    } else if (score === best) {
+      pool.push(entry);
+    }
   }
   return pick(pool);
+}
+
+function bestReply(board, stones, opp) {
+  let worst = 0;
+  let seen = 0;
+  for (let id = 0; id < stones.length && seen < 40; id += 1) {
+    if (stones[id]) continue;
+    seen += 1;
+    const next = stones.slice();
+    next[id] = opp;
+    const value = -edgeValue(board, next, opp);
+    if (value < worst) worst = value;
+  }
+  return worst;
+}
+
+// a fast read of a star position: the score it already earns, plus a nudge for
+// the empty edge cells only one side can reach. negative means good for opp.
+function edgeValue(board, stones, color) {
+  const other = color === 1 ? 2 : 1;
+  const scores =
+    board.game === "sstar" ? scoreSStar(board, stones) : scoreStar(board, stones);
+  const mine = color === 1 ? scores.red : scores.blue;
+  const theirs = color === 1 ? scores.blue : scores.red;
+  let swing = 0;
+  for (let id = 0; id < stones.length; id += 1) {
+    if (stones[id]) continue;
+    if (board.game === "sstar") {
+      if (!board.perimIndex.has(id)) continue;
+    } else if (!board.cellPartials[id].length) {
+      continue;
+    }
+    let touchMine = false;
+    let touchOther = false;
+    for (const nb of board.neighbors[id]) {
+      if (stones[nb] === color) touchMine = true;
+      else if (stones[nb] === other) touchOther = true;
+    }
+    if (touchMine && !touchOther) swing += 1;
+    else if (touchOther && !touchMine) swing -= 1;
+  }
+  return (mine - theirs) * 10 + swing;
 }
 
 function bludingDist(board, taken, color) {

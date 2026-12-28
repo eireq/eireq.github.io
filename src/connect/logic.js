@@ -447,6 +447,11 @@ function buildStar(size) {
   }
   board.partials = partials;
   board.cellPartials = cellPartials;
+  // a border cell is one that touches the empty ring outside the board, so the
+  // panel can show which cells actually count for Star.
+  for (const cell of cells) {
+    if (cellPartials[cell.id].length > 0) cell.border = true;
+  }
   board.labels = labelAxial(
     cells,
     board.scale,
@@ -1695,8 +1700,50 @@ export function scoreState(state) {
   return null;
 }
 
+// Everything the result panel needs to say where the number came from, in the
+// order the rules count it. Returns null for games that are not scored.
+export function explainScore(state) {
+  const scores = scoreState(state);
+  if (!scores) return null;
+  const side = (color) => {
+    if (state.game === "star") {
+      const groups = scores.groups[color]
+        .map((group) => ({ border: group.border, points: group.points }))
+        .sort((a, b) => b.points - a.points);
+      return {
+        total: scores[color],
+        groups,
+        // groups that touched the border but scored nothing, so the panel can
+        // say "two groups scored nothing" instead of hiding them
+        nothing: groups.filter((group) => group.points === 0).length,
+      };
+    }
+    return {
+      total: scores[color],
+      owned: scores.edges[color].length,
+      corners: scores.corners[color],
+      cornerBonus: scores.cornerBonus[color],
+      stars: scores.stars[color],
+      penalty: scores.penalty[color],
+    };
+  };
+  return {
+    game: state.game,
+    reason: state.result?.reason || null,
+    winner: state.result?.winner || null,
+    red: side("red"),
+    blue: side("blue"),
+    level: scores.red === scores.blue,
+  };
+}
+
 export function scoreStar(board, stones) {
-  const scores = { red: 0, blue: 0, touch: [[], []] };
+  const scores = {
+    red: 0,
+    blue: 0,
+    touch: [[], []],
+    groups: { red: [], blue: [] },
+  };
   for (const code of [1, 2]) {
     const groups = groupsOf(board, stones, code);
     for (const group of groups) {
@@ -1704,7 +1751,15 @@ export function scoreStar(board, stones) {
       for (const id of group) {
         for (const partial of board.cellPartials[id]) touched.add(partial);
       }
-      if (touched.size >= 3) scores[colorOf(code)] += touched.size - 2;
+      const border = touched.size;
+      const points = border >= 3 ? border - 2 : 0;
+      scores[colorOf(code)] += points;
+      scores.groups[colorOf(code)].push({
+        cells: group,
+        partials: [...touched],
+        border,
+        points,
+      });
       scores.touch[code - 1].push(...touched);
     }
   }
@@ -1753,29 +1808,55 @@ export function scoreSStar(board, stones) {
       }
     }
   }
-  const scores = { red: 0, blue: 0, owned };
+  const scores = {
+    red: 0,
+    blue: 0,
+    owned,
+    edges: { red: [], blue: [] },
+    stars: { red: 0, blue: 0 },
+    starList: { red: [], blue: [] },
+    corners: { red: 0, blue: 0 },
+    cornerBonus: { red: 0, blue: 0 },
+    penalty: { red: 0, blue: 0 },
+  };
   for (const code of [1, 2]) {
+    const color = colorOf(code);
     let n = 0;
-    let quarks = 0;
+    let corners = 0;
+    const cells = [];
     for (const [id, owner] of owned) {
       if (owner !== code) continue;
       n += 1;
-      if (board.cells[id].corner) quarks += 1;
+      cells.push(id);
+      if (board.cells[id].corner) corners += 1;
     }
-    if (quarks >= 3) n += 1;
-    scores[colorOf(code)] = n;
+    scores[color] = n;
+    scores.edges[color] = cells;
+    scores.corners[color] = corners;
+    scores.stars[color] = stars[code].length;
+    scores.starList[color] = stars[code].map((star) => ({
+      cells: star.cells,
+      edges: star.edges,
+    }));
+    // three or more corners on the edge are worth one extra point
+    if (corners >= 3) {
+      scores[color] += 1;
+      scores.cornerBonus[color] = 1;
+    }
   }
   const redStars = stars[1].length;
   const blueStars = stars[2].length;
   const diff = Math.abs(redStars - blueStars);
+  const penalty = diff * 2;
   if (redStars < blueStars) {
-    scores.red += diff * 2;
-    scores.blue -= diff * 2;
+    scores.red += penalty;
+    scores.blue -= penalty;
+    scores.penalty = { red: penalty, blue: -penalty };
   } else if (blueStars < redStars) {
-    scores.blue += diff * 2;
-    scores.red -= diff * 2;
+    scores.blue += penalty;
+    scores.red -= penalty;
+    scores.penalty = { red: -penalty, blue: penalty };
   }
-  scores.stars = { red: redStars, blue: blueStars };
   return scores;
 }
 

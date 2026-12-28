@@ -215,6 +215,24 @@ export const boardsDeu = {
     connects: "verbindet",
     winsResign: "gewinnt · aufgabe",
     allLinks: "alle links",
+    rulesPage: "alle regeln",
+    rulesPlay: "dieses spiel spielen",
+    rulesPageTitle: "connect: die regeln",
+    rulesPageIntro:
+      "in jedem spiel hier geht es darum, kanten zu verbinden. das sind die vollen regeln für alle sieben, mit durchgerechneten stellungen für star und *star, damit die zahl nie ein rätsel bleibt.",
+    jump: "springe zu",
+    exampleTitle: "durchgerechnete stellungen",
+    exampleGroups: "gruppen",
+    scoreTitle: "so wurde gezählt",
+    scoreGroup: "gruppe",
+    scoreNone: "keine gruppe erreicht drei randfelder",
+    scoreStars: "sterne",
+    scoreOwned: "eigene randfelder",
+    scoreCorners: "ecken",
+    scoreCornerBonus: "drei oder mehr ecken",
+    scorePenalty: "weniger sterne",
+    scoreWhy: "die höhere zahl gewinnt.",
+    scoreTie: "die zahlen sind gleich.",
     blurbs: {
       bluding: "verbinde deine eigenen punkte. rot will oben mit unten, blau die seiten.",
       hex: "rot verbindet links mit rechts. blau verbindet oben mit unten.",
@@ -241,6 +259,19 @@ export const boardsDeu = {
     },
     rulesFoot:
       "tippe ein feld wie h3, um es zu spielen. drehen wendet das brett. uhren laufen nur in deinem zug.",
+    exampleNotes: {
+      star: {
+        one: "ein stein auf einer ecke berührt drei randfelder und zählt 3 − 2 = 1. ein stein auf dem flachen rand berührt nur zwei und zählt nichts.",
+        row: "drei in einer reihe am rand berühren zusammen fünf randfelder: 5 − 2 = 3.",
+        bent: "dieselben drei steine um eine ecke gebogen berühren sechs randfelder statt fünf, also zählt dieselbe zahl steine 4. ecken sind mehr wert als gerade linien.",
+        split: "vier steine in zwei getrennten gruppen zählen 1 + 2 = 3, weil jede gruppe für sich zählt. verbunden wären sie eine gruppe mit sieben randfeldern und 5 punkten.",
+      },
+      sstar: {
+        even: "jede seite hat einen stern auf drei randfeldern, also sind die sternzahlen gleich und nur die eigenen randfelder zählen: 4 zu 3 für rot.",
+        corners: "rot besitzt neun randfelder, darunter drei ecken, und zählt 9 + 1 für die ecken = 10. blau besitzt drei.",
+        fewer: "rot hat einen stern, blau zwei. rot besitzt sieben randfelder, blau vier, aber rot addiert 2 × (2 − 1) = 2 für den extra stern und blau verliert dieselben, also gewinnt rot 9 zu 2. ein stern über die ganze kante schlägt zwei kleine.",
+      },
+    },
     rules: {
       bluding: [
         "rot verbindet die eckigen punkte und will oben mit unten. blau verbindet die runden punkte und will links mit rechts.",
@@ -265,14 +296,18 @@ export const boardsDeu = {
         "standard: ein neuer stein darf die mittleren neunzehn nicht berühren, auch nicht teilweise. nur ein zug bringt dich hinein. legt jemand den letzten stein und niemand hat verbunden, gewinnt, wer mehr von der mitte hat. einfach hebt das mitte-verbot nach der eröffnung auf, und ohne steine und ohne verbindung ist es remis.",
       ],
       star: [
-        "die seiten wechseln sich ab, der rand hat also eine ungerade zahl und ein volles brett kann nicht unentschieden enden.",
-        "eine zusammenhängende gruppe, die drei oder mehr randfelder berührt, zählt so viele minus zwei. weniger berührte gruppen zählen nichts.",
-        "pass, oder drück zählen, wenn der rest nichts mehr ändert. zwei passen hintereinander beenden auch. die höhere zahl gewinnt. blau darf nach dem ersten stein tauschen.",
+        "das brett ist ein sechseck mit gezacktem rand. der ring aus feldern, der den leeren raum außen berührt, ist der rand, und nur randfelder zählen. das panel schattiert sie, und die seitenanzeigen zählen sie mit.",
+        "eine gruppe deiner steine, die drei oder mehr randfelder berührt, zählt deren zahl minus zwei. eine gruppe auf einem oder zwei randfeldern zählt nichts.",
+        "gruppen zählen einzeln. zwei gruppen am rand zu verbinden bringt fast immer mehr als sie getrennt zu lassen, weil die summe pro gruppe fällt und zwei randfelder wegfallen.",
+        "das spiel endet, wenn das brett voll ist, wenn beide passen oder wenn jemand zählen drückt. es gibt keine verbindung zu bauen, also gewinnt niemand früh.",
+        "blau darf nach dem ersten stein die seiten tauschen. die stellungen unten sind echte bretter, gezählt vom selben code wie im spiel.",
       ],
       sstar: [
-        "ein fünfeck aus sechsecken. der stern in der mitte bleibt leer und verbindet alle fünf felder darum für beide farben zugleich, also sind zwei deiner steine auf dem ring verbunden, auch wenn die andere farbe dazwischen liegt.",
-        "ein stern ist eine zusammenhängende gruppe mit zwei oder mehr randfeldern. sie besitzt diese felder plus die randfelder, die sie einschließt und die kein anderer stern besitzt. drei oder mehr ecken geben einen extra punkt.",
-        "zähl die sterne jedes spielers. wer weniger hat, addiert das doppelte der differenz, der andere zieht sie ab. die höhere zahl gewinnt, ein volles brett kann nicht unentschieden enden. pass, oder drück zählen, um früher zu zählen. blau darf nach dem ersten stein tauschen.",
+        "ein fünfeck aus sechsecken, nach außen geringt. der stern in der mitte bleibt leer und verbindet die fünf felder darum für beide farben zugleich, also sind zwei deiner steine auf dem ring verbunden, auch wenn die andere farbe dazwischen liegt.",
+        "ein stern ist eine zusammenhängende gruppe mit zwei oder mehr randfeldern. sie besitzt ihre eigenen randfelder plus die randfelder, die sie einschließt und die kein anderer stern besitzt. ein bogen aus deinen steinen sperrt die randfelder darin ein, solange diese felder die mitte nicht ohne deine steine erreichen.",
+        "drei oder mehr ecken unter deinen randfeldern geben einen extra punkt.",
+        "dann zähl die sterne. wer weniger hat, addiert das doppelte der differenz, und die andere seite verliert dasselbe. weniger sterne ist keine strafe dafür, weit verteilt zu sein, sondern das spiel: ein stern über die halbe kante schlägt drei kleine.",
+        "das spiel endet, wenn das brett voll ist, wenn beide passen oder wenn jemand zählen drückt. blau darf nach dem ersten stein die seiten tauschen.",
       ],
       y: [
         "beide wollen alle drei seiten des dreiecks berühren. eine ecke gehört zu beiden seiten, auf denen sie liegt.",
