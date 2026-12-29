@@ -1,6 +1,6 @@
 # Issue priorities
 
-A proposed ordering of the 26 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 26 open, matching this list; #49 landed in `736b914`, #50 in `abee062` and #55 in `ee9ab65`, all closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 26 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 26 open, matching this list; #49 landed in `736b914`, #50 in `abee062`, #55 in `ee9ab65` and #57 in `b748941`, all closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
 Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next. #50 and #55 were claimed and landed after this ranking, so **P1 is empty** and #56 is next in practice.
 
@@ -12,6 +12,7 @@ Claiming means deleting the issue's line from this file and committing that remo
 
 Done and closed:
 
+- **#57** lingo: share a language by code or short link — `b748941`. `src/lingo/share.js` reuses the #60 transport: the language is stored once in a Supabase table and the URL carries an 8-character code from an alphabet without l, o, 0 or 1. Words travel as `[index, text]` pairs against `WORDS`, so the payload stays small and a renamed id cannot carry over to the wrong word; encode is stable, so one language always yields one code. A shared language passes `normalizeLanguage`, the same gate an imported file does. A failed save still leaves a working `#l.` hash link, and a language too large for the cap says so instead of truncating. Pasting tolerates the short link, the bare code, or either with chat punctuation. `src/lingo/supabase.sql` creates the table with the same RLS shape as `tier_lists`; until it is run the share button falls back to a hash link. Route `/lingo/s/:code`, canonical to `/lingo`. 17 tests plus 4 capacity tests, which caught the 40k cap being reachable, and a browser round trip from one page to a clean second page.
 - **#55** lingo: export a language to anki / csv — `ee9ab65`. `src/lingo/export.js` holds the three formats with no DOM or storage in it, and `LingoView.vue` keeps the Blob and the anchor. Exports carry only the words actually named, paired with the english they replace, because `.lingo.json` keeps all 500 ids including the unnamed ones and never states the english meaning. csv is `english,foreign` with RFC 4180 quoting and an optional category column (off by default, since Anki reads a third field as a third field); anki is tab-separated with no header row and fields flattened so a tab cannot break a row; phrases are their own csv, longest source first. A lone `-` survives as an empty cell. `fileSlug` moved here and now strips combining marks, so `Ünïcode` no longer becomes `u-ni-code`. 13 tests in `tests/lingo/export.test.js`, `lingo` added to the locale parity test, and a browser run that clicked each button and read the Blob.
 - **#50** hex chess and eirchess pgn export and analysis board — `abee062`. `src/shared/variation.js` holds the engine-blind line (a variation keeps its own positions, refuses a move the engine does not allow, and truncates forward when appended in the middle) and the pgn writer (tags, quote escaping, seven tags plus `Variant`, paired numbering, 80-column body). Each engine is described in four verbs in its own `engine.js`. Both views branch a line off the move on screen, play into the line instead of the game, count depth from the branch point, stop undoing there, and announce themselves in a strip with "back to the game"; `copy pgn` exports the game, not the line. 20 tests in `tests/shared/variation.test.js`, 26 browser checks over the two real pages.
 - **#83** eirchess mobile board and touch controls — action tray, orientation toggle, `tests/eirchess/mobile.test.js`.
@@ -33,7 +34,7 @@ Done and closed:
 
 ## P1 — Next
 
-(empty — #55 shipped in `ee9ab65`; #56 is next in practice)
+(empty — #55 shipped in `ee9ab65` and #57 in `b748941`; #56 is next in practice)
 
 ## P2 — After the near-term work
 
