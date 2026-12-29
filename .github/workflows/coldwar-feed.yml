@@ -46,4 +46,41 @@ jobs:
             exit 0
           fi
           git commit -m "cold war feed snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+
+          # The checkout is the tip as it was two minutes ago, and a hand push
+          # can land while the feeds are being fetched. A bare push then fails
+          # with "fetch first" and the run goes red even though the feed built
+          # fine: 2026-12-29T10:00Z and 11:00Z both died that way. Move onto the
+          # new tip and try again.
+          #
+          # reset --hard, not --soft: --soft keeps the old index, so the retried
+          # commit would carry a staged copy of whatever landed in between and
+          # quietly revert it. The snapshot file is generated, so throwing the
+          # working tree away costs nothing: it is rebuilt from the newer tree,
+          # which is also why a conflicting snapshot never needs a manual merge.
+          for attempt in 1 2 3; do
+            if push_out=$(git push 2>&1); then
+              printf '%s\n' "$push_out"
+              exit 0
+            fi
+            printf '%s\n' "$push_out"
+            # only a stale checkout is worth retrying. a protected branch or a
+            # bad token prints "remote rejected", and no retry fixes that, so it
+            # must stay a loud failure instead of three silent rebuilds.
+            if ! printf '%s' "$push_out" | grep -qE 'fetch first|non-fast-forward'; then
+              echo "::error::the snapshot push failed for a reason a retry cannot fix"
+              exit 1
+            fi
+            echo "::warning::push rejected, retrying on top of the new tip (attempt $attempt)"
+            git fetch origin zapadoslavia
+            git reset --hard origin/zapadoslavia
+            node scripts/coldwar/fetch-feed.mjs
+            git add public/data/coldwar-feed.json
+            if git diff --staged --quiet; then
+              echo "the newer snapshot already carries these headlines"
+              exit 0
+            fi
+            git commit -m "cold war feed snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          done
+          echo "::error::could not push the snapshot after 3 attempts"
+          exit 1

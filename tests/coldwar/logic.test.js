@@ -555,6 +555,22 @@ test("the worker's cron points at the snapshot workflow it is meant to run", asy
   assert.ok(yml.includes("contents: write"), "it commits the snapshot");
 });
 
+test("the snapshot survives a hand push landing mid-run", async () => {
+  // a bare `git push` on a checkout taken two minutes earlier loses the race
+  // whenever a person commits during the fetch: 2026-12-29T10:00Z and 11:00Z
+  // both failed with "fetch first" after building a perfectly good feed
+  const { readFileSync } = await import("node:fs");
+  const yml = readFileSync(new URL("../../.github/workflows/coldwar-feed.yml", import.meta.url), "utf8");
+  assert.match(yml, /for attempt in 1 2 3; do/, "the push needs a retry loop");
+  assert.match(yml, /git fetch origin zapadoslavia/, "it must fetch the new tip before retrying");
+  // --soft would keep the stale index and revert whatever landed in between
+  assert.match(yml, /git reset --hard origin\/zapadoslavia/, "move onto the new tip, discarding the old index");
+  assert.ok(!yml.includes("reset --soft"), "a soft reset would revert the commits it retried over");
+  // retrying must not merge the JSON by hand: rebuild it from the newer tree
+  const retry = yml.slice(yml.indexOf("for attempt in 1 2 3; do"));
+  assert.match(retry, /node scripts\/coldwar\/fetch-feed\.mjs/, "rebuild rather than merge the snapshot");
+});
+
 test("the deploy workflow is wired to the snapshot, not just to pushes", async () => {
   // a push made with GITHUB_TOKEN does not start workflows, so a push-only
   // deploy leaves the snapshot committed but unpublished
