@@ -490,6 +490,18 @@ test("every proxied source is on the worker's allowlist", async () => {
   }
 });
 
+test("proxied source ids and names are unique", () => {
+  // loadProxied reports which feeds answered by name, so a duplicate would
+  // silently look like one source instead of two
+  const ids = PROXIED_SOURCES.map((s) => s.id);
+  assert.deepEqual(ids, [...new Set(ids)], "duplicate id in PROXIED_SOURCES");
+  const names = PROXIED_SOURCES.map((s) => s.name);
+  assert.deepEqual(names, [...new Set(names)], "duplicate name in PROXIED_SOURCES");
+  for (const source of PROXIED_SOURCES) {
+    assert.ok(source.url.startsWith("https://"), source.name);
+  }
+});
+
 test("snapshot and live lists do not overlap into double counting", () => {
   // the same wire can be in both halves; buildFeed dedupes by title, and the
   // per-source cap is applied after, so a wire in both is not counted twice

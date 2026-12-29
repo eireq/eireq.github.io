@@ -7,11 +7,11 @@ name: cold war feed snapshot
 # It commits to the deploy branch, so a push here also rebuilds the site.
 
 on:
-  schedule:
-    # every 30 minutes. the page reads this file same-origin, so the snapshot is
-    # what makes all 35 sources feel live; at 3 hours the top of the list could
-    # be stale by a whole news cycle.
-    - cron: "*/30 * * * *"
+  # No schedule here on purpose. GitHub's cron is best-effort and in practice
+  # fired about once a day instead of every 30 minutes (measured: 1 of ~24
+  # scheduled runs). The Cloudflare worker (cloudflare/wrangler.toml) calls this
+  # workflow's dispatch API every 30 minutes instead, which is punctual. This
+  # must stay dispatchable, because that is how the worker starts it.
   workflow_dispatch:
 
 permissions:

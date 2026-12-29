@@ -599,11 +599,18 @@ export const SNAPSHOT_SOURCES = [
 // live. Leave this empty until the worker is deployed: everything here is
 // optional and the page works without it.
 //
-// After `npx wrangler deploy cloudflare/coldwar-proxy.js --name coldwar-proxy`,
-// set this to the printed url, e.g. "https://coldwar-proxy.you.workers.dev".
+// Deployed as the `coldwarguy` worker, which also runs the cron that dispatches
+// the snapshot every 30 minutes (see cloudflare/wrangler.toml).
 export const PROXY_URL = "https://coldwarguy.eireball.workers.dev";
 
-/** The feeds worth reading through the proxy when it is available. */
+/**
+ * The feeds worth reading through the proxy when it is available.
+ *
+ * Every host here must also be on the worker's ALLOWED_HOSTS, and a test
+ * enforces that. Probed through the live worker on 2026-12-29: all of these
+ * answer 200 with items. hindustantimes.com returns an empty body and
+ * arabnews.com answers 403, so neither is listed.
+ */
 export const PROXIED_SOURCES = [
   { id: "bbc", name: "bbc world", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { id: "aljazeera", name: "al jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml" },
@@ -613,6 +620,16 @@ export const PROXIED_SOURCES = [
   { id: "scmp", name: "scmp", url: "https://www.scmp.com/rss/91/feed" },
   { id: "thehindu", name: "the hindu", url: "https://www.thehindu.com/news/international/feeder/default.rss" },
   { id: "moscowtimes", name: "moscow times", url: "https://www.themoscowtimes.com/rss/news" },
+  { id: "guardian", name: "the guardian", url: "https://www.theguardian.com/world/rss" },
+  { id: "yonhap", name: "yonhap", url: "https://en.yna.co.kr/RSS/news.xml" },
+  { id: "thediplomat", name: "the diplomat", url: "https://thediplomat.com/feed/" },
+  { id: "unnews", name: "un news", url: "https://news.un.org/feed/subscribe/en/news/all/rss.xml" },
+  { id: "defenseone", name: "defense one", url: "https://www.defenseone.com/rss/all/" },
+  { id: "nineteen45", name: "19fortyfive", url: "https://www.19fortyfive.com/feed/" },
+  { id: "taskpurpose", name: "task & purpose", url: "https://taskandpurpose.com/feed/" },
+  { id: "lemonde", name: "le monde", url: "https://www.lemonde.fr/international/rss_full.xml" },
+  { id: "atlanticcouncil", name: "atlantic council", url: "https://www.atlanticcouncil.org/feed/" },
+  { id: "npr", name: "npr world", url: "https://feeds.npr.org/1004/rss.xml" },
 ];
 
 export const GDELT_QUERIES = [
