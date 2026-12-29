@@ -1,8 +1,8 @@
 # Issue priorities
 
-A proposed ordering of the 27 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 27 open, matching this list; #49 landed in `736b914`, #50 in `abee062` and #55 in `ee9ab65`, all closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
+A proposed ordering of the 26 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 26 open, matching this list; #49 landed in `736b914`, #50 in `abee062` and #55 in `ee9ab65`, all closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
-Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next. #50 and #55 were claimed and landed after this ranking, so **P1 is empty** and #57 is next in practice.
+Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next. #50 and #55 were claimed and landed after this ranking, so **P1 is empty** and #56 is next in practice.
 
 ## How to claim an issue
 
@@ -33,17 +33,16 @@ Done and closed:
 
 ## P1 — Next
 
-(empty — #55 shipped in `ee9ab65`; #57 is next in practice)
+(empty — #55 shipped in `ee9ab65`; #56 is next in practice)
 
 ## P2 — After the near-term work
 
-1. [#57 — lingo: share a language by code or short link](https://github.com/eireq/eireq.github.io/issues/57) — Same transport question #60 just answered: `src/flags/tierLinks.js` publishes to a table and returns a short code, and a lingo share could use the same shape rather than inventing a second one.
-2. [#56 — lingo: more starters, or a generate-a-silly-language button](https://github.com/eireq/eireq.github.io/issues/56) — A new language starts empty; ship starters or a generator that still saves and downloads like any other language.
-3. [#59 — dum: progress overview, weak words, and a streak that can recover](https://github.com/eireq/eireq.github.io/issues/59) — Lessons, hearts, and streaks exist; there is no overview, no weak-word review, and the lesson screen is tight on a phone.
-4. [#58 — jworld: a way to find countries that aren't yours](https://github.com/eireq/eireq.github.io/issues/58) — Discovery is "know the link"; needs a featured strip and respect for existing privacy flags.
-5. [#61 — random country: weird button and add to tier list](https://github.com/eireq/eireq.github.io/issues/61) — `/rc` already filters by mode; add a "weird one" bias and a one-click drop into `/tiers`.
-6. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The new week-over-week compare from #64 lands in the same view.
-7. [#76 — Plan offline-ready mobile experience for the site sections](https://github.com/eireq/eireq.github.io/issues/76) — A planning issue: inventory routes, decide one install target vs many, mark network-only features. #75 has now shown what an offline queue actually costs, so the inventory can be written against real evidence.
+1. [#56 — lingo: more starters, or a generate-a-silly-language button](https://github.com/eireq/eireq.github.io/issues/56) — A new language starts empty; ship starters or a generator that still saves and downloads like any other language.
+2. [#59 — dum: progress overview, weak words, and a streak that can recover](https://github.com/eireq/eireq.github.io/issues/59) — Lessons, hearts, and streaks exist; there is no overview, no weak-word review, and the lesson screen is tight on a phone.
+3. [#58 — jworld: a way to find countries that aren't yours](https://github.com/eireq/eireq.github.io/issues/58) — Discovery is "know the link"; needs a featured strip and respect for existing privacy flags.
+4. [#61 — random country: weird button and add to tier list](https://github.com/eireq/eireq.github.io/issues/61) — `/rc` already filters by mode; add a "weird one" bias and a one-click drop into `/tiers`.
+5. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The new week-over-week compare from #64 lands in the same view.
+6. [#76 — Plan offline-ready mobile experience for the site sections](https://github.com/eireq/eireq.github.io/issues/76) — A planning issue: inventory routes, decide one install target vs many, mark network-only features. #75 has now shown what an offline queue actually costs, so the inventory can be written against real evidence.
 
 ## P3 — Larger bets / later
 
