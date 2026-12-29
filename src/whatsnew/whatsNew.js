@@ -5,6 +5,21 @@ export const whatsNew = [
     date: "2026-12-29",
     items: [
       {
+        label: "lingo",
+        to: "/lingo",
+        text: "three languages you can open and read straight away. solenne is soft and open with verbs in -ar, kharzh is hard and clipped with verbs in -kh, and tamira is even and syllabic with verbs in -mi. each is built from its own sound system rather than invented word by word, so all five hundred words obey the same rules and the same word never means two things. open one, translate with it, then rename it and rewrite any word you like.",
+      },
+      {
+        label: "lingo",
+        to: "/lingo",
+        text: "a share link, so a language can leave this browser. make a link saves it once and hands back a short code like eireq.github.io/lingo/s/abcd2345, which opens the same words and phrases on another device with no account. a code read off a screen survives being typed — there is no l, o, 0 or 1 in it. if saving fails you still get a link, with the whole language carried in it instead.",
+      },
+      {
+        label: "random country",
+        to: "/rc",
+        text: "show me a weird one, and a way to keep it. the button is biased toward the ninety-two countries whose flags are genuinely odd — nepal's two triangles, mozambique's rifle, bhutan's dragon — and each one arrives with the reason written under it. add to tier list drops whatever is on screen straight into your saved list, so you never have to go and find it again by hand.",
+      },
+      {
         label: "cold war ii",
         to: "/coldwar",
         text: "a map that is actually live now. the half-hourly snapshot was being written and then never published — the job committed it with the same token that github refuses to start a workflow from, so the site kept serving yesterday's file until an unrelated change happened to follow it. the deploy now listens for the snapshot itself. the scheduler behind it moved too: github's cron fired about once a day instead of every thirty minutes, so a cloudflare worker calls the run on the half hour instead, and the page reads eight more wires live through the same worker — the guardian, yonhap, the diplomat, un news, defense one, 19fortyfive, task & purpose and le monde. eighteen feeds now arrive in the browser directly rather than only through the file.",

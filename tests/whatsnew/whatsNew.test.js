@@ -31,6 +31,7 @@ const PAGES = new Set([
   "/jpol",
   "/eirchess",
   "/coldwar",
+  "/rc",
 ]);
 
 test("what's new is a newest-first list of on-site pages", () => {
