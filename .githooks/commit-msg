@@ -1,9 +1,15 @@
 #!/bin/sh
 # commit-msg: a new commit is not a new version.
 #
-# the rule: a commit may only put a version in its subject if it actually
-# changes "version" in package.json. a commit that does not bump the number
-# carries no version at all, and that is the normal case.
+# the rule: a normal commit carries NO version. the only thing allowed to write
+# one into a subject is `npm run release` (scripts/release.mjs), which bumps
+# package.json, commits, and tags the same commit in one go; it sets
+# EIRE_RELEASING=1, and without that variable a versioned subject is refused.
+#
+# why: 234 commits carried a version while only 19 tags existed, so 58 distinct
+# versions were claimed and never released. the earlier rule asked only "did
+# package.json change?", which any commit satisfies by bumping, so the only way
+# to comply was to bump every time. that made every commit look like a release.
 #
 # an earlier draft of this hook only forbade reusing a number, which quietly
 # encouraged bumping on every commit. that was backwards, and is why this
@@ -42,6 +48,15 @@ case "$first" in
   v[0-9]*.[0-9]*.[0-9]*) ;;
   *) exit 0 ;;
 esac
+
+# a versioned subject is a release, and a release is only ever cut by the script
+if [ "$EIRE_RELEASING" != "1" ]; then
+  echo "commit-msg: \"$subject\"" >&2
+  echo "commit-msg: a version belongs to a release, and a release is a tag." >&2
+  echo "commit-msg: only \"npm run release\" may write one, because it also tags the commit." >&2
+  echo "commit-msg: for a normal commit, drop the v$first and describe the change." >&2
+  exit 1
+fi
 
 declared=$(printf '%s' "$first" | sed 's/^v//')
 

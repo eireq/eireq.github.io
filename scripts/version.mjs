@@ -12,6 +12,10 @@
 //   node scripts/version.mjs tag [--push] # tag the current release commit
 //   node scripts/version.mjs show         # what is the current version
 //   node scripts/version.mjs check        # fail on a bad version in HEAD
+//   node scripts/version.mjs verify [range] # fail if a claimed version is untagged
+//
+// the rule: a version belongs to a release, and a release is a tag. a commit
+// may only claim vX.Y.Z if a tag vX.Y.Z points at that same commit.
 //
 // the version lives in package.json, which is the one place the number is
 // written by hand; commit subjects and tags are then checked against it.
@@ -121,6 +125,72 @@ function check() {
   return true;
 }
 
+/**
+ * Every version a commit claims must be the version that was actually released,
+ * meaning a tag points at that commit.
+ *
+ * This is the rule the repo did not have. 234 commits carry a version in the
+ * subject while only 19 tags exist, so 58 distinct versions were claimed and
+ * never released: "every commit is a new release" was literally true.
+ */
+function releases() {
+  const tagged = git(["tag", "--list", "v*"]);
+  const byTag = new Map();
+  if (!tagged) return byTag;
+  for (const name of tagged.split("\n").filter(Boolean)) {
+    let sha = "";
+    try {
+      sha = git(["rev-list", "-n", "1", name]);
+    } catch {
+      continue;
+    }
+    byTag.set(sha, name.replace(/^v/, ""));
+  }
+  return byTag;
+}
+
+/**
+ * Commits whose subject claims a version that is not tagged on that commit.
+ *
+ * `range` limits the walk, e.g. "v2.8.9..HEAD". Without it the whole history is
+ * checked, which is useful for the report but noisy for the past.
+ */
+function untaggedReleases(range = "HEAD") {
+  const tagged = releases();
+  const log = git(["log", range, "--pretty=format:%H\x1f%s"]);
+  if (!log) return [];
+  const problems = [];
+  for (const line of log.split("\n")) {
+    const [sha, subject] = line.split("\x1f");
+    if (!sha || !subject) continue;
+    const claimed = versionInSubject(subject);
+    if (!claimed) continue;
+    const tag = tagged.get(sha);
+    if (tag !== claimed) {
+      problems.push({ sha: sha.slice(0, 7), subject, claimed, tag: tag || null });
+    }
+  }
+  return problems;
+}
+
+function verify(range) {
+  const problems = untaggedReleases(range);
+  if (!problems.length) {
+    console.log(`version: ok (every claimed version in ${range} is tagged)`);
+    return true;
+  }
+  for (const problem of problems) {
+    console.error(
+      `version: ${problem.sha} claims v${problem.claimed} but ${problem.tag ? `is tagged v${problem.tag}` : "has no tag"}: ${problem.subject}`,
+    );
+  }
+  console.error(
+    `version: ${problems.length} commit(s) claim a version that was not released. a version belongs to a release, and a release is a tag.`,
+  );
+  process.exitCode = 1;
+  return false;
+}
+
 function tagCurrent({ push = false } = {}) {
   const version = currentVersion();
   const subject = headSubject();
@@ -155,6 +225,12 @@ try {
       break;
     case "bump": {
       const next = bump(args[0] || "patch");
+      // --dry-run lets the release script compute the plan before touching
+      // package.json, so a --dry-run release really changes nothing
+      if (args.includes("--dry-run")) {
+        console.log(`bumped to ${next}`);
+        break;
+      }
       writeVersion(next);
       console.log(`bumped to ${next}`);
       break;
@@ -169,6 +245,9 @@ try {
       break;
     case "check":
       check();
+      break;
+    case "verify":
+      verify(args[0] || "HEAD");
       break;
     default:
       throw new Error(`unknown command "${command}"`);

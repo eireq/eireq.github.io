@@ -113,26 +113,101 @@ test("a commit may only claim a version it actually bumps to", () => {
   git(["init", "-q"]);
   execFileSync("git", ["-C", sandbox, "config", "core.hooksPath", hooks]);
   git(["add", "-A"]);
-  // introducing package.json counts as writing the version
-  git(["commit", "-q", "-m", "v1.0.0 first release"]);
 
-  // a new commit is not a new version: no bump, so no version allowed
+  // a hand commit may not claim a version at all, even one it writes: a version
+  // belongs to a release, and a release is a tag, which only the release script
+  // makes. this is the rule that stops "every commit is a new release".
   assert.throws(
-    () => git(["commit", "-q", "--allow-empty", "-m", "v1.0.0 again"]),
-    "a commit that does not bump must not claim a version",
+    () => git(["commit", "-q", "-m", "v1.0.0 by hand"]),
+    "a versioned subject must be refused outside the release script",
   );
 
-  // an ordinary commit needs no version at all
-  git(["commit", "-q", "--allow-empty", "-m", "claim issue 57"]);
+  // an ordinary commit needs no version and is the normal case
+  git(["commit", "-q", "-m", "claim issue 57"]);
 
-  // claiming a version it does not write is rejected
+  // a four-number version is still rejected outright
   assert.throws(
-    () => git(["commit", "-q", "--allow-empty", "-m", "v9.9.9 wrong"]),
-    "a subject version must match package.json",
+    () => git(["commit", "-q", "--allow-empty", "-m", "v1.0.1.2 four numbers"]),
+    "a version is MAJOR.MINOR.PATCH",
   );
 
-  // a real release bumps the number first, and is then accepted
+  // the release script's variable is what opens the gate, and even then the
+  // subject must match the staged package.json
+  const release = (message) =>
+    execFileSync(
+      "git",
+      ["-C", sandbox, "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q", "--allow-empty", "-m", message],
+      { encoding: "utf8", stdio: "pipe", env: { ...process.env, EIRE_RELEASING: "1" } },
+    );
+
+  assert.throws(
+    () => release("v9.9.9 wrong"),
+    "even a release must match package.json",
+  );
+
+  // a real release bumps the number and is then accepted
   write("package.json", JSON.stringify({ name: "t", version: "1.0.1" }, null, 2));
   git(["add", "-A"]);
-  git(["commit", "-q", "-m", "v1.0.1 real release"]);
+  release("v1.0.1 real release");
+});
+
+test("a versioned commit is only allowed through the release script", async () => {
+  // 234 commits carried a version while only 19 tags existed, so 58 distinct
+  // versions were claimed and never released. the hook now refuses a versioned
+  // subject unless scripts/release.mjs is the thing committing, because that
+  // script also tags the commit.
+  const { readFileSync } = await import("node:fs");
+  const hook = readFileSync(join(root, ".githooks", "commit-msg"), "utf8");
+  assert.match(hook, /EIRE_RELEASING/, "the hook must gate on the release script");
+  const script = readFileSync(join(root, "scripts", "release.mjs"), "utf8");
+  assert.match(script, /EIRE_RELEASING: "1"/, "the release script must set the variable the hook looks for");
+  assert.match(script, /"tag"/, "the release script must tag the commit it makes");
+});
+
+test("no claimed version after the release script is untagged", () => {
+  // A version belongs to a release, and a release is a tag.
+  //
+  // History cannot be retro-fixed: 227 commits claim a version with no tag, and
+  // two of them claim the SAME version (v2.8.11, from a rebase), so backfilling
+  // tags is not even possible. So the past is grandfathered and the rule is
+  // enforced from the commit that introduced scripts/release.mjs onward.
+  //
+  // The baseline is found rather than hard-coded, so this keeps working as
+  // history grows and needs no editing.
+  let base = "";
+  try {
+    base = execFileSync(
+      "git",
+      ["log", "--diff-filter=A", "--pretty=format:%H", "-n", "1", "--", "scripts/release.mjs"],
+      { cwd: root, encoding: "utf8" },
+    ).trim();
+  } catch {
+    return;
+  }
+  if (!base) return; // the script is not committed yet
+  const tagged = new Set();
+  try {
+    for (const name of execFileSync("git", ["tag", "--list", "v*"], { cwd: root, encoding: "utf8" }).trim().split("\n")) {
+      if (!name) continue;
+      tagged.add(execFileSync("git", ["rev-list", "-n", "1", name], { cwd: root, encoding: "utf8" }).trim());
+    }
+  } catch {
+    return; // no git, or a shallow checkout
+  }
+
+  let log = "";
+  try {
+    log = execFileSync("git", ["log", `${base}..HEAD`, "--pretty=format:%H\x1f%s"], { cwd: root, encoding: "utf8" });
+  } catch {
+    return;
+  }
+
+  const offenders = [];
+  for (const line of log.split("\n")) {
+    const [sha, subject] = line.split("\x1f");
+    if (!sha || !subject) continue;
+    if (!/^v\d+\.\d+\.\d+(?=\s|$)/.test(subject)) continue;
+    if (!tagged.has(sha)) offenders.push(`${sha.slice(0, 7)} ${subject}`);
+  }
+  assert.deepEqual(offenders, [], "a commit claims a version that is not tagged on that commit");
 });

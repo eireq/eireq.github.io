@@ -10,7 +10,9 @@
     "test": "node --test",
     "bump": "node scripts/version.mjs bump patch && git add package.json",
     "tag": "node scripts/version.mjs tag",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks",
+    "release": "node scripts/release.mjs",
+    "verify": "node scripts/version.mjs verify $(git log --diff-filter=A --pretty=format:%H -n 1 -- scripts/release.mjs)..HEAD"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
