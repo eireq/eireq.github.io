@@ -478,6 +478,7 @@ export function headTags(page) {
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:image" content="${SITE}/og.png">`,
     `<meta name="google-site-verification" content="ePz_bVG4jiZArH9rrItRNk8IY7gURIRRspbTQ5GZCCQ">`,
+    `<meta name="google-site-verification" content="Rouvi6IiDGyUGEqfLoQM1T9fGy5eN8pHelASc49BzfY">`,
   ];
 
   for (const entry of [page.jsonLd ?? []].flat()) {
