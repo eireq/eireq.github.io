@@ -2,6 +2,21 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-29",
+    items: [
+      {
+        label: "cold war ii",
+        to: "/coldwar",
+        text: "a map that is actually live now. the half-hourly snapshot was being written and then never published — the job committed it with the same token that github refuses to start a workflow from, so the site kept serving yesterday's file until an unrelated change happened to follow it. the deploy now listens for the snapshot itself. the scheduler behind it moved too: github's cron fired about once a day instead of every thirty minutes, so a cloudflare worker calls the run on the half hour instead, and the page reads eight more wires live through the same worker — the guardian, yonhap, the diplomat, un news, defense one, 19fortyfive, task & purpose and le monde. eighteen feeds now arrive in the browser directly rather than only through the file.",
+      },
+      {
+        label: "lingo",
+        to: "/lingo",
+        text: "take your language somewhere else. next to the download there are now a csv, an anki file, and a separate csv of your phrases. they carry only the words you actually named, paired with the english each one replaces, because the .lingo.json file keeps all five hundred slots including the four hundred you left alone and never says which english word a slot stands for — no use to a flashcard deck. anki gets tab-separated text with no header row, since a header would become a card. a word you deliberately left empty stays an empty cell instead of vanishing.",
+      },
+    ],
+  },
+  {
     date: "2026-12-28",
     items: [
       {
