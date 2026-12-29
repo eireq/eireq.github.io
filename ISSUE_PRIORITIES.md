@@ -36,10 +36,9 @@ Done and closed:
 
 ## P1 — Next
 
-One now, finishing something that already exists and none of them adding storage or transport:
+One left (#62 was claimed), finishing something that already exists and none of them adding storage or transport:
 
-1. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The week-over-week compare from #64 has now landed in the same view, so this finishes a page that is half done.
-2. [#98 — eirchess: spectator mode improvements](https://github.com/eireq/eireq.github.io/issues/98) — A spectator link and result note already exist; live names, clocks, history navigation, and separate spectator chat do not. **Promoted** because the room work from #78, #80 and #81 already gave it most of what it needs.
+1. [#98 — eirchess: spectator mode improvements](https://github.com/eireq/eireq.github.io/issues/98) — A spectator link and result note already exist; live names, clocks, history navigation, and separate spectator chat do not. **Promoted** because the room work from #78, #80 and #81 already gave it most of what it needs.
 
 
 ## P2 — After the near-term work
