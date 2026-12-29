@@ -57,6 +57,47 @@
           </template>
         </p>
       </div>
+
+      <div class="export-row share-row">
+        <span class="export-label">{{ t("lingo.shareLabel") }}</span>
+        <button type="button" class="ghost" :disabled="exportEmpty || sharing" @click="makeShareLink">
+          {{ sharing ? t("lingo.shareWorking") : t("lingo.shareMake") }}
+        </button>
+        <input
+          v-if="shareUrl"
+          class="share-field"
+          type="text"
+          readonly
+          :value="shareUrl"
+          @focus="$event.target.select()"
+        />
+        <button v-if="shareUrl" type="button" class="ghost" @click="copyShareLink">
+          {{ t("lingo.shareCopy") }}
+        </button>
+        <p v-if="shareNote" class="export-hint" :class="{ bad: shareBad }">{{ shareNote }}</p>
+
+        <div class="share-open">
+          <input
+            v-model="pasteCode"
+            class="share-field"
+            type="text"
+            :placeholder="t('lingo.sharePastePlaceholder')"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            @keyup.enter="openShareCode"
+          />
+          <button type="button" class="ghost" :disabled="!pasteCode.trim() || opening" @click="openShareCode">
+            {{ opening ? t("lingo.shareWorking") : t("lingo.shareOpen") }}
+          </button>
+        </div>
+        <p v-if="openAsk" class="confirm">
+          {{ t("lingo.shareReplace") }}
+          <button type="button" @click="acceptOpen">{{ t("lingo.yes") }}</button>
+          <button type="button" class="ghost" @click="openAsk = null">{{ t("lingo.no") }}</button>
+        </p>
+      </div>
       <p v-if="status" class="status" role="status">{{ status }}</p>
 
       <aside class="feature">
@@ -314,7 +355,7 @@
 </template>
 
 <script setup>
-import { computed, onUnmounted, reactive, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import {
   CATEGORIES,
   SAMPLE_TEXT,
@@ -340,6 +381,14 @@ import {
   wordsToCsv,
   wordsToTsv,
 } from "./export.js";
+import {
+  codeFromPaste,
+  decodeLingoShare,
+  encodeLingoHash,
+  loadLingoLink,
+  normalizeLingoCode,
+  publishLingoLink,
+} from "./share.js";
 import { DUM_LANGUAGE } from "../dum/dum.js";
 import { useI18n } from "../i18n.js";
 
@@ -358,8 +407,7 @@ const missingModes = [
 ];
 
 const language = reactive(loadLanguage());
-const tab = ref("translate");
-const direction = ref("forward");
+const tab = ref("translate");const direction = ref("forward");
 const source = ref("");
 const query = ref("");
 const cat = ref("all");
@@ -463,6 +511,75 @@ function applyLanguage(next) {
   language.phrases = fresh.phrases;
 }
 
+// --- opening a shared language -------------------------------------------
+
+const props = defineProps({
+  code: { type: String, default: "" },
+});
+
+// A language opened from a link is remembered like the tier list does it, so a
+// reload shows the same language before the database answers, and the edits
+// made since stay. The code is not re-fetched on every visit.
+const SHARE_STORAGE_KEY = "eire-lingo-share-v1";
+
+function rememberedCode() {
+  try {
+    return localStorage.getItem(SHARE_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function rememberCode(code) {
+  try {
+    if (code) localStorage.setItem(SHARE_STORAGE_KEY, code);
+  } catch {
+    // private mode: the link still opens, it just re-fetches on reload
+  }
+}
+
+function takeHashLanguage() {
+  // a fallback link carries the whole language in the hash, so it needs no
+  // database at all. Read it once, then clear it so a reload does not re-apply
+  // an old copy over the edits made since.
+  const raw = String(window.location.hash || "");
+  if (!raw.startsWith("#l.")) return false;
+  const decoded = decodeLingoShare(raw.slice(3));
+  window.history.replaceState(null, "", window.location.pathname);
+  if (!decoded) return false;
+  applyLanguage(decoded);
+  return true;
+}
+
+async function openSharedCode(code) {
+  opening.value = true;
+  try {
+    const result = await loadLingoLink(code);
+    if (!result.ok) {
+      note(t("lingo.shareNotFound"), true);
+      return;
+    }
+    applyLanguage(result.language);
+    rememberCode(code);
+    note(t("lingo.shareOpened"));
+  } catch {
+    note(t("lingo.shareNotFound"), true);
+  } finally {
+    opening.value = false;
+  }
+}
+
+onMounted(async () => {
+  // a #l. link wins over everything: it is self-contained and the visitor
+  // clicked it just now
+  if (takeHashLanguage()) {
+    note(t("lingo.shareOpened"));
+    return;
+  }
+  const code = normalizeLingoCode(props.code) || rememberedCode();
+  if (code) await openSharedCode(code);
+});
+
 function fill() {
   applyLanguage(fillEmpty(language));
   flash(t("lingo.filled"));
@@ -533,6 +650,98 @@ function downloadPhrases() {
 // what the export row says when it is asked to export nothing
 const exportEmpty = computed(() => definedWords(language).length === 0);
 const phraseEmpty = computed(() => definedPhrases(language).length === 0);
+
+// --- sharing -------------------------------------------------------------
+const sharing = ref(false);
+const opening = ref(false);
+const shareUrl = ref("");
+const shareNote = ref("");
+const shareBad = ref(false);
+const pasteCode = ref("");
+const openAsk = ref(null);
+
+function note(message, bad = false) {
+  shareNote.value = message;
+  shareBad.value = bad;
+}
+
+async function makeShareLink() {
+  sharing.value = true;
+  note("");
+  try {
+    const result = await publishLingoLink(language);
+    if (result.ok) {
+      shareUrl.value = result.url;
+      note(t("lingo.shareMade"));
+      return;
+    }
+    if (result.tooLarge) {
+      // a hash link would be tens of thousands of characters, which no chat
+      // client will send. Say so and leave the download as the way out.
+      shareUrl.value = "";
+      note(t("lingo.shareTooLarge"), true);
+      return;
+    }
+    // any other failure still leaves a working link: the language itself rides
+    // in the hash, so the visitor is never left with nothing to send
+    shareUrl.value = `${window.location.origin}/lingo${encodeLingoHash(language)}`;
+    note(t("lingo.shareFallback"), true);
+  } catch {
+    shareUrl.value = `${window.location.origin}/lingo${encodeLingoHash(language)}`;
+    note(t("lingo.shareFallback"), true);
+  } finally {
+    sharing.value = false;
+  }
+}
+
+async function copyShareLink() {
+  try {
+    await navigator.clipboard.writeText(shareUrl.value);
+    note(t("lingo.shareCopied"));
+  } catch {
+    note(t("lingo.shareCopyFail"), true);
+  }
+}
+
+async function openShareCode() {
+  const code = codeFromPaste(pasteCode.value);
+  if (!code) {
+    note(t("lingo.shareBadCode"), true);
+    return;
+  }
+  opening.value = true;
+  note("");
+  try {
+    const result = await loadLingoLink(code);
+    if (!result.ok) {
+      note(t("lingo.shareNotFound"), true);
+      return;
+    }
+    // opening someone else's language replaces what is here, so ask first when
+    // this browser already has words of its own
+    if (definedWords(language).length > 0) {
+      openAsk.value = result.language;
+      return;
+    }
+    applyShared(result.language);
+  } catch {
+    note(t("lingo.shareNotFound"), true);
+  } finally {
+    opening.value = false;
+  }
+}
+
+function acceptOpen() {
+  const next = openAsk.value;
+  openAsk.value = null;
+  if (next) applyShared(next);
+}
+
+function applyShared(next) {
+  applyLanguage(next);
+  pasteCode.value = "";
+  note(t("lingo.shareOpened"));
+}
 
 function onImport(event) {
   const file = event.target.files?.[0];
@@ -691,6 +900,36 @@ h2 {
   margin: 2px 0 0;
   font-size: 0.8em;
   opacity: 0.55;
+}
+
+.export-hint.bad {
+  color: #ff9d8a;
+  opacity: 0.9;
+}
+
+.share-row {
+  margin-top: 10px;
+}
+
+.share-field {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+}
+
+.share-open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  flex-basis: 100%;
+  margin-top: 6px;
 }
 
 button[disabled] {

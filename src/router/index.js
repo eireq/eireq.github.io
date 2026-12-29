@@ -172,6 +172,14 @@ const router = createRouter({
       meta: { title: "country tier list - eire" },
     },
     {
+      // same idea for a shared language: /lingo opens with a code to fetch
+      path: "/lingo/s/:code",
+      name: "lingo-short",
+      component: () => import("../lingo/LingoView.vue"),
+      props: true,
+      meta: { title: "lingo - eire" },
+    },
+    {
       path: "/politics",
       redirect: "/misc",
     },
@@ -353,6 +361,8 @@ router.afterEach((to) => {
   // a tier list link is one person's list, so it points search engines at the
   // plain page instead of at itself
   const tierLink = to.path.startsWith("/tiers/s/");
+  // a shared language is one person's language, for the same reason
+  const lingoLink = to.path.startsWith("/lingo/s/");
 
   if (seo) document.title = seo.title;
   else if (!flagDetail) document.title = to.meta.title || "eire (eireq)";
@@ -373,7 +383,7 @@ router.afterEach((to) => {
     canonical.setAttribute("rel", "canonical");
     document.head.appendChild(canonical);
   }
-  canonical.setAttribute("href", pageUrl(tierLink ? "/tiers" : to.path));
+  canonical.setAttribute("href", pageUrl(tierLink ? "/tiers" : lingoLink ? "/lingo" : to.path));
 });
 
 // after a deploy, a tab that was already open asks for old chunk files that
