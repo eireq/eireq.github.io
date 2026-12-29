@@ -15,3 +15,11 @@ closest-play.png
 closest-win.png
 closest-final.png
 closest-phone.png
+dist-check
+dist-tmp-*
+tmp-*
+scripts/tmp-*
+scripts/tmp-shot-*.png
+
+# cloudflare wrangler local state
+.wrangler
