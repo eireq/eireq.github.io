@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "../i18n.js";
 import { DEFAULT_SORT, arrangeEntries, filterEntries, normalizeSort } from "../shared/entryIndex.js";
+import { shotUrl } from "../about/projectShots.js";
 
 const props = defineProps({
   // [{ path, label, text, group }] — label and text are i18n keys.
@@ -47,6 +48,24 @@ const visible = computed(() =>
 const sections = computed(() =>
   arrangeEntries(visible.value, sort.value, (entry) => t(entry.label), groupOrder.value),
 );
+
+// A card gets a picture when one exists for its route. Entries without a
+// screenshot keep the plain text card, so a new page does not look broken while
+// it waits for its shot.
+const base = import.meta.env.BASE_URL;
+
+const withShots = computed(() =>
+  sections.value.map((section) => ({
+    ...section,
+    entries: section.entries.map((entry) => {
+      const shot = shotUrl(entry.path, base);
+      const initial = shot
+        ? ""
+        : t(entry.label).replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?";
+      return { ...entry, shot, initial };
+    }),
+  })),
+);
 </script>
 
 <template>
@@ -76,7 +95,7 @@ const sections = computed(() =>
     <p v-if="!visible.length" class="index-empty">{{ t("index.empty") }}</p>
 
     <section
-      v-for="section in sections"
+      v-for="section in withShots"
       :key="section.id || 'all'"
       class="index-section"
     >
@@ -89,8 +108,20 @@ const sections = computed(() =>
           v-for="entry in section.entries"
           :key="entry.path"
           class="index-card"
+          :class="{ 'index-card--shot': entry.shot || entry.initial }"
           :to="entry.path"
         >
+          <span v-if="entry.shot" class="index-shot">
+            <img
+              :src="entry.shot"
+              alt=""
+              width="400"
+              height="225"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span v-else-if="entry.initial" class="index-initial">{{ entry.initial }}</span>
           <h3>{{ t(entry.label) }}</h3>
           <p>{{ t(entry.text) }}</p>
         </router-link>
@@ -169,9 +200,7 @@ const sections = computed(() =>
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
-}
-
-.index-card {
+}.index-card {
   display: block;
   padding: 22px 24px;
   border: 1px solid #222;
@@ -179,6 +208,49 @@ const sections = computed(() =>
   text-decoration: none;
   transition: 0.2s;
   min-height: 140px;
+}
+
+/* a card with a picture becomes a card with a picture: the image runs to the
+   edges and the text keeps the padding */
+.index-card--shot {
+  padding: 0 0 22px;
+  overflow: hidden;
+}
+
+.index-card--shot h3 {
+  padding: 0 24px;
+  margin-top: 18px;
+}
+
+.index-card--shot p {
+  padding: 0 24px;
+}
+
+.index-shot {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  overflow: hidden;
+}
+
+.index-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.index-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+  color: #2e2e2e;
+  font-size: 44px;
+  letter-spacing: -2px;
 }
 
 .index-card:hover {

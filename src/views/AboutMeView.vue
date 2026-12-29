@@ -30,6 +30,9 @@
           </div>
 
           <figure class="hero-avatar">
+            <!-- the discord avatar when the relay answers, otherwise the
+                 github picture, otherwise the drawn flag: three fallbacks so
+                 the corner is never empty and never a broken image -->
             <img
               v-if="avatarSrc"
               :src="avatarSrc"
@@ -39,52 +42,59 @@
               loading="lazy"
               decoding="async"
             />
-            <!-- the drawn stand-in: an ireland countryball wearing a small
-                 slovak flag, which is the whole joke of the page in one shape -->
-            <svg
+            <img
               v-else
-              class="avatar-ball"
+              class="avatar-github"
+              :src="githubAvatar"
+              :alt="t('about.avatarAlt')"
+              width="160"
+              height="160"
+              loading="lazy"
+              decoding="async"
+              @error="githubAvatarFailed = true"
+            />
+            <svg
+              v-if="!avatarSrc && githubAvatarFailed"
+              class="avatar-flag"
               viewBox="0 0 100 100"
               role="img"
-              :aria-label="t('about.avatarAlt')"
+              :aria-label="t('about.avatarFlagAlt')"
             >
               <defs>
-                <clipPath id="eire-ball">
-                  <circle cx="50" cy="54" r="38" />
+                <clipPath id="eire-flag-frame">
+                  <rect x="6" y="12" width="88" height="76" rx="3" />
                 </clipPath>
               </defs>
-              <g clip-path="url(#eire-ball)">
-                <rect x="12" y="16" width="25.34" height="76" fill="#169b62" />
-                <rect x="37.34" y="16" width="25.33" height="76" fill="#ffffff" />
-                <rect x="62.67" y="16" width="25.33" height="76" fill="#ff883e" />
+              <g clip-path="url(#eire-flag-frame)">
+                <rect x="6" y="12" width="88" height="25.34" fill="#ffffff" />
+                <rect x="6" y="37.34" width="88" height="25.33" fill="#0b4ea2" />
+                <rect x="6" y="62.67" width="88" height="25.33" fill="#ee1c25" />
+                <!-- red shield, white double cross on three blue hills: the
+                     part that separates slovakia from the other tricolours -->
+                <path
+                  d="M 22 30 h 22 v 20 q 0 13 -11 17 q -11 -4 -11 -17 z"
+                  fill="#ee1c25"
+                  stroke="#fff"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M 30.4 34.5 h 3.4 v 22 h -3.4 z M 25.6 40.6 h 13 v 3.2 h -13 z M 27 46.8 h 10.2 v 2.8 h -10.2 z"
+                  fill="#fff"
+                />
+                <path
+                  d="M 22 64 q 11 -7 22 0 q -11 9 -22 0 z"
+                  fill="#0b4ea2"
+                />
               </g>
-              <circle
-                cx="50"
-                cy="54"
-                r="38"
+              <rect
+                x="6"
+                y="12"
+                width="88"
+                height="76"
+                rx="3"
                 fill="none"
-                stroke="#0d0d0d"
-                stroke-width="1.6"
-              />
-              <ellipse cx="40" cy="52" rx="6.4" ry="7.4" fill="#fff" />
-              <ellipse cx="60" cy="52" rx="6.4" ry="7.4" fill="#fff" />
-              <circle cx="40.6" cy="53" r="3" fill="#111" />
-              <circle cx="60.6" cy="53" r="3" fill="#111" />
-              <line x1="72" y1="5" x2="72" y2="31" stroke="#c8c8c8" stroke-width="1.6" />
-              <rect x="72" y="5" width="20" height="14" fill="#fff" />
-              <rect x="72" y="9.67" width="20" height="4.66" fill="#0b4ea2" />
-              <rect x="72" y="14.33" width="20" height="4.67" fill="#ee1c25" />
-              <!-- red shield with the white double cross: what separates
-                   slovakia from the other pan-slavic tricolours -->
-              <path
-                d="M 77.6 7.2 h 8.4 v 5.4 q 0 3.2 -4.2 4.6 q -4.2 -1.4 -4.2 -4.6 z"
-                fill="#ee1c25"
-                stroke="#fff"
-                stroke-width="0.5"
-              />
-              <path
-                d="M 81.2 8.2 h 1.2 v 7.4 h -1.2 z M 78.8 10.4 h 6 v 1.1 h -6 z M 79.2 12.6 h 5.2 v 1 h -5.2 z"
-                fill="#fff"
+                stroke="#2a2a2a"
+                stroke-width="1.5"
               />
             </svg>
             <figcaption v-if="presence.activity" class="avatar-activity">
@@ -105,6 +115,17 @@
         </aside>
 
         <h2 id="who" data-toc>{{ t("about.who") }}</h2>
+        <!-- a wall of the good ones behind the intro text: the page's own
+             collection, used as the backdrop for the bit that explains why the
+             collection exists -->
+        <div class="flag-mosaic" aria-hidden="true">
+          <span
+            v-for="flag in mosaic"
+            :key="flag.name"
+            class="mosaic-cell"
+            :style="{ backgroundImage: flag.image ? `url(${flag.image})` : 'none' }"
+          ></span>
+        </div>
         <p>{{ t("about.intro") }}</p>
         <p>{{ t("about.first") }}</p>
         <p>{{ t("about.names") }}</p>
@@ -114,6 +135,24 @@
         <h2 id="interests" data-toc>{{ t("about.interests") }}</h2>
         <p>{{ t("about.interestsText") }}</p>
         <p>{{ t("about.flagsText") }}</p>
+
+        <h2 id="timeline" data-toc>{{ t("about.timeline") }}</h2>
+        <p>{{ t("about.timelineText") }}</p>
+        <ol class="timeline">
+          <li
+            v-for="entry in timeline"
+            :key="entry.date"
+            class="timeline-item"
+            :class="`timeline-item--${entry.kind}`"
+          >
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <time class="timeline-date" :datetime="entry.date">{{
+              formatMonth(entry.date)
+            }}</time>
+            <h3>{{ t(`about.${entry.title}`) }}</h3>
+            <p>{{ t(`about.${entry.text}`) }}</p>
+          </li>
+        </ol>
 
         <h2 id="movies" data-toc>{{ t("about.movies") }}</h2>
         <p>{{ t("about.moviesText") }}</p>
@@ -147,6 +186,18 @@
         <p>{{ t("about.codingText") }}</p>
         <p>{{ t("about.projectsText") }}</p>
 
+        <figure class="wide-shot">
+          <img
+            :src="wideShot"
+            :alt="t('about.wideShotAlt')"
+            width="1200"
+            height="675"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>{{ t("about.wideShotCaption") }}</figcaption>
+        </figure>
+
         <h3 class="subhead">{{ t("about.projects") }}</h3>
         <p class="hint">{{ t("about.projectsHint") }}</p>
         <div class="project-grid">
@@ -175,6 +226,61 @@
         <p class="hint">
           {{ t("about.moreProjects") }}
           <a href="https://github.com/eireq" target="_blank" rel="noreferrer">github</a>.
+        </p>
+
+        <h3 class="subhead">{{ t("about.highlights") }}</h3>
+        <p class="hint">{{ t("about.highlightsHint") }}</p>
+        <div class="highlight-list">
+          <article
+            v-for="item in highlights"
+            :key="item.path"
+            class="highlight"
+          >
+            <RouterLink class="highlight-shot" :to="item.path">
+              <img
+                :src="item.shot"
+                alt=""
+                width="600"
+                height="338"
+                loading="lazy"
+                decoding="async"
+              />
+            </RouterLink>
+            <div class="highlight-copy">
+              <p class="highlight-kicker">{{ t(`about.${item.kicker}`) }}</p>
+              <h4>
+                <RouterLink :to="item.path">{{ t(item.label) }}</RouterLink>
+              </h4>
+              <p>{{ t(`about.${item.text}`) }}</p>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="subhead">{{ t("about.gallery") }}</h3>
+        <p class="hint">{{ t("about.galleryHint") }}</p>
+        <div class="shot-grid">
+          <RouterLink
+            v-for="shot in gallery"
+            :key="shot.path"
+            class="shot-card"
+            :to="shot.path"
+            :aria-label="`${t(shot.label)} — ${t('about.galleryOpen')}`"
+          >
+            <img
+              :src="shot.src"
+              alt=""
+              width="400"
+              height="225"
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{{ t(shot.label) }}</span>
+          </RouterLink>
+        </div>
+        <p class="hint">
+          {{ t("about.galleryMore") }}
+          <RouterLink to="/games">{{ t("nav.games") }}</RouterLink>,
+          <RouterLink to="/tools">{{ t("nav.tools") }}</RouterLink>.
         </p>
 
         <h3 class="subhead">{{ t("about.stack") }}</h3>
@@ -276,7 +382,8 @@ import { useI18n } from "../i18n.js";
 import { siteNav } from "../siteNav.js";
 import { flagSlug, loadFlags, utcDateKey } from "../flags/flags.js";
 import { cachedFlagImageUrl } from "../shared/flagImageCache.js";
-import { projectShots } from "../about/projectShots.js";
+import { SHOT_DIR, SITE_SHOTS, shotUrl } from "../about/projectShots.js";
+import { FIRST_COMMIT, GITHUB_USER, MOSAIC_FLAGS, TIMELINE } from "../about/timeline.js";
 import {
   MUSIC_LINKS,
   spotifyEmbedUrl,
@@ -288,7 +395,9 @@ import {
   STACK,
   factIndexForDate,
   flagCorpusStats,
+  flagExtras,
   localTimeLabel,
+  monthsSince,
   navCounts,
   normalizePresence,
   pickFavoriteFlags,
@@ -310,6 +419,12 @@ const localTime = ref(localTimeLabel(new Date(), TIME_ZONE));
 const presence = ref({ online: false, status: "offline", activity: null, name: "" });
 
 const avatarSrc = computed(() => presence.value.avatarUrl || "");
+
+// the picture github already hosts, used when lanyard says nothing. It is a
+// local copy in public/me, so the page does not depend on github being up and
+// does not leak a visitor's request to a third party just to draw a corner
+const githubAvatar = `${import.meta.env.BASE_URL}me/github-avatar.jpg`;
+const githubAvatarFailed = ref(false);
 
 onMounted(async () => {
   const timer = window.setInterval(() => {
@@ -339,18 +454,133 @@ onMounted(async () => {
 // a screenshot is optional: drop public/me/shots/<file> in, add the line to
 // projectShots.js, and the card uses it. a route with no line keeps the letter
 // placeholder, so the page is never broken by a missing image
+const base = import.meta.env.BASE_URL;
+
 const projects = computed(() =>
   PROJECT_CARDS.map((card) => {
     const slug = card.path.replace(/^\//, "").replace(/\//g, "-");
-    const file = projectShots[slug] || "";
     return {
       ...card,
-      shot: file ? `${import.meta.env.BASE_URL}me/shots/${file}` : "",
+      shot: shotUrl(card.path, base),
       initial: t(card.label).replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?",
       slug,
     };
   }),
 );
+
+// the one big picture: a montage of four of the pages, so the section opens
+// with a range rather than a second copy of the card right below it
+const wideShot = `${base}${SHOT_DIR}/collage.jpg`;
+
+// a wall of everything else, so the page has more than one image on it. the
+// order is the order the site itself lists things in, so it reads as a tour
+// rather than a random dump
+const GALLERY = [
+  { path: "/games/hexo", label: "games.hexo" },
+  { path: "/games/go", label: "games.go" },
+  { path: "/games/hexchess", label: "games.hexchess" },
+  { path: "/games/otrio", label: "games.otrio" },
+  { path: "/games/connect", label: "games.connect" },
+  { path: "/games/hexle", label: "games.hexle" },
+  { path: "/games/flagquiz", label: "games.flagQuiz" },
+  { path: "/games/daily", label: "games.dailyFlag" },
+  { path: "/games/closest", label: "games.closest" },
+  { path: "/games/onion", label: "games.onion" },
+  { path: "/games/racing", label: "games.racing" },
+  { path: "/games/kerf", label: "games.kerf" },
+  { path: "/games/roof", label: "games.roof" },
+  { path: "/kht", label: "games.kht" },
+  { path: "/flagdb", label: "tools.flagDatabase" },
+  { path: "/flagdb/weeks", label: "tools.weeks" },
+  { path: "/tiers", label: "tools.tierList" },
+  { path: "/compare", label: "tools.compare" },
+  { path: "/rc", label: "tools.randomCountry" },
+  { path: "/tools/pi", label: "tools.pi" },
+  { path: "/tools/periodic", label: "tools.periodic" },
+  { path: "/tools/gravity", label: "tools.gravity" },
+  { path: "/coldwar", label: "tools.coldwar" },
+  { path: "/lingo", label: "tools.lingo" },
+  { path: "/dum", label: "tools.dum" },
+  { path: "/pumpernickel", label: "tools.pumpernickel" },
+  { path: "/saves", label: "tools.saves" },
+  { path: "/jworld", label: "home.featJworld" },
+];
+
+const gallery = GALLERY.filter((entry) => SITE_SHOTS[entry.path]).map((entry) => ({
+  ...entry,
+  src: shotUrl(entry.path, base),
+}));
+
+// ---- greatest hits -------------------------------------------------------
+
+// Four pages, each with a reason it exists rather than a description of what
+// it does. The screenshot is the same file the cards use, so a recapture
+// updates both. `label` is a full i18n key because two of these are not in
+// PROJECT_CARDS and so have no card label to borrow.
+const HIGHLIGHTS = [
+  {
+    path: "/eirchess",
+    label: "games.eirchess",
+    kicker: "highlightEirchessKicker",
+    text: "highlightEirchessText",
+  },
+  {
+    path: "/games/hexo",
+    label: "games.hexo",
+    kicker: "highlightHexoKicker",
+    text: "highlightHexoText",
+  },
+  {
+    path: "/flagdb",
+    label: "tools.flagDatabase",
+    kicker: "highlightFlagdbKicker",
+    text: "highlightFlagdbText",
+  },
+  {
+    path: "/games/kerf",
+    label: "games.kerf",
+    kicker: "highlightKerfKicker",
+    text: "highlightKerfText",
+  },
+];
+
+const highlights = computed(() =>
+  HIGHLIGHTS.filter((item) => SITE_SHOTS[item.path]).map((item) => ({
+    ...item,
+    shot: shotUrl(item.path, base),
+  })),
+);
+
+// ---- timeline ------------------------------------------------------------
+
+const timeline = TIMELINE;
+
+// "aug 2026", lowercased like the rest of the page. The month name comes from
+// the browser so a locale that spells months differently still reads right.
+function formatMonth(dateKey) {
+  const [year, month] = String(dateKey || "").split("-").map(Number);
+  if (!year || !month) return "";
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+      .format(new Date(Date.UTC(year, month - 1, 1)))
+      .toLowerCase();
+  } catch {
+    return dateKey;
+  }
+}
+
+// how long this has been going, so the page does not quote a number that was
+// true on the day it was written
+const monthsRunning = computed(() => monthsSince(FIRST_COMMIT));
+
+// ---- mosaic --------------------------------------------------------------
+
+const mosaic = ref([]);
+
 
 const stack = STACK;
 
@@ -367,6 +597,7 @@ const flags = ref([]);
 
 const stats = computed(() => {
   const corpus = flagCorpusStats(flags.value);
+  const extras = flagExtras(flags.value);
   const menu = navCounts(siteNav);
   return [
     { key: "about.statTotal", value: corpus.total },
@@ -378,6 +609,9 @@ const stats = computed(() => {
     { key: "about.statGames", value: menu.games },
     { key: "about.statTools", value: menu.tools },
     { key: "about.statLanguages", value: languages.length },
+    { key: "about.statDated", value: extras.dated },
+    { key: "about.statDesigners", value: extras.designers },
+    { key: "about.statMonths", value: monthsRunning.value },
   ].filter((stat) => Number(stat.value) > 0);
 });
 
@@ -405,6 +639,19 @@ onMounted(async () => {
     }),
   );
   favoriteFlags.value = [...picked];
+
+  // the mosaic: the same cache, so these are already there on a second visit.
+  // A flag the corpus no longer has is skipped rather than left as a hole.
+  const byName = new Map(flags.value.map((flag) => [flag.name, flag]));
+  const wall = MOSAIC_FLAGS.map((name) => byName.get(name)).filter(Boolean);
+  const cells = wall.map((flag) => ({ name: flag.name, image: "" }));
+  mosaic.value = cells;
+  await Promise.all(
+    cells.map(async (cell) => {
+      cell.image = await cachedFlagImageUrl(byName.get(cell.name).svgUrl);
+    }),
+  );
+  mosaic.value = [...cells];
 });
 
 // ---- fact of the day -----------------------------------------------------
@@ -441,11 +688,11 @@ const sections = computed(() => {
   const keys = [
     { id: "who", key: "about.who" },
     { id: "interests", key: "about.interests" },
+    { id: "timeline", key: "about.timeline" },
     { id: "movies", key: "about.movies" },
     { id: "music", key: "about.music" },
     { id: "coding", key: "about.coding" },
-    { id: "currently", key: "about.currently" },
-    { id: "flags", key: "about.favoriteFlags" },
+    { id: "currently", key: "about.currently" },    { id: "flags", key: "about.favoriteFlags" },
     { id: "facts", key: "about.randomFacts" },
     { id: "where", key: "about.where" },
   ];
@@ -579,10 +826,13 @@ const sections = computed(() => {
 }
 
 /* a stand-in that reads as deliberate rather than broken */
-.avatar-ball {
+.avatar-flag {
   display: block;
   width: 160px;
   height: 160px;
+  border: 1px solid #222;
+  border-radius: 4px;
+  background: #0b0b0b;
 }
 
 .avatar-activity {
@@ -729,6 +979,246 @@ const sections = computed(() => {
   color: #888;
   font-size: 14px;
   line-height: 1.55;
+}
+
+/* ---- pictures ---- */
+
+/* one big picture, so the coding section opens with evidence rather than
+   another paragraph */
+.wide-shot {
+  margin: 0 0 34px;
+}
+
+.wide-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #222;
+  border-radius: 4px;
+}
+
+.wide-shot figcaption {
+  margin-top: 10px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* the wall of everything else: four across on a wide screen, two on a phone */
+.shot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.shot-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #1e1e1e;
+  color: #999;
+  text-decoration: none;
+  transition: 0.18s;
+  overflow: hidden;
+}
+
+.shot-card:hover,
+.shot-card:focus-visible {
+  border-color: #fff;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.shot-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #0d0d0d;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.shot-card span {
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ---- mosaic ---- */
+
+/* the wall behind the intro: the collection, used as the reason the section
+   exists. It fades out at the bottom so the paragraph under it stays readable
+   rather than fighting the flags for attention. */
+.flag-mosaic {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 26px;
+  border: 1px solid #1a1a1a;
+  padding: 4px;
+  background: #060606;
+}
+
+.mosaic-cell {
+  aspect-ratio: 3 / 2;
+  background-color: #0d0d0d;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.85;
+}
+
+/* ---- timeline ---- */
+
+.timeline {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0 0 0 26px;
+  border-left: 1px solid #242424;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0 0 26px 4px;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -31px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #333;
+  border: 1px solid #000;
+}
+
+.timeline-item--start .timeline-dot {
+  background: #f4cb45;
+}
+
+.timeline-item--site .timeline-dot {
+  background: #4a90d9;
+}
+
+.timeline-item--game .timeline-dot {
+  background: #3ba55d;
+}
+
+.timeline-item--tool .timeline-dot {
+  background: #a06bd0;
+}
+
+.timeline-item--now .timeline-dot {
+  background: #fff;
+}
+
+.timeline-date {
+  display: block;
+  color: #666;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: lowercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-item h3 {
+  margin: 4px 0 6px;
+  font-size: 19px;
+  font-weight: normal;
+  color: #fff;
+  letter-spacing: -0.3px;
+}
+
+.timeline-item p {
+  margin: 0 !important;
+  color: #999 !important;
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+}
+
+/* ---- greatest hits ---- */
+
+.highlight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.highlight {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 0;
+  border: 1px solid #1e1e1e;
+  overflow: hidden;
+}
+
+/* alternate the picture side, so four of these do not read as a list */
+.highlight:nth-child(even) .highlight-shot {
+  order: 2;
+}
+
+.highlight-shot {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #0d0d0d;
+  overflow: hidden;
+}
+
+.highlight-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: 0.2s;
+}
+
+.highlight:hover .highlight-shot img {
+  transform: scale(1.02);
+}
+
+.highlight-copy {
+  padding: 20px 24px 20px 0;
+}
+
+.highlight:nth-child(even) .highlight-copy {
+  padding: 20px 0 20px 24px;
+}
+
+.highlight-kicker {
+  margin: 0 0 8px !important;
+  color: #f4cb45 !important;
+  font-size: 12px !important;
+  text-transform: lowercase;
+  letter-spacing: 1.5px;
+}
+
+.highlight-copy h4 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.highlight-copy h4 a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.highlight-copy h4 a:hover,
+.highlight-copy h4 a:focus-visible {
+  text-decoration: underline;
+}
+
+.highlight-copy p {
+  margin: 0 !important;
+  color: #999 !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
 }
 
 /* ---- stack ---- */
@@ -962,8 +1452,8 @@ const sections = computed(() => {
   }
 
   .hero-avatar,
-  .hero-avatar img,
-  .avatar-ball {
+.hero-avatar img,
+.avatar-flag {
     width: 110px;
     height: 110px;
   }
@@ -980,6 +1470,28 @@ const sections = computed(() => {
 
   .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  .shot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flag-mosaic {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .highlight {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .highlight:nth-child(even) .highlight-shot {
+    order: 0;
+  }
+
+  .highlight-copy,
+  .highlight:nth-child(even) .highlight-copy {
+    padding: 16px 18px 20px;
   }
 
   .stat dd {

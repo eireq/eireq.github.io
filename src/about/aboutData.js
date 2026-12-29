@@ -58,6 +58,44 @@ export const ABOUT_KEYS = [
   "presenceOnline",
   "projects",
   "projectsHint",
+  "wideShotAlt",
+  "wideShotCaption",
+  "gallery",
+  "galleryHint",
+  "galleryOpen",
+  "galleryMore",
+  "highlights",
+  "highlightsHint",
+  "highlightEirchessKicker",
+  "highlightEirchessText",
+  "highlightHexoKicker",
+  "highlightHexoText",
+  "highlightFlagdbKicker",
+  "highlightFlagdbText",
+  "highlightKerfKicker",
+  "highlightKerfText",
+  "timeline",
+  "timelineText",
+  "timelineStartTitle",
+  "timelineStartText",
+  "timelineSiteTitle",
+  "timelineSiteText",
+  "timelineLangsTitle",
+  "timelineLangsText",
+  "timelineJworldTitle",
+  "timelineJworldText",
+  "timelineHexoTitle",
+  "timelineHexoText",
+  "timelineEirchessTitle",
+  "timelineEirchessText",
+  "timelineRulebookTitle",
+  "timelineRulebookText",
+  "timelineNowTitle",
+  "timelineNowText",
+  "statDated",
+  "statDesigners",
+  "statMonths",
+  "avatarFlagAlt",
   "stack",
   "stackText",
   "statsTitle",
@@ -144,6 +182,41 @@ export function navCounts(nav = []) {
     return (entry?.items || []).length;
   };
   return { games: count("/games"), tools: count("/tools") };
+}
+
+// The corpus facts that are not a category count. Each one is derived, so none
+// of them can drift away from the data the flag pages show.
+export function flagExtras(flags) {
+  const list = Array.isArray(flags) ? flags : [];
+  const designers = new Set();
+  let dated = 0;
+  let oldest = "";
+
+  for (const flag of list) {
+    const designer = String(flag?.designer || "").trim();
+    if (designer) designers.add(designer);
+    const date = String(flag?.adoptionDate || "");
+    // the corpus has a few BC dates written as "-0036-01-01", which sort first
+    // and would otherwise be reported as the oldest without saying so
+    if (date) {
+      dated += 1;
+      if (!oldest || date < oldest) oldest = date;
+    }
+  }
+
+  return { designers: designers.size, dated, oldest };
+}
+
+// how long the site has been going, as a whole number of months
+export function monthsSince(startKey, today = new Date()) {
+  const [year, month, day] = String(startKey || "").split("-").map(Number);
+  if (!year || !month || !day) return 0;
+  const start = new Date(Date.UTC(year, month - 1, day));
+  const months =
+    (today.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    (today.getUTCMonth() - start.getUTCMonth());
+  // a partial month does not count until the same day comes round
+  return today.getUTCDate() >= start.getUTCDate() ? months : months - 1;
 }
 
 function hashString(text) {

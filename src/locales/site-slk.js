@@ -791,6 +791,7 @@ export const siteSlk = {
       "moje zámená sú väčšinou on/jeho, ale na zámenách mi veľmi nezáleží, takže môžete používať aké chcete.",
     localTime: "teraz je asi",
     avatarAlt: "nakreslený avatar eire",
+    avatarFlagAlt: "vlajka slovenska nakreslená ako avatar",
     presenceOnline: "online na discorde",
     presenceOffline: "teraz nie som na discorde",
     interests: "moje záujmy",
@@ -812,6 +813,60 @@ export const siteSlk = {
     coding: "programovanie a projekty",
     projects: "tie, čo sa oplatí otvoriť",
     projectsHint: "každá karta je stránka, ktorú si môžeš hneď zahrať alebo použiť.",
+    wideShotAlt:
+      "koláž zo štyroch častí: doska eirchess, databáza vlajok, mapa studenej vojny a menu roof run",
+    wideShotCaption:
+      "štyri stránky odtiaľto: šachový variant s vlastnými pravidlami, databáza 1755 vlajok, živá mapa a hra o skákaní po strechách. všetko, na čo sa dá kliknúť, je spravené a leží v tomto repe.",
+    gallery: "zvyšok v obrázkoch",
+    galleryHint:
+      "každá hra a nástroj na tejto stránke, tak ako naozaj vyzerá. klikni na jednu a otvorí sa.",
+    galleryOpen: "otvoriť stránku",
+    galleryMore: "viac z oboch nájdeš v",
+    highlights: "štyri, ktoré by som ukázal ako prvé",
+    highlightsHint:
+      "nie štyri najlepšie, ale štyri, za ktorými je najviac.",
+    highlightEirchessKicker: "to najväčšie",
+    highlightEirchessText:
+      "dvanásť stĺpcov na desať radov, vlastná sada figúrok, pravidlá ako pdf a dopravný strážnik, ktorý dokáže zastaviť strelca. začalo to ako vtip o priveľa šachových variantoch a skončilo ako najväčšia vec tu.",
+    highlightHexoKicker: "to, na čo som hrdý",
+    highlightHexoText:
+      "hexagonálne piškvorky, kde je stred obsadený pred prvým ťahom, každý ťah sú dva kamene a šesť v rade vyhráva na troch osiach. aj to, o čom rozprávam aj bez toho, aby sa ma niekto pýtal.",
+    highlightFlagdbKicker: "to užitočné",
+    highlightFlagdbText:
+      "1755 vlajok s filtrami podľa farby, pomeru, roka a dizajnéra, každá s vlastnou stránkou. existuje preto, lebo každá iná stránka s vlajkami odo mňa najprv chcela účet.",
+    highlightKerfKicker: "to zlé",
+    highlightKerfText:
+      "držíš a stúpaš, pustíš a padáš, a skala sa zužuje. jedno tlačidlo, a jediná hra tu, v ktorej naozaj prehrávam.",
+    timeline: "ako sa to sem dostalo",
+    timelineText:
+      "väčšina sa stala za štyri mesiace, čo prekvapuje aj mňa.",
+    timelineStartTitle: "účet",
+    timelineStartText:
+      "github účet, pod ktorým to všetko je, vznikol vo februári 2026.",
+    timelineSiteTitle: "prvý commit",
+    timelineSiteText:
+      "jedna stránka, bez buildu a s layoutom, ktorý som prepísal viackrát, než chcem počítať.",
+    timelineLangsTitle: "dva jazyky, o ktoré nikto nežiadal",
+    timelineLangsText:
+      "ruština a klingončina pribudli v ten istý deň. klingončina je približná a stojím si za ňou.",
+    timelineJworldTitle: "jWorld 1.0 je vonku",
+    timelineJworldText:
+      "súkromná simulácia Zeme, hlavne aby som mohol kresliť hranice a potom sa s nimi hádať.",
+    timelineHexoTitle: "HeXO, potom Otrio",
+    timelineHexoText:
+      "dve stolové hry za dva dni, obe hrateľné s človekom na jednej obrazovke.",
+    timelineEirchessTitle: "vzniká eirchess",
+    timelineEirchessText:
+      "prvá verzia dosky 12x10, ktorá potom dva týždne rástla o figúrky, o ktoré nikto nežiadal.",
+    timelineRulebookTitle: "pravidlá k tomu",
+    timelineRulebookText:
+      "skutočné pdf, s kapitolami a príkladmi, pre hru, ktorá existuje len v karte prehliadača.",
+    timelineNowTitle: "teraz",
+    timelineNowText:
+      "stále pridávam. táto stránka je to najnovšie.",
+    statDated: "vlajok s dátumom",
+    statDesigners: "známych dizajnérov",
+    statMonths: "mesiacov tomu",
     stack: "postavené na",
     stackText:
       "všetko je tu statická stránka: žiadny vlastný server, žiadna databáza pri builde a nič, na čo treba účet.",

@@ -1375,6 +1375,7 @@ export const messages = {
         "my pronouns are mostly he/him, but i do not really care about pronouns, so you can use whatever you want.",
       localTime: "it is about",
       avatarAlt: "a drawn avatar of eire",
+      avatarFlagAlt: "the flag of slovakia, drawn as the avatar",
       presenceOnline: "online on discord",
       presenceOffline: "not on discord right now",
       interests: "my interests",
@@ -1397,6 +1398,60 @@ export const messages = {
       proud: "projects i'm proud of",
       projects: "the ones worth opening",
       projectsHint: "every card is a page you can play or use right now.",
+      wideShotAlt:
+        "a four panel montage: the eirchess board, the flag database, the cold war map, and the roof run menu",
+      wideShotCaption:
+        "four of the pages here: a chess variant with its own rulebook, a database of 1,755 flags, a live map, and a game about jumping roofs. everything you can click is built and hosted from this repo.",
+      gallery: "the rest of it, in pictures",
+      galleryHint:
+        "every game and tool on this site, as it actually looks. click one and it opens.",
+      galleryOpen: "open the page",
+      galleryMore: "there are more of both on",
+      highlights: "the four i would show you first",
+      highlightsHint:
+        "not the best four, the four with the most going on behind them.",
+      highlightEirchessKicker: "the big one",
+      highlightEirchessText:
+        "twelve files by ten ranks, its own piece set, a rulebook you can download as a pdf, and a traffic warden who can stop a bishop. it started as a joke about too many chess variants and turned into the largest thing here.",
+      highlightHexoKicker: "the proud one",
+      highlightHexoText:
+        "hexagonal tic-tac-toe where the middle is claimed before anyone moves, every turn is two stones, and six in a line wins on three axes. also the one i will tell you about unprompted.",
+      highlightFlagdbKicker: "the useful one",
+      highlightFlagdbText:
+        "1,755 flags you can filter by colour, ratio, year and designer, with a page each. it exists because every other flag site wanted me to make an account first.",
+      highlightKerfKicker: "the mean one",
+      highlightKerfText:
+        "hold to climb, let go to drop, and the rock closes in. it is one button, and it is the only game here i actually lose at.",
+      timeline: "how this got here",
+      timelineText:
+        "most of it happened in four months, which surprises me too.",
+      timelineStartTitle: "the account",
+      timelineStartText:
+        "the github account this all lives under was made in february 2026.",
+      timelineSiteTitle: "the first commit",
+      timelineSiteText:
+        "one page, no build step, and a layout that has been rewritten more times than i want to count.",
+      timelineLangsTitle: "two languages nobody asked for",
+      timelineLangsText:
+        "russian and klingon went in on the same day. the klingon is approximate and i stand by it.",
+      timelineJworldTitle: "jWorld 1.0",
+      timelineJworldText:
+        "a private earth simulation, mostly so i could draw borders and then argue with them.",
+      timelineHexoTitle: "HeXO, then Otrio",
+      timelineHexoText:
+        "two board games in two days, both playable against a person on one screen.",
+      timelineEirchessTitle: "eirchess exists",
+      timelineEirchessText:
+        "the first version of the 12x10 board, which then spent two weeks growing pieces nobody asked for.",
+      timelineRulebookTitle: "a rulebook for it",
+      timelineRulebookText:
+        "a real pdf, with sections and examples, for a game that only exists in a browser tab.",
+      timelineNowTitle: "now",
+      timelineNowText:
+        "still adding things. this page is the newest of them.",
+      statDated: "flags with a date",
+      statDesigners: "named designers",
+      statMonths: "months of this",
       stack: "built with",
       stackText:
         "everything here is a static site: no server of my own, no build-time database, and nothing that needs an account.",
@@ -1779,6 +1834,7 @@ export const messages = {
         "meine Pronomen sind meistens er/ihm, aber Pronomen sind mir nicht besonders wichtig.",
       localTime: "es ist ungefähr",
       avatarAlt: "ein gezeichneter avatar von eire",
+      avatarFlagAlt: "die flagge der slowakei, als avatar gezeichnet",
       presenceOnline: "online auf discord",
       presenceOffline: "gerade nicht auf discord",
       interests: "meine Interessen",
@@ -1800,6 +1856,60 @@ export const messages = {
       coding: "programmierung & projekte",
       projects: "die, die sich lohnen",
       projectsHint: "jede karte ist eine seite, die du jetzt spielen oder benutzen kannst.",
+      wideShotAlt:
+        "eine collage aus vier feldern: das eirchess-brett, die flaggendatenbank, die kalte-krieg-karte und das roof-run-menü",
+      wideShotCaption:
+        "vier der seiten hier: eine schachvariante mit eigenem regelbuch, eine datenbank mit 1.755 flaggen, eine live-karte und ein spiel über springende dächer. alles, was du anklicken kannst, ist gebaut und liegt in diesem repo.",
+      gallery: "der rest, in bildern",
+      galleryHint:
+        "jedes spiel und jedes werkzeug hier, so wie es wirklich aussieht. klick eins an und es öffnet sich.",
+      galleryOpen: "seite öffnen",
+      galleryMore: "mehr von beidem gibt es auf",
+      highlights: "die vier, die ich zuerst zeigen würde",
+      highlightsHint:
+        "nicht die vier besten, sondern die vier, hinter denen am meisten steckt.",
+      highlightEirchessKicker: "das große",
+      highlightEirchessText:
+        "zwölf linien mal zehn reihen, ein eigenes figurenset, ein regelbuch als pdf und ein verkehrsposten, der einen läufer aufhalten kann. angefangen als witz über zu viele schachvarianten, jetzt das größte hier.",
+      highlightHexoKicker: "das, auf das ich stolz bin",
+      highlightHexoText:
+        "hexagonales tic-tac-toe, bei dem die mitte vor dem ersten zug belegt wird, jeder zug zwei steine sind und sechs in einer reihe auf drei achsen gewinnt. auch das, von dem ich ungefragt erzähle.",
+      highlightFlagdbKicker: "das nützliche",
+      highlightFlagdbText:
+        "1.755 flaggen, filterbar nach farbe, seitenverhältnis, jahr und designer, jede mit eigener seite. es gibt es, weil jede andere flaggenseite erst ein konto wollte.",
+      highlightKerfKicker: "das gemeine",
+      highlightKerfText:
+        "halten zum klettern, loslassen zum fallen, und der fels kommt näher. ein knopf, und das einzige spiel hier, bei dem ich wirklich verliere.",
+      timeline: "wie es hierher kam",
+      timelineText:
+        "das meiste davon passierte in vier monaten, was mich auch überrascht.",
+      timelineStartTitle: "das konto",
+      timelineStartText:
+        "das github-konto, unter dem das alles liegt, entstand im februar 2026.",
+      timelineSiteTitle: "der erste commit",
+      timelineSiteText:
+        "eine seite, kein build-schritt und ein layout, das öfter neu geschrieben wurde, als ich zählen will.",
+      timelineLangsTitle: "zwei sprachen, nach denen niemand gefragt hat",
+      timelineLangsText:
+        "russisch und klingonisch kamen am selben tag dazu. das klingonisch ist ungefähr, und dazu stehe ich.",
+      timelineJworldTitle: "jWorld 1.0 ist da",
+      timelineJworldText:
+        "eine private erdsimulation, vor allem damit ich grenzen zeichnen und mich dann mit ihnen streiten kann.",
+      timelineHexoTitle: "HeXO, dann Otrio",
+      timelineHexoText:
+        "zwei brettspiele an zwei tagen, beide gegen eine person am selben bildschirm spielbar.",
+      timelineEirchessTitle: "eirchess entsteht",
+      timelineEirchessText:
+        "die erste version des 12x10-bretts, die dann zwei wochen lang figuren bekam, nach denen niemand gefragt hat.",
+      timelineRulebookTitle: "ein regelbuch dafür",
+      timelineRulebookText:
+        "ein echtes pdf, mit abschnitten und beispielen, für ein spiel, das nur in einem browser-tab existiert.",
+      timelineNowTitle: "jetzt",
+      timelineNowText:
+        "ich füge immer noch sachen hinzu. diese seite ist das neueste davon.",
+      statDated: "flaggen mit datum",
+      statDesigners: "benannte designer",
+      statMonths: "monate davon",
       stack: "gebaut mit",
       stackText:
         "alles hier ist eine statische seite: kein eigener server, keine datenbank beim bauen und nichts, wofür man ein konto braucht.",
@@ -2685,6 +2795,7 @@ messages.rus = mergeMessages(messages.eng, {
       "обычно я использую местоимения он/его, но мне это не особенно важно.",
     localTime: "сейчас примерно",
     avatarAlt: "нарисованный аватар eire",
+    avatarFlagAlt: "флаг Словакии в виде нарисованного аватара",
     presenceOnline: "в сети в discord",
     presenceOffline: "сейчас не в discord",
     interests: "мои интересы",
@@ -2706,6 +2817,60 @@ messages.rus = mergeMessages(messages.eng, {
     coding: "кодинг и проекты",
     projects: "те, что стоит открыть",
     projectsHint: "каждая карточка — страница, в которую можно играть или пользоваться прямо сейчас.",
+    wideShotAlt:
+      "коллаж из четырёх частей: доска eirchess, база флагов, карта холодной войны и меню roof run",
+    wideShotCaption:
+      "четыре страницы отсюда: шахматный вариант со своим сводом правил, база из 1755 флагов, живая карта и игра про прыжки по крышам. всё, на что можно нажать, сделано и лежит в этом репозитории.",
+    gallery: "всё остальное в картинках",
+    galleryHint:
+      "каждая игра и каждый инструмент сайта — так, как они выглядят на самом деле. нажмите на любую и она откроется.",
+    galleryOpen: "открыть страницу",
+    galleryMore: "больше того и другого есть в",
+    highlights: "четыре, которые я показал бы первыми",
+    highlightsHint:
+      "не четыре лучших, а четыре, за которыми больше всего стоит.",
+    highlightEirchessKicker: "самое большое",
+    highlightEirchessText:
+      "двенадцать вертикалей на десять горизонталей, свой набор фигур, свод правил в pdf и регулировщик, который может остановить слона. начиналось как шутка про слишком много шахматных вариантов, а стало самым большим здесь.",
+    highlightHexoKicker: "то, чем я горжусь",
+    highlightHexoText:
+      "гексагональные крестики-нолики, где центр занят до первого хода, каждый ход — два камня, а шесть в ряд побеждают по трём осям. ещё это то, о чём я рассказываю без повода.",
+    highlightFlagdbKicker: "полезное",
+    highlightFlagdbText:
+      "1755 флагов с фильтрами по цвету, пропорциям, году и дизайнеру, у каждого своя страница. существует потому, что все остальные сайты флагов сначала требовали аккаунт.",
+    highlightKerfKicker: "злое",
+    highlightKerfText:
+      "держишь — поднимаешься, отпускаешь — падаешь, а порода сжимается. одна кнопка, и единственная игра здесь, в которой я правда проигрываю.",
+    timeline: "как это появилось",
+    timelineText:
+      "большая часть случилась за четыре месяца, что удивляет и меня.",
+    timelineStartTitle: "аккаунт",
+    timelineStartText:
+      "аккаунт на github, под которым всё это лежит, появился в феврале 2026.",
+    timelineSiteTitle: "первый коммит",
+    timelineSiteText:
+      "одна страница, без сборки, и вёрстка, которую я переписывал чаще, чем хочу считать.",
+    timelineLangsTitle: "два языка, о которых никто не просил",
+    timelineLangsText:
+      "русский и клингонский появились в один день. клингонский приблизительный, и я за него отвечаю.",
+    timelineJworldTitle: "вышел jWorld 1.0",
+    timelineJworldText:
+      "приватная симуляция Земли, в основном чтобы рисовать границы и потом спорить с ними.",
+    timelineHexoTitle: "HeXO, потом Otrio",
+    timelineHexoText:
+      "две настольные игры за два дня, обе играются с человеком на одном экране.",
+    timelineEirchessTitle: "появляется eirchess",
+    timelineEirchessText:
+      "первая версия доски 12x10, которая потом две недели обрастала фигурами, о которых никто не просил.",
+    timelineRulebookTitle: "свод правил к нему",
+    timelineRulebookText:
+      "настоящий pdf, с разделами и примерами, для игры, которая существует только во вкладке браузера.",
+    timelineNowTitle: "сейчас",
+    timelineNowText:
+      "всё ещё добавляю. эта страница — самое новое из этого.",
+    statDated: "флагов с датой",
+    statDesigners: "известных дизайнеров",
+    statMonths: "месяцев этому",
     stack: "сделано на",
     stackText:
       "всё здесь — статический сайт: нет своего сервера, нет базы данных при сборке и ничего, для чего нужен аккаунт.",
