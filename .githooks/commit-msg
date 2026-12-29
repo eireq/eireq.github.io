@@ -54,7 +54,7 @@ if [ "$EIRE_RELEASING" != "1" ]; then
   echo "commit-msg: \"$subject\"" >&2
   echo "commit-msg: a version belongs to a release, and a release is a tag." >&2
   echo "commit-msg: only \"npm run release\" may write one, because it also tags the commit." >&2
-  echo "commit-msg: for a normal commit, drop the v$first and describe the change." >&2
+  echo "commit-msg: for a normal commit, drop the $first and describe the change." >&2
   exit 1
 fi
 
