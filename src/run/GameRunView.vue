@@ -207,13 +207,14 @@
               <small v-if="item.lastError" class="pending-error">
                 {{ t("run.lastError") }} {{ item.lastError }}
               </small>
-              <button
-                v-if="item.status === 'rejected'"
-                type="button"
-                @click="dropPending(item.id)"
-              >
-                {{ t("run.dismiss") }}
-              </button>
+              <div v-if="item.status === 'rejected'" class="pending-actions">
+                <button type="button" @click="retryRejected(item.id)">
+                  {{ t("run.sendNow") }}
+                </button>
+                <button type="button" @click="dropPending(item.id)">
+                  {{ t("run.dismiss") }}
+                </button>
+              </div>
             </li>
           </ul>
           <div class="menu-buttons">
@@ -275,7 +276,13 @@ import {
   scoreEntry,
   writePending,
 } from "@/run/pendingScores.js";
-import { dismissRejected, flushPending, renameQueued, summarize } from "@/run/scoreSync.js";
+import {
+  dismissRejected,
+  flushPending,
+  requeueRejected,
+  renameQueued,
+  summarize,
+} from "@/run/scoreSync.js";
 import { ensureGameDb } from "@/shared/gameDb.js";
 import { useI18n } from "@/i18n.js";
 import "@/run/style.css";
@@ -666,6 +673,11 @@ function enqueue(run) {
 function dropPending(id) {
   pendingList.value = dismissRejected(pendingList.value, id);
   if (currentEntryId === id) submitState.value = { state: "", error: "" };
+}
+
+function retryRejected(id) {
+  pendingList.value = requeueRejected(pendingList.value, id);
+  retryPending();
 }
 
 function retryPending() {

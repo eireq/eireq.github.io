@@ -5,6 +5,7 @@ import {
   dismissRejected,
   flushPending,
   renameQueued,
+  requeueRejected,
   summarize,
 } from "../../src/run/scoreSync.js";
 
@@ -125,6 +126,26 @@ test("a rejected entry can be dismissed", () => {
   writePending([dead], storage);
   assert.deepEqual(dismissRejected([dead], entry.id, storage), []);
   assert.equal(storage.getItem(PENDING_KEY), "[]");
+});
+
+test("a rejected score can be retried after its cause is fixed", async () => {
+  const entry = scoreEntry(RUN, { now: 1000 });
+  const dead = { ...entry, status: "rejected", lastError: "missing column" };
+  const storage = memoryStore();
+  writePending([dead], storage);
+
+  const queued = requeueRejected([dead], entry.id, storage);
+  assert.equal(queued[0].status, "pending");
+  assert.equal(queued[0].lastError, "");
+
+  const report = await flushPending({
+    list: queued,
+    db: fakeDb([{ ok: true }]),
+    storage,
+    now: 2000,
+  });
+  assert.deepEqual(report.submitted.map((item) => item.id), [entry.id]);
+  assert.deepEqual(report.pending, []);
 });
 
 test("a score older than the window is not sent at all", async () => {

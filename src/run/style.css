@@ -351,6 +351,11 @@ body.run-page {
   overflow-wrap: anywhere;
 }
 
+.run-game .pending-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .run-game .pending-list button {
   font-size: 8px;
   padding: 6px 10px;
