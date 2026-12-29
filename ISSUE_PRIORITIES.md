@@ -32,7 +32,7 @@ Done and closed:
 
 ## P1 — Next
 
-1. [#55 — lingo: export a language to anki / csv](https://github.com/eireq/eireq.github.io/issues/55) — `.lingo.json` download exists; add CSV and an Anki-importable format alongside it. The smallest item left that finishes something people already use, and it needs no new storage or transport.
+(empty — #55 was claimed; see In progress)
 
 ## P2 — After the near-term work
 
