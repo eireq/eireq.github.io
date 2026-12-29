@@ -184,6 +184,27 @@ export const siteRus = {
     hidePool: "скрыть страны",
     showPool: "показать страны",
   },
+  randomCountry: {
+    eyebrow: "случайная страна",
+    title: "выбери место.",
+    intro:
+      "та же база флагов, что в викторине и обозревателе. мир больше, чем кажется.",
+    yourPlace: "твоё случайное место",
+    randomize: "случайно",
+    weird: "покажи странную",
+    addToTiers: "в тирлист",
+    addedToTier: "добавлено в тир",
+    openTiers: "открыть тирлист",
+    pool: "весь набор",
+    entries: "записей",
+    find: "найти запись",
+    search: "поиск…",
+    empty: "ничего не найдено.",
+    loading: "загружаю базу флагов…",
+    poolFilter: "набор",
+    openRecord: "открыть запись флага →",
+    pickPrompt: "нажми случайно",
+  },
   lingo: {
     title: "lingo.",
     intro:

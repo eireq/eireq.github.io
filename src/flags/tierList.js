@@ -286,6 +286,42 @@ export function readShareHash(hash = "") {
   return decodeTierShare(value.slice(3));
 }
 
+/**
+ * Put one country into the saved tier list, and say whether it landed.
+ *
+ * Used by the random-country page, which has a flag and wants to drop it into a
+ * tier without making the visitor go and find it again. The tier page reads
+ * storage once on mount, so writing here and navigating is enough: the list is
+ * there when it opens.
+ *
+ * A country already on the board is moved rather than duplicated, because
+ * sanitizeTierState keeps the first copy and the visitor would otherwise press
+ * the button and see nothing change.
+ *
+ * Returns the tier it landed in, or null when there was nothing to do.
+ */
+export function addCountryToTier(id, { tierId = null, storage = null } = {}) {
+  const clean = String(id || "").trim();
+  if (!clean) return null;
+
+  const saved = (storage || readTierStorage()) || { title: "", tiers: defaultTiers() };
+  const state = sanitizeTierState(saved, null);
+
+  // the last tier is the usual "unranked" end of the board, which is where a
+  // visitor dropping a country in without choosing expects it to go
+  const target =
+    state.tiers.find((tier) => tier.id === tierId) ||
+    state.tiers[state.tiers.length - 1];
+
+  for (const tier of state.tiers) {
+    tier.ids = tier.ids.filter((item) => item !== clean);
+  }
+  target.ids.push(clean);
+
+  writeTierStorage(state);
+  return { tier: target, state };
+}
+
 export function readTierStorage() {
   try {
     const raw = localStorage.getItem(TIER_STORAGE_KEY);

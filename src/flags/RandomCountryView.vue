@@ -29,6 +29,7 @@
         <output class="random-picker__result" aria-live="polite">
           {{ selectedLabel }}
         </output>
+        <p v-if="reason" class="random-picker__reason">{{ reason }}</p>
         <div class="random-picker__actions">
           <button
             class="random-picker__button"
@@ -38,6 +39,22 @@
           >
             {{ t("randomCountry.randomize") }}
           </button>
+          <button
+            class="random-picker__button random-picker__button--weird"
+            type="button"
+            :disabled="!pool.length"
+            @click="pickWeirdOne"
+          >
+            {{ t("randomCountry.weird") }}
+          </button>
+          <button
+            v-if="selectedFlag"
+            class="random-picker__link"
+            type="button"
+            @click="dropIntoTier"
+          >
+            {{ t("randomCountry.addToTiers") }}
+          </button>
           <RouterLink
             v-if="selectedFlag"
             class="random-picker__link"
@@ -46,6 +63,10 @@
             {{ t("randomCountry.openRecord") }}
           </RouterLink>
         </div>
+        <p v-if="dropped" class="random-picker__dropped" role="status">
+          {{ t("randomCountry.addedToTier") }} {{ dropped }}.
+          <RouterLink to="/tiers">{{ t("randomCountry.openTiers") }}</RouterLink>
+        </p>
       </div>
     </section>
 
@@ -93,6 +114,8 @@ import {
   shortName,
   shuffle,
 } from "./flags.js";
+import { addCountryToTier } from "./tierList.js";
+import { pickWeird, weirdReason } from "./weirdFlags.js";
 import { useI18n } from "../i18n.js";
 
 const { t } = useI18n();
@@ -146,7 +169,34 @@ function pickRandom() {
     return;
   }
   selectedFlag.value = shuffle(pool.value)[0];
+  dropped.value = "";
 }
+
+/**
+ * A pick biased toward the odd flags, which is the point of the button: a plain
+ * reshuffle of the same pool would be indistinguishable from "another one".
+ */
+function pickWeirdOne() {
+  if (!pool.value.length) {
+    selectedFlag.value = null;
+    return;
+  }
+  selectedFlag.value = pickWeird(pool.value, { avoid: selectedFlag.value });
+  dropped.value = "";
+}
+
+const dropped = ref("");
+
+/** Put the country on screen into the saved tier list, in its last tier. */
+function dropIntoTier() {
+  if (!selectedFlag.value) return;
+  const result = addCountryToTier(shortName(selectedFlag.value));
+  dropped.value = result ? result.tier.label : "";
+}
+
+const reason = computed(() =>
+  selectedFlag.value ? weirdReason(shortName(selectedFlag.value)) : "",
+);
 
 function flagRoute(flag) {
   return {
@@ -222,6 +272,27 @@ h1 {
   letter-spacing: -1px;
   margin-bottom: 20px;
   overflow-wrap: anywhere;
+}
+
+.random-picker__reason {
+  margin: 0 0 16px;
+  color: #9ad;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.random-picker__dropped {
+  margin: 14px 0 0;
+  color: #888;
+  font-size: 14px;
+}
+
+.random-picker__dropped a {
+  color: #9ad;
+}
+
+.random-picker__button--weird {
+  border-color: #556;
 }
 
 .random-picker__actions {

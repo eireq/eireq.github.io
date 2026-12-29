@@ -184,6 +184,27 @@ export const siteDeu = {
     hidePool: "länder ausblenden",
     showPool: "länder zeigen",
   },
+  randomCountry: {
+    eyebrow: "zufälliges land",
+    title: "wähl einen ort.",
+    intro:
+      "dieselbe flaggendatenbank wie das quiz und der flaggen-explorer. die welt ist größer, als du denkst.",
+    yourPlace: "dein zufälliger ort",
+    randomize: "zufällig",
+    weird: "zeig mir eine seltsame",
+    addToTiers: "zur tierliste",
+    addedToTier: "in tier",
+    openTiers: "tierliste öffnen",
+    pool: "der ganze vorrat",
+    entries: "einträge",
+    find: "eintrag finden",
+    search: "suchen…",
+    empty: "nichts gefunden.",
+    loading: "flaggendatenbank wird geladen…",
+    poolFilter: "vorrat",
+    openRecord: "flaggeneintrag öffnen →",
+    pickPrompt: "auf zufällig drücken",
+  },
   lingo: {
     title: "lingo.",
     intro:
