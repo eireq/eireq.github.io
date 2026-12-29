@@ -24,7 +24,10 @@
 //
 // Deploy (needs a free Cloudflare account), from the cloudflare/ directory:
 //   npx wrangler deploy
-// then set PROXY_URL in src/coldwar/situation.js to the printed workers.dev url.
+// The name, the cron and the repo vars live in wrangler.toml, so do not pass
+// --name here: the worker is called `coldwarguy` and a different name would
+// create a second worker instead of updating it.
+// Then set PROXY_URL in src/coldwar/situation.js to the printed workers.dev url.
 // Until that is done the page simply skips the proxy: every call is optional.
 //
 // Secrets the cron needs (set with `npx wrangler secret put <NAME>`):
@@ -33,6 +36,10 @@
 // Vars live in wrangler.toml: GITHUB_REPO and GITHUB_WORKFLOW.
 
 // exported so the site's tests can prove PROXIED_SOURCES is all allowed here
+//
+// Two hosts were removed on 2026-12-29 after probing them through the live
+// worker: hindustantimes.com answered 200 with an empty body and arabnews.com
+// answered 403, so neither could ever contribute a headline.
 export const ALLOWED_HOSTS = new Set([
   "feeds.bbci.co.uk",
   "www.theguardian.com",
@@ -44,8 +51,6 @@ export const ALLOWED_HOSTS = new Set([
   "www.themoscowtimes.com",
   "meduza.io",
   "www.thehindu.com",
-  "www.hindustantimes.com",
-  "www.arabnews.com",
   "www.defenseone.com",
   "www.19fortyfive.com",
   "www.atlanticcouncil.org",
@@ -56,9 +61,13 @@ export const ALLOWED_HOSTS = new Set([
   "thediplomat.com",
 ]);
 
-// the site, plus localhost so the dev server can use it too
+// the site, plus the dev server so a local build can use the proxy too.
+// vite is not pinned to a port, so it uses 5173; the 5201 entries are from a
+// session that ran a second dev server on that port.
 const ALLOWED_ORIGINS = new Set([
   "https://eireq.github.io",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
   "http://localhost:5201",
   "http://127.0.0.1:5201",
 ]);

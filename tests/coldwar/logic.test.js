@@ -502,6 +502,16 @@ test("proxied source ids and names are unique", () => {
   }
 });
 
+test("the worker allows the vite dev server, not just the deployed site", async () => {
+  // vite is not pinned to a port, so it serves on 5173. If the worker only
+  // allowed the production origin, a local page would get a CORS refusal and
+  // silently fall back to the snapshot with no error anyone would notice.
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../cloudflare/coldwar-proxy.js", import.meta.url), "utf8");
+  assert.match(src, /"http:\/\/localhost:5173"/, "worker should allow the vite dev origin");
+  assert.match(src, /"http:\/\/127\.0\.0\.1:5173"/);
+});
+
 test("snapshot and live lists do not overlap into double counting", () => {
   // the same wire can be in both halves; buildFeed dedupes by title, and the
   // per-source cap is applied after, so a wire in both is not counted twice
