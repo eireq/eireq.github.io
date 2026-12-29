@@ -2,11 +2,15 @@
 #
 # Deploy from this directory with:  npx wrangler deploy
 #
+# `name` must match the worker that already exists in the dashboard
+# (coldwarguy.eireball.workers.dev), or wrangler creates a second worker
+# instead of replacing the Hello World starter.
+#
 # The cron is the point: GitHub's own scheduler for coldwar-feed.yml is
 # best-effort and in practice fired roughly once a day rather than every 30
 # minutes. This calls the GitHub dispatch API instead, which is punctual.
 
-name = "coldwar-proxy"
+name = "coldwarguy"
 main = "coldwar-proxy.js"
 compatibility_date = "2026-12-01"
 
