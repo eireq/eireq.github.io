@@ -601,7 +601,7 @@ export const SNAPSHOT_SOURCES = [
 //
 // After `npx wrangler deploy cloudflare/coldwar-proxy.js --name coldwar-proxy`,
 // set this to the printed url, e.g. "https://coldwar-proxy.you.workers.dev".
-export const PROXY_URL = "";
+export const PROXY_URL = "https://coldwarguy.eireball.workers.dev";
 
 /** The feeds worth reading through the proxy when it is available. */
 export const PROXIED_SOURCES = [
