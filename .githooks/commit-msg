@@ -1,12 +1,20 @@
 #!/bin/sh
-# commit-msg: one versioning rule, enforced at the only moment it can be.
+# commit-msg: a new commit is not a new version.
+#
+# the rule: a commit may only put a version in its subject if it actually
+# changes "version" in package.json. a commit that does not bump the number
+# carries no version at all, and that is the normal case.
+#
+# an earlier draft of this hook only forbade reusing a number, which quietly
+# encouraged bumping on every commit. that was backwards, and is why this
+# checks the staged package.json instead.
 #
 # a version is "vX.Y.Z" as the first word of the subject, and nothing else.
 # the fourth number older commits carry (v2.8.7.34) is gone: it was a commit
 # counter and it drifted, so let git be the counter.
 #
-# when a subject carries a version it must equal "version" in package.json,
-# which is the one place the number is written by hand.
+# rewording an existing release commit (git commit --amend) keeps a version
+# without re-bumping, so use --no-verify for that one case.
 #
 # skip it once with: git commit --no-verify
 #
@@ -29,43 +37,37 @@ case "$first" in
     ;;
 esac
 
-# not a release commit: nothing more to check
+# not a versioned commit: nothing more to check. this is the normal case.
 case "$first" in
   v[0-9]*.[0-9]*.[0-9]*) ;;
   *) exit 0 ;;
 esac
 
 declared=$(printf '%s' "$first" | sed 's/^v//')
-package=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n 1)
 
-if [ -z "$package" ]; then
-  echo "commit-msg: could not read \"version\" from package.json" >&2
+# the version this commit is staged to write
+staged=$(git show :package.json 2>/dev/null |
+  sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
+
+if [ -z "$staged" ]; then
+  echo "commit-msg: could not read \"version\" from the staged package.json" >&2
   exit 1
 fi
 
-if [ "$declared" != "$package" ]; then
-  echo "commit-msg: the subject says v$declared but package.json says $package." >&2
-  echo "commit-msg: run \"npm run bump\" to move the number, or fix the subject." >&2
+if [ "$declared" != "$staged" ]; then
+  echo "commit-msg: the subject says v$declared but package.json says $staged." >&2
+  echo "commit-msg: a version commit must write that version into package.json." >&2
   exit 1
 fi
 
-# a version belongs to exactly one commit. without this, every commit made
-# while package.json still held the same number would claim it too, and the
-# tag would end up not containing them.
-#
-# an amend replaces HEAD, so it may reuse HEAD's own version; prepare-commit-msg
-# leaves a marker for that. anything else may not.
-if [ -f "$(git rev-parse --git-path AMENDING)" ]; then
-  exit 0
-fi
-
-duplicate=$(git log --format=%s --all --no-walk | awk -v want="v$declared" '
-  $1 == want { print; exit }
-')
-if [ -n "$duplicate" ]; then
-  echo "commit-msg: v$declared is already used by another commit:" >&2
-  echo "commit-msg:   $duplicate" >&2
-  echo "commit-msg: run \"npm run bump\" for a new number, or drop the version for a non-release commit." >&2
+# the version must actually be new in this commit. if package.json is
+# unchanged, this commit is not a release and has no business claiming one.
+if git diff --cached --quiet HEAD -- package.json; then
+  echo "commit-msg: \"$subject\"" >&2
+  echo "commit-msg: this commit does not change the version in package.json," >&2
+  echo "commit-msg: so it is not a release. drop the v$declared from the subject." >&2
+  echo "commit-msg: a new commit is not a new version." >&2
+  echo "commit-msg: (rewording an existing release? use --no-verify)" >&2
   exit 1
 fi
 

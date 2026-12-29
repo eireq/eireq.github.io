@@ -65,6 +65,11 @@ test("commits after the cutover carry three numbers or none", () => {
 });
 
 test("no two commits claim the same version", () => {
+  // only look at commits made after the tooling landed. history before that
+  // carries duplicates that are not worth rewriting, and the 2026-12-29 merge
+  // left two copies of the same commits in the log, which is what KNOWN
+  // records. anything new is a real mistake.
+  const KNOWN = new Set(["v2.8.10", "v2.8.11"]);
   let log = "";
   try {
     log = execFileSync("git", ["log", "--pretty=%s", `${CUTOVER}..HEAD`], {
@@ -83,16 +88,13 @@ test("no two commits claim the same version", () => {
     if (owner) duplicates.push(`${match[0]}: "${owner}" and "${line}"`);
     else seen.set(match[0], line);
   }
-  // v2.8.10 is claimed twice on purpose and cannot be repaired without
-  // rewriting a pushed commit; see the note in the release-versioning topic.
-  const known = new Set(["v2.8.10"]);
   const unexpected = duplicates.filter(
-    (entry) => !known.has(entry.split(":")[0]),
+    (entry) => !KNOWN.has(entry.split(":")[0]),
   );
   assert.deepEqual(unexpected, [], "a version belongs to exactly one commit");
 });
 
-test("the commit-msg hook rejects a reused version", () => {
+test("a commit may only claim a version it actually bumps to", () => {
   const sandbox = mkdtempSync(join(tmpdir(), "eire-version-"));
   const hooks = join(root, ".githooks");
   if (!existsSync(join(hooks, "commit-msg"))) return;
@@ -111,17 +113,26 @@ test("the commit-msg hook rejects a reused version", () => {
   git(["init", "-q"]);
   execFileSync("git", ["-C", sandbox, "config", "core.hooksPath", hooks]);
   git(["add", "-A"]);
+  // introducing package.json counts as writing the version
   git(["commit", "-q", "-m", "v1.0.0 first release"]);
 
-  // a second commit may not reuse v1.0.0
+  // a new commit is not a new version: no bump, so no version allowed
   assert.throws(
     () => git(["commit", "-q", "--allow-empty", "-m", "v1.0.0 again"]),
-    "a reused version must be rejected",
+    "a commit that does not bump must not claim a version",
   );
 
   // an ordinary commit needs no version at all
   git(["commit", "-q", "--allow-empty", "-m", "claim issue 57"]);
 
-  // an amend may keep HEAD's version
-  git(["commit", "-q", "--amend", "--allow-empty", "-m", "v1.0.0 reworded"]);
+  // claiming a version it does not write is rejected
+  assert.throws(
+    () => git(["commit", "-q", "--allow-empty", "-m", "v9.9.9 wrong"]),
+    "a subject version must match package.json",
+  );
+
+  // a real release bumps the number first, and is then accepted
+  write("package.json", JSON.stringify({ name: "t", version: "1.0.1" }, null, 2));
+  git(["add", "-A"]);
+  git(["commit", "-q", "-m", "v1.0.1 real release"]);
 });
