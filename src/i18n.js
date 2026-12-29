@@ -1206,6 +1206,7 @@ export const messages = {
       dbError: "database error",
       pending: "unsent",
       pendingTitle: "unsent scores",
+      lastError: "last error:",
       sendNow: "send now",
       dismiss: "dismiss",
       sending: "sending...",

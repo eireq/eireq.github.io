@@ -204,6 +204,9 @@
               <span class="pending-mode">{{ modeLabel(item.game) }}</span>
               <span class="pending-score">{{ format(item.score) }}</span>
               <span class="pending-state">{{ pendingState(item) }}</span>
+              <small v-if="item.lastError" class="pending-error">
+                {{ t("run.lastError") }} {{ item.lastError }}
+              </small>
               <button
                 v-if="item.status === 'rejected'"
                 type="button"
@@ -403,7 +406,9 @@ const submitLine = computed(() => {
   if (current.state === "synced") return t("run.submitted");
   if (current.state === "rejected") return `${t("run.rejected")} ${current.error}`.trim();
   if (current.state === "queued") {
-    return online.value ? t("run.queuedPending") : t("run.queuedOffline");
+    const status = online.value ? t("run.queuedPending") : t("run.queuedOffline");
+    const pending = pendingList.value.find((item) => item.id === currentEntryId);
+    return `${status}${pending?.lastError ? ` ${t("run.lastError")} ${pending.lastError}` : ""}`;
   }
   return "";
 });

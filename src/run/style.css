@@ -345,6 +345,12 @@ body.run-page {
   color: var(--yellow);
 }
 
+.run-game .pending-error {
+  grid-column: 1 / -1;
+  color: #ff8b7a;
+  overflow-wrap: anywhere;
+}
+
 .run-game .pending-list button {
   font-size: 8px;
   padding: 6px 10px;
