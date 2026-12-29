@@ -237,6 +237,12 @@ export const siteRus = {
     import: "импорт",
     imported: "язык импортирован.",
     importFail: "этот файл не язык из lingo.",
+    exportLabel: "экспорт",
+    exportCsv: "csv",
+    exportAnki: "anki",
+    exportPhrases: "фразы в csv",
+    exportEmpty: "сначала назови несколько слов. в файлы попадает только то, что ты написал.",
+    exportWords: "слов в этих файлах",
     yourLanguage: "твой язык",
     english: "английский",
     cat: {

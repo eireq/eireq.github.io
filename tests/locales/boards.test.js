@@ -23,7 +23,7 @@ function leaves(value, prefix = "") {
   return [prefix];
 }
 
-const sections = ["play", "hexo", "connect", "go", "otrio", "hexchess", "run", "dum"];
+const sections = ["play", "hexo", "connect", "go", "otrio", "hexchess", "run", "dum", "lingo"];
 
 test("cave, dum, and the game menus match in the four real locales", () => {
   for (const section of sections) {

@@ -237,6 +237,12 @@ export const siteDeu = {
     import: "importieren",
     imported: "sprache importiert.",
     importFail: "diese datei ist keine lingo-sprache.",
+    exportLabel: "exportieren",
+    exportCsv: "csv",
+    exportAnki: "anki",
+    exportPhrases: "sätze als csv",
+    exportEmpty: "benenne zuerst ein paar wörter. die exports enthalten nur, was du geschrieben hast.",
+    exportWords: "wörter in diesen dateien",
     yourLanguage: "deine sprache",
     english: "englisch",
     cat: {

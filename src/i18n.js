@@ -382,6 +382,12 @@ export const messages = {
       import: "import",
       imported: "language imported.",
       importFail: "that file is not a lingo language.",
+      exportLabel: "export",
+      exportCsv: "csv",
+      exportAnki: "anki",
+      exportPhrases: "phrases csv",
+      exportEmpty: "name some words first. the exports only carry what you wrote.",
+      exportWords: "words in these files",
       yourLanguage: "your language",
       english: "english",
       cat: {

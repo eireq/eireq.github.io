@@ -240,6 +240,12 @@ export const siteSlk = {
     import: "importovať",
     imported: "jazyk importovaný.",
     importFail: "tento súbor nie je jazyk z lingo.",
+    exportLabel: "exportovať",
+    exportCsv: "csv",
+    exportAnki: "anki",
+    exportPhrases: "frázy ako csv",
+    exportEmpty: "najprv pomenuj pár slov. do súborov ide len to, čo si napísal.",
+    exportWords: "slov v týchto súboroch",
     yourLanguage: "tvoj jazyk",
     english: "angličtina",
     cat: {

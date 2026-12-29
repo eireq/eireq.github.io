@@ -38,6 +38,25 @@
           @change="onImport"
         />
       </div>
+
+      <div class="export-row">
+        <span class="export-label">{{ t("lingo.exportLabel") }}</span>
+        <button type="button" class="ghost" :disabled="exportEmpty" @click="downloadCsv">
+          {{ t("lingo.exportCsv") }}
+        </button>
+        <button type="button" class="ghost" :disabled="exportEmpty" @click="downloadAnki">
+          {{ t("lingo.exportAnki") }}
+        </button>
+        <button type="button" class="ghost" :disabled="phraseEmpty" @click="downloadPhrases">
+          {{ t("lingo.exportPhrases") }}
+        </button>
+        <p class="export-hint">
+          <template v-if="exportEmpty">{{ t("lingo.exportEmpty") }}</template>
+          <template v-else>
+            {{ definedWords(language).length }} {{ t("lingo.exportWords") }}
+          </template>
+        </p>
+      </div>
       <p v-if="status" class="status" role="status">{{ status }}</p>
 
       <aside class="feature">
@@ -312,6 +331,15 @@ import {
   saveLanguage,
   translate,
 } from "./lingo.js";
+import {
+  EXPORTS,
+  definedPhrases,
+  definedWords,
+  fileSlug,
+  phrasesToCsv,
+  wordsToCsv,
+  wordsToTsv,
+} from "./export.js";
 import { DUM_LANGUAGE } from "../dum/dum.js";
 import { useI18n } from "../i18n.js";
 
@@ -474,25 +502,37 @@ function confirmPending() {
   pending.value = "";
 }
 
-function fileSlug(name) {
-  const slug = name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return slug || "language";
+/** Hand a string to the browser as a file. */
+function saveFile(text, extension, mime) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${fileSlug(language.name)}.${extension}`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function download() {
   const body = JSON.stringify(normalizeLanguage(language), null, 2);
-  const blob = new Blob([body], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${fileSlug(language.name)}.lingo.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+  saveFile(body, "lingo.json", "application/json");
 }
+
+function downloadCsv() {
+  saveFile(wordsToCsv(language), "csv", "text/csv;charset=utf-8");
+}
+
+function downloadAnki() {
+  saveFile(wordsToTsv(language), "anki.txt", "text/tab-separated-values;charset=utf-8");
+}
+
+function downloadPhrases() {
+  saveFile(phrasesToCsv(language), "phrases.csv", "text/csv;charset=utf-8");
+}
+
+// what the export row says when it is asked to export nothing
+const exportEmpty = computed(() => definedWords(language).length === 0);
+const phraseEmpty = computed(() => definedPhrases(language).length === 0);
 
 function onImport(event) {
   const file = event.target.files?.[0];
@@ -624,6 +664,7 @@ h2 {
 }
 
 .file-row,
+.export-row,
 .actions,
 .choice,
 .confirm {
@@ -631,6 +672,30 @@ h2 {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.export-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.export-label {
+  font-size: 0.85em;
+  opacity: 0.65;
+  margin-right: 2px;
+}
+
+.export-hint {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  font-size: 0.8em;
+  opacity: 0.55;
+}
+
+button[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .tabs {
