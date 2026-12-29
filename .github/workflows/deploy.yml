@@ -49,16 +49,20 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # compare against what the site is serving right now, ignoring line
-          # endings, so an unchanged snapshot costs a few seconds and no build
+          # Compare the headlines, not the file. generatedAt is rewritten on
+          # every run and `failures` lists whichever feeds happened to blink, so
+          # comparing the raw JSON would report a change 48 times a day and
+          # rebuild ~1800 prerendered pages to publish an identical feed.
           live=$(curl -fsS -H 'cache-control: no-cache' \
             "https://eireq.github.io/data/coldwar-feed.json?cb=$GITHUB_RUN_ID" \
-            | tr -d '\r\n' || true)
-          repo=$(tr -d '\r\n' < public/data/coldwar-feed.json)
+            | jq -cS 'del(.generatedAt, .failures)' 2>/dev/null || true)
+          repo=$(jq -cS 'del(.generatedAt, .failures)' public/data/coldwar-feed.json)
           if [ -n "$live" ] && [ "$live" = "$repo" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "the published snapshot already matches; skipping the build"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "the headlines moved; rebuilding"
           fi
 
   build:
