@@ -100,6 +100,33 @@
       </div>
       <p v-if="status" class="status" role="status">{{ status }}</p>
 
+      <aside class="feature starters">
+        <div>
+          <p class="feature-title">{{ t("lingo.startersTitle") }}</p>
+          <p class="hint">{{ t("lingo.startersText") }}</p>
+        </div>
+        <div class="starter-list">
+          <button
+            v-for="starter in STARTERS"
+            :key="starter.id"
+            type="button"
+            class="ghost starter"
+            :title="starter.blurb"
+            @click="askStarter(starter.id)"
+          >
+            <strong>{{ starter.name }}</strong>
+            <span>{{ starter.blurb }}</span>
+          </button>
+        </div>
+        <p v-if="starterAsk" class="confirm">
+          {{ t("lingo.startersReplace") }}
+          <button type="button" @click="loadStarter">{{ t("lingo.yes") }}</button>
+          <button type="button" class="ghost" @click="starterAsk = null">
+            {{ t("lingo.no") }}
+          </button>
+        </p>
+      </aside>
+
       <aside class="feature">
         <div>
           <p class="feature-title">{{ t("dum.featureTitle") }}</p>
@@ -381,6 +408,7 @@ import {
   wordsToCsv,
   wordsToTsv,
 } from "./export.js";
+import { STARTERS, starterLanguage } from "./starters.js";
 import {
   codeFromPaste,
   decodeLingoShare,
@@ -583,6 +611,29 @@ onMounted(async () => {
 function fill() {
   applyLanguage(fillEmpty(language));
   flash(t("lingo.filled"));
+}
+
+const starterAsk = ref(null);
+
+function askStarter(id) {
+  // loading a starter replaces everything, so ask when there is something to lose
+  if (definedWords(language).length > 0) {
+    starterAsk.value = id;
+    return;
+  }
+  applyStarter(id);
+}
+
+function applyStarter(id) {
+  const next = starterLanguage(id);
+  starterAsk.value = null;
+  if (!next) return;
+  applyLanguage(next);
+  flash(t("lingo.startersLoaded"));
+}
+
+function loadStarter() {
+  if (starterAsk.value) applyStarter(starterAsk.value);
 }
 
 function askDum() {
@@ -921,6 +972,32 @@ h2 {
   color: inherit;
   font: inherit;
   font-size: 0.9em;
+}
+
+.starters .starter-list {
+  display: grid;
+  gap: 6px;
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+
+.starter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  line-height: 1.3;
+}
+
+.starter strong {
+  font-weight: 600;
+}
+
+.starter span {
+  font-size: 0.82em;
+  opacity: 0.65;
 }
 
 .share-open {
