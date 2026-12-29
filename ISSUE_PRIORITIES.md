@@ -2,7 +2,7 @@
 
 A proposed ordering of the 26 issues still in the queue, ranked by user impact, whether they finish an experience that already exists, and how much of the codebase they disturb. GitHub has 26 open, matching this list; #49 landed in `736b914`, #50 in `abee062`, #55 in `ee9ab65` and #57 in `b748941`, all closed. The repository has no priority labels — every open issue is either plain `enhancement` or unlabelled — so this file is the ranking.
 
-Ranked 2026-12-28 14:35. Items are ordered within each tier; the first line of P1 is next. #50 and #55 were claimed and landed after this ranking, so **P1 is empty** and #56 is next in practice.
+Re-ranked 2026-12-29 11:55 after #57 landed. Items are ordered within each tier; the first line of P1 is next. The ranking moved four items into P1 and pushed the larger eirchess bets further down, because everything in P1 now finishes a page that already exists.
 
 ## How to claim an issue
 
@@ -34,35 +34,39 @@ Done and closed:
 
 ## P1 — Next
 
-(empty — #55 shipped in `ee9ab65` and #57 in `b748941`; #56 is next in practice)
+Four, all finishing something that already exists and none of them adding storage or transport:
+
+1. [#56 — lingo: more starters, or a generate-a-silly-language button](https://github.com/eireq/eireq.github.io/issues/56) — A new language starts empty; ship starters or a generator that still saves and downloads like any other language. **First now** because sharing landed in `b748941`: there is nothing worth sharing until a language has words.
+2. [#61 — random country: weird button and add to tier list](https://github.com/eireq/eireq.github.io/issues/61) — `/rc` already filters by mode; add a "weird one" bias and a one-click drop into `/tiers`. **Promoted** because `/tiers` just gained share links, so the drop lands somewhere worth landing.
+3. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The week-over-week compare from #64 has now landed in the same view, so this finishes a page that is half done.
+4. [#98 — eirchess: spectator mode improvements](https://github.com/eireq/eireq.github.io/issues/98) — A spectator link and result note already exist; live names, clocks, history navigation, and separate spectator chat do not. **Promoted** because the room work from #78, #80 and #81 already gave it most of what it needs.
+
 
 ## P2 — After the near-term work
 
-1. [#56 — lingo: more starters, or a generate-a-silly-language button](https://github.com/eireq/eireq.github.io/issues/56) — A new language starts empty; ship starters or a generator that still saves and downloads like any other language.
-2. [#59 — dum: progress overview, weak words, and a streak that can recover](https://github.com/eireq/eireq.github.io/issues/59) — Lessons, hearts, and streaks exist; there is no overview, no weak-word review, and the lesson screen is tight on a phone.
-3. [#58 — jworld: a way to find countries that aren't yours](https://github.com/eireq/eireq.github.io/issues/58) — Discovery is "know the link"; needs a featured strip and respect for existing privacy flags.
-4. [#61 — random country: weird button and add to tier list](https://github.com/eireq/eireq.github.io/issues/61) — `/rc` already filters by mode; add a "weird one" bias and a one-click drop into `/tiers`.
-5. [#62 — compare page: palette, a real similarity breakdown, find similar](https://github.com/eireq/eireq.github.io/issues/62) — `/compare` shows one `similarityScore`; break it down by colors/proportions/symbols and add "find similar". The new week-over-week compare from #64 lands in the same view.
-6. [#76 — Plan offline-ready mobile experience for the site sections](https://github.com/eireq/eireq.github.io/issues/76) — A planning issue: inventory routes, decide one install target vs many, mark network-only features. #75 has now shown what an offline queue actually costs, so the inventory can be written against real evidence.
+1. [#59 — dum: progress overview, weak words, and a streak that can recover](https://github.com/eireq/eireq.github.io/issues/59) — Lessons, hearts, and streaks exist; there is no overview, no weak-word review, and the lesson screen is tight on a phone.
+2. [#58 — jworld: a way to find countries that aren't yours](https://github.com/eireq/eireq.github.io/issues/58) — Discovery is "know the link"; needs a featured strip and respect for existing privacy flags.
+3. [#76 — Plan offline-ready mobile experience for the site sections](https://github.com/eireq/eireq.github.io/issues/76) — A planning issue: inventory routes, decide one install target vs many, mark network-only features. #75 has now shown what an offline queue actually costs, so the inventory can be written against real evidence.
+4. [#94 — eirchess: themes, board colors, and piece sets](https://github.com/eireq/eireq.github.io/issues/94) — Valuable customization, not core play; must keep the custom pieces and neutral stones readable.
+5. [#95 — eirchess: sound library and move announcements](https://github.com/eireq/eireq.github.io/issues/95) — A broad polish and accessibility pass across every game event.
+
 
 ## P3 — Larger bets / later
 
-1. [#98 — eirchess: spectator mode improvements](https://github.com/eireq/eireq.github.io/issues/98) — A spectator link and result note already exist; live names, clocks, history navigation, and separate spectator chat do not.
-2. [#90 — eirchess: shareable game links and embed views](https://github.com/eireq/eireq.github.io/issues/90) — Needs a compact game representation first; build it on the saved-game format in `history.js`.
-3. [#86 — eirchess: implement local and ranked ratings](https://github.com/eireq/eireq.github.io/issues/86) — Adds rating persistence and per-time-control rules.
-4. [#85 — eirchess: matchmaking lobby with presets and filters](https://github.com/eireq/eireq.github.io/issues/85) — Needs seek lifecycle and expiry on top of room codes.
-5. [#92 — eirchess: friend challenges and profile presence](https://github.com/eireq/eireq.github.io/issues/92) — Identity and presence beyond room play, without accounts.
-6. [#91 — eirchess: tournaments and arena lobbies](https://github.com/eireq/eireq.github.io/issues/91) — Pairings, standings, and round flow; a broad multi-user system.
-7. [#93 — eirchess: player profile and statistics dashboard](https://github.com/eireq/eireq.github.io/issues/93) — Wants game history and ratings to exist first.
-8. [#87 — eirchess: daily puzzles from real positions](https://github.com/eireq/eireq.github.io/issues/87) — Needs curated positions, solution checking, and streak tracking.
-9. [#88 — eirchess: tactical hints and post-move evaluation](https://github.com/eireq/eireq.github.io/issues/88) — Depends on an engine and an evaluation design for the custom 12x10 rules.
-10. [#89 — eirchess: opening explorer and ECO-style naming](https://github.com/eireq/eireq.github.io/issues/89) — Needs a corpus of saved games to index.
-11. [#96 — eirchess: board editor and custom practice positions](https://github.com/eireq/eireq.github.io/issues/96) — A large editor plus position validation and shareable position codes.
-12. [#97 — eirchess: achievements and progress milestones](https://github.com/eireq/eireq.github.io/issues/97) — Works best once saved games and ratings exist to award against.
-13. [#94 — eirchess: themes, board colors, and piece sets](https://github.com/eireq/eireq.github.io/issues/94) — Valuable customization, not core play; must keep the custom pieces and neutral stones readable.
-14. [#95 — eirchess: sound library and move announcements](https://github.com/eireq/eireq.github.io/issues/95) — A broad polish and accessibility pass across every game event.
-15. [#53 — hexo together: spectator seat and rooms that outlive this browser](https://github.com/eireq/eireq.github.io/issues/53) — Rooms currently live in `localStorage`; needs a persistent backend and a third role.
-16. [#74 — Plan a separate installable app for every game and tool](https://github.com/eireq/eireq.github.io/issues/74) — Cross-cutting packaging and maintenance; plan alongside #76.
+1. [#90 — eirchess: shareable game links and embed views](https://github.com/eireq/eireq.github.io/issues/90) — Needs a compact game representation first; build it on the saved-game format in `history.js`.
+2. [#86 — eirchess: implement local and ranked ratings](https://github.com/eireq/eireq.github.io/issues/86) — Adds rating persistence and per-time-control rules.
+3. [#85 — eirchess: matchmaking lobby with presets and filters](https://github.com/eireq/eireq.github.io/issues/85) — Needs seek lifecycle and expiry on top of room codes.
+4. [#92 — eirchess: friend challenges and profile presence](https://github.com/eireq/eireq.github.io/issues/92) — Identity and presence beyond room play, without accounts.
+5. [#91 — eirchess: tournaments and arena lobbies](https://github.com/eireq/eireq.github.io/issues/91) — Pairings, standings, and round flow; a broad multi-user system.
+6. [#93 — eirchess: player profile and statistics dashboard](https://github.com/eireq/eireq.github.io/issues/93) — Wants game history and ratings to exist first.
+7. [#87 — eirchess: daily puzzles from real positions](https://github.com/eireq/eireq.github.io/issues/87) — Needs curated positions, solution checking, and streak tracking.
+8. [#88 — eirchess: tactical hints and post-move evaluation](https://github.com/eireq/eireq.github.io/issues/88) — Depends on an engine and an evaluation design for the custom 12x10 rules.
+9. [#89 — eirchess: opening explorer and ECO-style naming](https://github.com/eireq/eireq.github.io/issues/89) — Needs a corpus of saved games to index.
+10. [#96 — eirchess: board editor and custom practice positions](https://github.com/eireq/eireq.github.io/issues/96) — A large editor plus position validation and shareable position codes.
+11. [#97 — eirchess: achievements and progress milestones](https://github.com/eireq/eireq.github.io/issues/97) — Works best once saved games and ratings exist to award against.
+12. [#53 — hexo together: spectator seat and rooms that outlive this browser](https://github.com/eireq/eireq.github.io/issues/53) — Rooms currently live in `localStorage`; needs a persistent backend and a third role.
+13. [#74 — Plan a separate installable app for every game and tool](https://github.com/eireq/eireq.github.io/issues/74) — Cross-cutting packaging and maintenance; plan alongside #76.
+
 
 ## Needs clarification before prioritizing
 

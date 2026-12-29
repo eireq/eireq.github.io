@@ -512,6 +512,21 @@ test("the worker allows the vite dev server, not just the deployed site", async 
   assert.match(src, /"http:\/\/127\.0\.0\.1:5173"/);
 });
 
+test("the worker allows every production origin the site answers on", async () => {
+  // the same build is reachable at eireq.github.io and at the custom domain, so
+  // a page loaded from either sends that origin. Leaving one out is a silent
+  // CORS refusal and a fall back to the snapshot.
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../cloudflare/coldwar-proxy.js", import.meta.url), "utf8");
+  const block = src.match(/const ALLOWED_ORIGINS = new Set\(\[([\s\S]*?)\]\)/);
+  assert.ok(block, "ALLOWED_ORIGINS should be a literal set so this test can read it");
+  const origins = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(origins.includes("https://eireq.github.io"), origins.join(", "));
+  assert.ok(origins.includes("https://eire.foo.ng"), "the custom domain must be allowed too");
+  // and an arbitrary site is still not
+  assert.ok(!origins.includes("https://evil.example.com"));
+});
+
 test("snapshot and live lists do not overlap into double counting", () => {
   // the same wire can be in both halves; buildFeed dedupes by title, and the
   // per-source cap is applied after, so a wire in both is not counted twice
