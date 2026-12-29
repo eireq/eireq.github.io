@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,11 +46,10 @@ test("the version helper normalises a leading v", () => {
 test("commits after the cutover carry three numbers or none", () => {
   let log = "";
   try {
-    log = execFileSync(
-      "git",
-      ["log", "--pretty=%s", `${CUTOVER}..HEAD`],
-      { cwd: root, encoding: "utf8" },
-    );
+    log = execFileSync("git", ["log", "--pretty=%s", `${CUTOVER}..HEAD`], {
+      cwd: root,
+      encoding: "utf8",
+    });
   } catch {
     return; // no git, a shallow checkout, or a history without the cutover
   }
@@ -62,4 +62,66 @@ test("commits after the cutover carry three numbers or none", () => {
     [],
     "new commits must not carry a fourth version number",
   );
+});
+
+test("no two commits claim the same version", () => {
+  let log = "";
+  try {
+    log = execFileSync("git", ["log", "--pretty=%s", `${CUTOVER}..HEAD`], {
+      cwd: root,
+      encoding: "utf8",
+    });
+  } catch {
+    return;
+  }
+  const seen = new Map();
+  const duplicates = [];
+  for (const line of log.split("\n")) {
+    const match = line.match(/^v\d+\.\d+\.\d+(?=\s|$)/);
+    if (!match) continue;
+    const owner = seen.get(match[0]);
+    if (owner) duplicates.push(`${match[0]}: "${owner}" and "${line}"`);
+    else seen.set(match[0], line);
+  }
+  // v2.8.10 is claimed twice on purpose and cannot be repaired without
+  // rewriting a pushed commit; see the note in the release-versioning topic.
+  const known = new Set(["v2.8.10"]);
+  const unexpected = duplicates.filter(
+    (entry) => !known.has(entry.split(":")[0]),
+  );
+  assert.deepEqual(unexpected, [], "a version belongs to exactly one commit");
+});
+
+test("the commit-msg hook rejects a reused version", () => {
+  const sandbox = mkdtempSync(join(tmpdir(), "eire-version-"));
+  const hooks = join(root, ".githooks");
+  if (!existsSync(join(hooks, "commit-msg"))) return;
+
+  const write = (name, body) =>
+    writeFileSync(join(sandbox, name), body, "utf8");
+  write("package.json", JSON.stringify({ name: "t", version: "1.0.0" }, null, 2));
+
+  const git = (args) =>
+    execFileSync(
+      "git",
+      ["-C", sandbox, "-c", "user.email=a@b", "-c", "user.name=a", ...args],
+      { encoding: "utf8", stdio: "pipe" },
+    );
+
+  git(["init", "-q"]);
+  execFileSync("git", ["-C", sandbox, "config", "core.hooksPath", hooks]);
+  git(["add", "-A"]);
+  git(["commit", "-q", "-m", "v1.0.0 first release"]);
+
+  // a second commit may not reuse v1.0.0
+  assert.throws(
+    () => git(["commit", "-q", "--allow-empty", "-m", "v1.0.0 again"]),
+    "a reused version must be rejected",
+  );
+
+  // an ordinary commit needs no version at all
+  git(["commit", "-q", "--allow-empty", "-m", "claim issue 57"]);
+
+  // an amend may keep HEAD's version
+  git(["commit", "-q", "--amend", "--allow-empty", "-m", "v1.0.0 reworded"]);
 });
