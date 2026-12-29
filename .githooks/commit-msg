@@ -1,0 +1,52 @@
+#!/bin/sh
+# commit-msg: one versioning rule, enforced at the only moment it can be.
+#
+# a version is "vX.Y.Z" as the first word of the subject, and nothing else.
+# the fourth number older commits carry (v2.8.7.34) is gone: it was a commit
+# counter and it drifted, so let git be the counter.
+#
+# when a subject carries a version it must equal "version" in package.json,
+# which is the one place the number is written by hand.
+#
+# skip it once with: git commit --no-verify
+#
+# kept to POSIX sh on purpose: git for windows runs hooks with its own sh and
+# node is not on PATH for every shell on this machine.
+
+subject=$(head -n 1 "$1" | tr -d '\r')
+first=$(printf '%s' "$subject" | awk '{print $1}')
+
+case "$first" in
+  v[0-9]*.[0-9]*.[0-9]*.[0-9]*)
+    echo "commit-msg: \"$subject\"" >&2
+    echo "commit-msg: a version is MAJOR.MINOR.PATCH, not four numbers." >&2
+    echo "commit-msg: drop the last number, or drop the version for a non-release commit." >&2
+    exit 1
+    ;;
+  [0-9]*.[0-9]*.[0-9]*)
+    echo "commit-msg: write the version with a leading v, e.g. v$first" >&2
+    exit 1
+    ;;
+esac
+
+# not a release commit: nothing more to check
+case "$first" in
+  v[0-9]*.[0-9]*.[0-9]*) ;;
+  *) exit 0 ;;
+esac
+
+declared=$(printf '%s' "$first" | sed 's/^v//')
+package=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -n 1)
+
+if [ -z "$package" ]; then
+  echo "commit-msg: could not read \"version\" from package.json" >&2
+  exit 1
+fi
+
+if [ "$declared" != "$package" ]; then
+  echo "commit-msg: the subject says v$declared but package.json says $package." >&2
+  echo "commit-msg: run \"npm run bump\" to move the number, or fix the subject." >&2
+  exit 1
+fi
+
+exit 0

@@ -4,7 +4,7 @@ my website: games, a big pile of flags, a politics quiz, and a private map where
 
 **live:** https://eireq.github.io/ — a vue 3 app built with vite; github pages deploys it from the `zapadoslavia` branch.
 
-[games](#games) · [flags](#flags) · [cold war ii](#cold-war-ii) · [other sites](#other-sites) · [stack](#stack) · [running it](#running-it) · [deploy](#deploy) · [where things are](#where-things-are) · [contact](#contact) · [every route](#every-route)
+[games](#games) · [flags](#flags) · [cold war ii](#cold-war-ii) · [other sites](#other-sites) · [stack](#stack) · [running it](#running-it) · [deploy](#deploy) · [releases](#releases) · [where things are](#where-things-are) · [contact](#contact) · [every route](#every-route)
 
 ## games
 
@@ -229,6 +229,33 @@ update public.jworld_world set invite_code = 'your-secret' where id = 1;
 ## deploy
 
 `.github/workflows/deploy.yml` builds every push to `zapadoslavia` and puts `dist` on github pages. it needs these repo secrets: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_KHT_OWNER_ID`.
+
+## releases
+
+a version is **MAJOR.MINOR.PATCH**, written with a leading `v` as the first word of a commit subject, and nothing else. there is no fourth number: `v2.8.7.34` was a commit counter, it drifted, and git is already the counter.
+
+the number lives in `package.json`; `scripts/version.mjs` reads and writes it, and the hooks in `.githooks/` keep commit subjects and tags in agreement with it. `npm install` points `core.hooksPath` at `.githooks`, or run `git config core.hooksPath .githooks` yourself.
+
+a release:
+
+```bash
+npm run bump                      # 2.8.9 -> 2.8.10, staged
+git commit -m "v2.8.10 what changed"
+npm run tag                       # annotated tag v2.8.10 on that commit
+git push && git push --tags
+```
+
+| command | what it does |
+| --- | --- |
+| `node scripts/version.mjs show` | print the current version |
+| `node scripts/version.mjs bump patch/minor/major` | move the number in `package.json` |
+| `node scripts/version.mjs set X.Y.Z` | pin an exact version |
+| `node scripts/version.mjs tag [--push]` | tag HEAD, refusing unless its subject matches |
+| `node scripts/version.mjs check` | fail when HEAD and `package.json` disagree |
+
+most commits are not releases and carry no version at all — cold war feed snapshots, merges, an issue claim. the whimsical names stay: `v2.8.10 qing dynasty peak` is a better commit than `v2.8.10` alone.
+
+history before the cutover still carries four numbers (`v2.8.8.19` and earlier); it is left alone on purpose. `tests/release/version.test.js` fails if a commit after `8e81e26` uses one.
 
 ## where things are
 

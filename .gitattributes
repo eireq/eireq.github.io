@@ -1,0 +1,3 @@
+# normalize line endings so the sh hooks in .githooks/ keep working after a
+# windows checkout
+* text=auto eol=lf
