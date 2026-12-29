@@ -1,0 +1,23 @@
+# Cloudflare Worker config for the cold war feed proxy + snapshot clock.
+#
+# Deploy from this directory with:  npx wrangler deploy
+#
+# The cron is the point: GitHub's own scheduler for coldwar-feed.yml is
+# best-effort and in practice fired roughly once a day rather than every 30
+# minutes. This calls the GitHub dispatch API instead, which is punctual.
+
+name = "coldwar-proxy"
+main = "coldwar-proxy.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_REPO = "eireq/eireq.github.io"
+GITHUB_WORKFLOW = "coldwar-feed.yml"
+GITHUB_REF = "zapadoslavia"
+
+# Every 30 minutes, matching the snapshot cadence the page expects.
+#
+# The job itself takes ~30-75s and the workflow has `concurrency: coldwar-feed`
+# with cancel-in-progress, so a slow run cannot pile up behind the next one.
+[triggers]
+crons = ["*/30 * * * *"]

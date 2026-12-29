@@ -503,3 +503,28 @@ test("snapshot and live lists do not overlap into double counting", () => {
   }
 });
 
+test("the worker's cron points at the snapshot workflow it is meant to run", async () => {
+  // the cron and the workflow name are in two files that nothing else ties
+  // together, so a rename would silently turn the clock off
+  const { readFileSync } = await import("node:fs");
+  const toml = readFileSync(new URL("../../cloudflare/wrangler.toml", import.meta.url), "utf8");
+  assert.match(toml, /crons\s*=\s*\["\*\/30 \* \* \* \*"\]/, "cron should be every 30 minutes");
+
+  const workflow = toml.match(/GITHUB_WORKFLOW\s*=\s*"([^"]+)"/)?.[1];
+  assert.equal(workflow, "coldwar-feed.yml");
+
+  const yml = readFileSync(new URL("../../.github/workflows/coldwar-feed.yml", import.meta.url), "utf8");
+  assert.ok(yml.includes("workflow_dispatch:"), "the worker dispatches it, so it must be dispatchable");
+  assert.ok(yml.includes("contents: write"), "it commits the snapshot");
+});
+
+test("the deploy workflow is wired to the snapshot, not just to pushes", async () => {
+  // a push made with GITHUB_TOKEN does not start workflows, so a push-only
+  // deploy leaves the snapshot committed but unpublished
+  const { readFileSync } = await import("node:fs");
+  const yml = readFileSync(new URL("../../.github/workflows/deploy.yml", import.meta.url), "utf8");
+  assert.match(yml, /workflow_run:/, "deploy must listen for the snapshot workflow");
+  assert.match(yml, /workflows:\s*\["cold war feed snapshot"\]/);
+  assert.match(yml, /types:\s*\[completed\]/);
+});
+

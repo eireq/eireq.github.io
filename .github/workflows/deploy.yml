@@ -1,18 +1,70 @@
 name: deploy vue site
 
+# Runs on a push, and after the cold war snapshot job finishes.
+#
+# The snapshot job commits public/data/coldwar-feed.json with the repository's
+# GITHUB_TOKEN, and GitHub deliberately does not start a workflow from an event
+# caused by that token. So its push never fired this workflow: the file changed
+# in the repo while the live site kept serving the old build until an unrelated
+# push happened. Listening for the snapshot workflow's completion fixes that,
+# because the completion event comes from the scheduler, not from the token.
 on:
   push:
     branches:
       - zapadoslavia
+  workflow_run:
+    workflows: ["cold war feed snapshot"]
+    types: [completed]
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# A snapshot can land while a hand push is still deploying. Queue rather than
+# cancel: cancelling a run that is part-way through deploy-pages can leave the
+# Pages deployment half-applied, and since runs finish in order the newer
+# snapshot is still the one published last.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
+  # A snapshot runs every 30 minutes, but it only commits when the headlines
+  # actually moved. Without this check the site would rebuild ~1800 prerendered
+  # pages 48 times a day to publish an identical file.
+  check:
+    runs-on: ubuntu-latest
+    # a failed snapshot run should not redeploy a broken feed
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: is the published snapshot already current?
+        id: compare
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # compare against what the site is serving right now, ignoring line
+          # endings, so an unchanged snapshot costs a few seconds and no build
+          live=$(curl -fsS -H 'cache-control: no-cache' \
+            "https://eireq.github.io/data/coldwar-feed.json?cb=$GITHUB_RUN_ID" \
+            | tr -d '\r\n' || true)
+          repo=$(tr -d '\r\n' < public/data/coldwar-feed.json)
+          if [ -n "$live" ] && [ "$live" = "$repo" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     runs-on: ubuntu-latest
+    needs: check
+    if: needs.check.outputs.changed == 'true'
 
     steps:
       - uses: actions/checkout@v4

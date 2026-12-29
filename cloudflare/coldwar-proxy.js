@@ -1,12 +1,20 @@
-// A CORS proxy for the cold war feed, running on Cloudflare Workers.
+// A CORS proxy for the cold war feed, and the clock that keeps its snapshot fresh.
 //
-// Why this exists: most of the good wires (BBC, Al Jazeera, Guardian, Meduza,
-// Euronews, France 24, SCMP, Yonhap, Moscow Times) send no
-// Access-Control-Allow-Origin, so the browser cannot read them directly and
-// only the 30-minute snapshot carries them. A proxy adds that header, which
-// lets the page fetch them live as well.
+// Two jobs in one worker, because they share the same account and secrets:
 //
-// It is deliberately narrow, because an open proxy is a bad neighbour:
+//   1. fetch()     — a narrow CORS proxy. Most of the good wires (BBC, Al
+//                    Jazeera, Guardian, Meduza, Euronews, France 24, SCMP,
+//                    Yonhap, Moscow Times) send no Access-Control-Allow-Origin,
+//                    so the browser cannot read them directly and only the
+//                    snapshot carries them. A proxy adds that header, which
+//                    lets the page fetch them live as well.
+//
+//   2. scheduled() — GitHub's own cron for coldwar-feed.yml is best-effort and
+//                    in practice fired about once a day instead of every 30
+//                    minutes, so this cron calls the GitHub dispatch API
+//                    instead. Cloudflare's cron is punctual.
+//
+// The proxy is deliberately narrow, because an open proxy is a bad neighbour:
 //   - only the hosts on ALLOWED are fetched, so it cannot be used to reach
 //     arbitrary sites
 //   - only GET and HEAD
@@ -14,11 +22,15 @@
 //   - CORS is granted to the site only
 //   - nothing is logged or stored
 //
-// Deploy (needs a free Cloudflare account):
-//   npx wrangler deploy cloudflare/coldwar-proxy.js --name coldwar-proxy \
-//     --compatibility-date 2026-12-01
+// Deploy (needs a free Cloudflare account), from the cloudflare/ directory:
+//   npx wrangler deploy
 // then set PROXY_URL in src/coldwar/situation.js to the printed workers.dev url.
 // Until that is done the page simply skips the proxy: every call is optional.
+//
+// Secrets the cron needs (set with `npx wrangler secret put <NAME>`):
+//   GITHUB_TOKEN   fine-grained PAT, "Actions: read and write" on the repo only
+//   TRIGGER_KEY    any long random string, lets you test the cron on demand
+// Vars live in wrangler.toml: GITHUB_REPO and GITHUB_WORKFLOW.
 
 // exported so the site's tests can prove PROXIED_SOURCES is all allowed here
 export const ALLOWED_HOSTS = new Set([
@@ -63,8 +75,49 @@ function corsHeaders(origin) {
   };
 }
 
+/**
+ * Ask GitHub to run the snapshot workflow.
+ *
+ * The workflow_dispatch API is the same thing `gh workflow run` does, and it is
+ * the only trigger GitHub treats as reliable: a push made with GITHUB_TOKEN is
+ * ignored on purpose, which is why the snapshot job cannot deploy itself either.
+ */
+async function dispatchSnapshot(env) {
+  const token = env.GITHUB_TOKEN;
+  const repo = env.GITHUB_REPO || "eireq/eireq.github.io";
+  const workflow = env.GITHUB_WORKFLOW || "coldwar-feed.yml";
+  const ref = env.GITHUB_REF || "zapadoslavia";
+
+  if (!token) {
+    return { ok: false, status: 500, body: "GITHUB_TOKEN secret is not set" };
+  }
+
+  const res = await fetch(
+    `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/dispatches`,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        accept: "application/vnd.github+json",
+        "x-github-api-version": "2022-11-28",
+        // GitHub rejects requests without one
+        "user-agent": "eireq-coldwar-clock/1.0",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ ref }),
+    },
+  );
+
+  // a dispatch that succeeds answers 204 with an empty body
+  return {
+    ok: res.ok,
+    status: res.status,
+    body: res.ok ? "snapshot dispatched" : (await res.text()).slice(0, 300),
+  };
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const origin = request.headers.get("origin") || "";
     const cors = corsHeaders(origin);
 
@@ -76,7 +129,24 @@ export default {
       return new Response("method not allowed", { status: 405, headers: cors });
     }
 
-    const target = new URL(request.url).searchParams.get("url");
+    const requestUrl = new URL(request.url);
+
+    // A manual pull of the cron, so the clock can be tested without waiting for
+    // the half hour. Guarded by a secret: without TRIGGER_KEY the route does not
+    // exist, so a bare deploy cannot be used to spam workflow runs.
+    if (requestUrl.pathname === "/trigger") {
+      if (!env.TRIGGER_KEY) return new Response("not found", { status: 404, headers: cors });
+      if (requestUrl.searchParams.get("key") !== env.TRIGGER_KEY) {
+        return new Response("forbidden", { status: 403, headers: cors });
+      }
+      const result = await dispatchSnapshot(env);
+      return new Response(`${result.status} ${result.body}\n`, {
+        status: result.ok ? 200 : 502,
+        headers: { ...cors, "content-type": "text/plain; charset=utf-8" },
+      });
+    }
+
+    const target = requestUrl.searchParams.get("url");
     if (!target) {
       return new Response("missing ?url=", { status: 400, headers: cors });
     }
@@ -122,5 +192,15 @@ export default {
     } finally {
       clearTimeout(timer);
     }
+  },
+
+  // Fires on the crons in wrangler.toml. waitUntil keeps the invocation alive
+  // until GitHub has answered, instead of the event being cut off mid-request.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      dispatchSnapshot(env).then((result) => {
+        console.log(`dispatch ${result.status}: ${result.body}`);
+      }),
+    );
   },
 };
