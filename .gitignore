@@ -16,6 +16,9 @@ closest-win.png
 closest-final.png
 closest-phone.png
 dist-check
+# any other check/full build, e.g. dist-fullcheck: vite.check.config.js lets
+# the outDir be overridden, so one directory name is not enough
+dist-*/
 dist-tmp-*
 tmp-*
 scripts/tmp-*

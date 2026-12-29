@@ -1,1 +1,0 @@
-function a(o,s){const n=BigInt(o),c=n*n;let t=10n**BigInt(s)/n,e=0n,i=1n,r=1n;for(;t!==0n;){const u=t/i;if(u===0n)break;e+=r*u,t/=c,i+=2n,r=-r}return e}function g(o){const n=o+20,c=16n*a(5,n)-4n*a(239,n),t=10n**BigInt(20);return((c+5n*(t/10n))/t).toString().slice(1,1+o)}const l=g(1e3);export{l as PI_DECIMALS};
