@@ -49,4 +49,24 @@ if [ "$declared" != "$package" ]; then
   exit 1
 fi
 
+# a version belongs to exactly one commit. without this, every commit made
+# while package.json still held the same number would claim it too, and the
+# tag would end up not containing them.
+#
+# an amend replaces HEAD, so it may reuse HEAD's own version; prepare-commit-msg
+# leaves a marker for that. anything else may not.
+if [ -f "$(git rev-parse --git-path AMENDING)" ]; then
+  exit 0
+fi
+
+duplicate=$(git log --format=%s --all --no-walk | awk -v want="v$declared" '
+  $1 == want { print; exit }
+')
+if [ -n "$duplicate" ]; then
+  echo "commit-msg: v$declared is already used by another commit:" >&2
+  echo "commit-msg:   $duplicate" >&2
+  echo "commit-msg: run \"npm run bump\" for a new number, or drop the version for a non-release commit." >&2
+  exit 1
+fi
+
 exit 0
