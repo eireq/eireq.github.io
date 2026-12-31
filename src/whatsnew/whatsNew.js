@@ -5,6 +5,16 @@ export const whatsNew = [
     date: "2026-12-29",
     items: [
       {
+        label: "compare flags",
+        to: "/compare",
+        text: "a score that says why. the number was already there and unexplained; now it is broken into six parts — category, design words, proportions, adoption dates, shared words in the name, and shared colours — each with the points it earned, the most it could earn, and the facts behind them, so a cross matching a cross is visible instead of hidden in a total. a palette overlay sets the two sets of colours side by side and pairs up the ones that read as the same, with each flag's own colours listed separately.",
+      },
+      {
+        label: "compare flags",
+        to: "/compare",
+        text: "find me something similar. one click on either card fills the other slot with whatever the scorer thinks is closest, and says so underneath. click again and it walks on down the ranking instead of reloading the same flag, never lands on the flag already on screen, and starts over once it runs out. the pair lives in the url, so a comparison can be sent to someone else and opens the same way.",
+      },
+      {
         label: "lingo",
         to: "/lingo",
         text: "three languages you can open and read straight away. solenne is soft and open with verbs in -ar, kharzh is hard and clipped with verbs in -kh, and tamira is even and syllabic with verbs in -mi. each is built from its own sound system rather than invented word by word, so all five hundred words obey the same rules and the same word never means two things. open one, translate with it, then rename it and rewrite any word you like.",
