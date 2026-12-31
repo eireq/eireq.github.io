@@ -92,8 +92,16 @@ const all = [...pages, ...flagRoutes];
 
 for (const page of all) writePage(page);
 
+// a noindex page is still written (so the url resolves instead of 404ing) but
+// it must not be advertised in the sitemap, or search console reports it as an
+// "indexed though blocked" style mismatch
+const listed = all.filter((page) => !page.noindex);
+
+// lastmod is the day this sitemap was generated, not the day each page last
+// changed. it is honest for the pages rebuilt on every deploy, and search
+// console ignores lastmod it considers unreliable anyway.
 const lastmod = new Date().toISOString().slice(0, 10);
-const urls = all
+const urls = listed
   .map(
     (page) =>
       `  <url><loc>${page.path === "/" ? `${SITE}/` : `${SITE}${page.path}`}</loc><lastmod>${lastmod}</lastmod></url>`,
@@ -105,4 +113,4 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
 );
 
-console.log(`wrote ${all.length} html pages and sitemap.xml`);
+console.log(`wrote ${all.length} html pages and sitemap.xml (${listed.length} urls)`);

@@ -193,6 +193,13 @@ export const pages = [
     fallback: `<h1>go</h1><p>baduk. capture stones on 9, 13, or 19. two players, one screen.</p>`,
   },
   {
+    path: "/games/connect",
+    title: "connect — eire",
+    description:
+      "Seven connection games in the browser: bluD!NG, Hex, TwixT, PÜNCT, Star, *Star, and Y. Two players on one screen, with the rules one tap away.",
+    fallback: `<h1>connect.</h1><p>seven connection games: bluD!NG, hex, twixt, PÜNCT, star, *star, and y. two players, one screen.</p><p><a href="/games/connect/rules">the rules</a></p>`,
+  },
+  {
     path: "/games/connect/rules",
     title: "connect rules — eire",
     description:
@@ -370,6 +377,8 @@ export const pages = [
     title: "political preferences — eire",
     description: "Saved political-values charts from jPol.",
     fallback: `<h1>political compass &amp; values</h1><p>saved charts from the jPol values quiz.</p>`,
+    // the router redirects this to /misc, so it has no page of its own
+    noindex: true,
   },
   {
     path: "/elections",
@@ -377,12 +386,21 @@ export const pages = [
     description:
       "Doulantese elections: the Discord union assembly ballot, with parties, votes, and seats.",
     fallback: `<h1>Doulantese elections.</h1><p>the discord union assembly ballot. parties, votes, and seats from the last count.</p>`,
+    // the router redirects this to /misc, so it has no page of its own
+    noindex: true,
   },
   {
     path: "/kht",
     title: "KHT tournament — eire",
     description: "KHT, a large public bracket tournament. Anyone can view it.",
     fallback: `<h1>KHT</h1><p>a giant bracket tournament. watch it update live.</p>`,
+  },
+  {
+    path: "/jworld",
+    title: "jWorld — eire",
+    description:
+      "A private shared earth. Draw countries, set capitals, and build a world on a map that stays between the people you invite.",
+    fallback: `<h1>jWorld</h1><p>a private shared earth. draw countries, set capitals, and build a world with the people you invite.</p>`,
   },
   {
     path: "/art",
@@ -480,6 +498,8 @@ export function headTags(page) {
     `<meta name="google-site-verification" content="ePz_bVG4jiZArH9rrItRNk8IY7gURIRRspbTQ5GZCCQ">`,
     `<meta name="google-site-verification" content="Rouvi6IiDGyUGEqfLoQM1T9fGy5eN8pHelASc49BzfY">`,
   ];
+
+  if (page.noindex) lines.push(`<meta name="robots" content="noindex, follow">`);
 
   for (const entry of [page.jsonLd ?? []].flat()) {
     lines.push(
