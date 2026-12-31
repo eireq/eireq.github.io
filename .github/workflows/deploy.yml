@@ -84,6 +84,11 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_KHT_OWNER_ID: ${{ secrets.VITE_KHT_OWNER_ID }}
+          # Optional. Set the GOATCOUNTER_CODE repository secret to turn the
+          # visitor counter on; an empty value ships no counter at all, which is
+          # the current default. The code also lives in index.html, so this
+          # secret is only needed to keep it out of the committed file.
+          VITE_GOATCOUNTER_CODE: ${{ secrets.GOATCOUNTER_CODE }}
 
       - uses: actions/upload-pages-artifact@v3
         with:

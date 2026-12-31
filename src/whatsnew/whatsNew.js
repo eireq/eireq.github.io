@@ -2,6 +2,31 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2026-12-31",
+    items: [
+      {
+        label: "home",
+        to: "/",
+        text: "on this day in flags. the flag corpus has carried an adoption date and an abolition date on most of its rows all along, so the homepage now reads them back: what was adopted and what was abolished on today's date, oldest first, each one a link. two things about that data had to be handled first. rows repeat by name, so one flag could appear four times on the same day and now appears once. and 1,159 of the dated rows sit on 1 january — against a median of three for any other day, spread evenly across every century — because the source used the first of january when it knew the year but not the day, so that date is left out and the card walks forward to the next day that actually has history instead of serving an invented anniversary.",
+      },
+      {
+        label: "home",
+        to: "/",
+        text: "what is in here, counted. 1,755 flags, 16 games, 15 tools, 16 languages, 21 modes — worked out from the lists the site already keeps rather than typed into a heading, so the numbers cannot go stale when the corpus grows. the counts are held to the real ones by tests: adding a game to /games without counting it fails the suite.",
+      },
+      {
+        label: "home",
+        to: "/",
+        text: "a visitor counter that cannot tell who you are. goatcounter counts pageviews with no cookies, no identifiers and no consent banner, and its dashboard shows referrers, countries and which pages people open — the numbers freecounterstat never had. the counter is off in this build: it needs a site code, and until one is set nothing is requested and nothing is sent.",
+      },
+      {
+        label: "about me",
+        to: "/me",
+        text: "the tldr was wrong. it said there was no analytics on the site, which stopped being true the moment a counter went in. it now says no ads, no trackers, no cookies, and one small counter that cannot tell who you are — the same promise, told honestly.",
+      },
+    ],
+  },
+  {
     date: "2026-12-29",
     items: [
       {

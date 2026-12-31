@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { formatWhatsNewDate, whatsNew } from "../../src/whatsnew/whatsNew.js";
 
 const PAGES = new Set([
+  "/",
+  "/me",
   "/games",
   "/tools",
   "/tools/periodic",

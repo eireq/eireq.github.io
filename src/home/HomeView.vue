@@ -78,6 +78,79 @@
       </p>
     </section>
 
+    <section
+      v-if="onThisDay"
+      class="on-this-day"
+      aria-labelledby="on-this-day-title"
+    >
+      <h2 id="on-this-day-title">{{ t("home.onThisDay") }}</h2>
+      <p class="day-label">
+        <strong>{{ onThisDayLabel }}</strong>
+        <span v-if="!onThisDay.exact" class="day-note">{{
+          t("home.onThisDayAhead")
+        }}</span>
+      </p>
+      <div class="day-grid">
+        <div class="day-column">
+          <p class="kicker">{{ t("home.onThisDayAdopted") }}</p>
+          <ul v-if="onThisDay.adopted.length">
+            <li v-for="entry in shownAdopted" :key="'a-' + entry.name">
+              <span class="year">{{ entry.year }}</span>
+              <RouterLink :to="flagRoute(entry)">{{ entry.short }}</RouterLink>
+            </li>
+          </ul>
+          <p v-else class="day-empty">{{ t("home.onThisDayEmpty") }}</p>
+          <details v-if="onThisDay.adopted.length > DAY_LIMIT" class="day-more">
+            <summary>
+              {{ t("home.onThisDayMore").replace("{n}", onThisDay.adopted.length - DAY_LIMIT) }}
+            </summary>
+            <ul>
+              <li v-for="entry in restAdopted" :key="'ar-' + entry.name">
+                <span class="year">{{ entry.year }}</span>
+                <RouterLink :to="flagRoute(entry)">{{ entry.short }}</RouterLink>
+              </li>
+            </ul>
+          </details>
+        </div>
+        <div class="day-column">
+          <p class="kicker">{{ t("home.onThisDayAbolished") }}</p>
+          <ul v-if="onThisDay.abolished.length">
+            <li v-for="entry in shownAbolished" :key="'b-' + entry.name">
+              <span class="year">{{ entry.year }}</span>
+              <RouterLink :to="flagRoute(entry)">{{ entry.short }}</RouterLink>
+            </li>
+          </ul>
+          <p v-else class="day-empty">{{ t("home.onThisDayEmpty") }}</p>
+          <details v-if="onThisDay.abolished.length > DAY_LIMIT" class="day-more">
+            <summary>
+              {{ t("home.onThisDayMore").replace("{n}", onThisDay.abolished.length - DAY_LIMIT) }}
+            </summary>
+            <ul>
+              <li v-for="entry in restAbolished" :key="'br-' + entry.name">
+                <span class="year">{{ entry.year }}</span>
+                <RouterLink :to="flagRoute(entry)">{{ entry.short }}</RouterLink>
+              </li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="vitals" aria-labelledby="vitals-title">
+      <h2 id="vitals-title">{{ t("home.vitalsTitle") }}</h2>
+      <ul class="vital-strip">
+        <li v-for="vital in vitals" :key="vital.id">
+          <strong>{{ formatNumber(vital.value) }}</strong>
+          <span>{{ t(vital.label) }}</span>
+        </li>
+      </ul>
+      <p class="vital-note">{{ t("home.vitalsNote") }}</p>
+      <p v-if="visits" class="visits">
+        {{ t("home.visitTotal").replace("{n}", formatNumber(visits.value)) }}
+        <span class="visit-note">{{ t("home.visitNote") }}</span>
+      </p>
+    </section>
+
     <section class="what-to-do" aria-labelledby="what-to-do-title">
       <h2 id="what-to-do-title">{{ t("home.whatTitle") }}</h2>
       <p class="section-intro">{{ t("home.whatIntro") }}</p>
@@ -101,10 +174,10 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { pickChaoticDestination } from "@/home/chaoticDestinations.js";
-import { flagSlug, loadFlags } from "@/flags/flags.js";
+import { flagSlug, loadFlags, utcDateKey } from "@/flags/flags.js";
 import { cachedFlagImageUrl } from "@/shared/flagImageCache.js";
 import { pickFlagOfTheWeek } from "@/flags/flagOfTheWeek.js";
 import {
@@ -113,14 +186,23 @@ import {
   pickTodayDaily,
   pickTodayGame,
 } from "@/home/todayStrip.js";
+import { pickOnThisDay, formatDayMonth } from "@/home/onThisDay.js";
+import { buildVitals } from "@/home/siteVitals.js";
+import { fetchVisitCount, installCounter } from "@/home/visitorCounter.js";
 import { useI18n } from "../i18n.js";
 
-const { t } = useI18n();
+const { t, language } = useI18n();
 const router = useRouter();
+
+// how many flags a column shows before it links out to the whole day
+const DAY_LIMIT = 6;
 
 const flags = ref([]);
 const weekly = ref(null);
 const weekImage = ref("");
+const onThisDay = ref(null);
+const visits = ref(null);
+const vitals = computed(() => buildVitals(flags.value));
 const dailyCard =
   pickTodayDaily() === "flag"
     ? {
@@ -211,7 +293,37 @@ onMounted(async () => {
   if (weekly.value?.flag) {
     weekImage.value = await cachedFlagImageUrl(weekly.value.flag.svgUrl);
   }
+
+  onThisDay.value = pickOnThisDay(flags.value, utcDateKey());
+
+  // the counter is decoration: start it, then read the total, and let both
+  // fail quietly if the account is not set up or an adblocker eats the request
+  installCounter();
+  visits.value = await fetchVisitCount();
 });
+
+// The chosen day can be a neighbour of today (some days have nothing in the
+// corpus), so the label has to come from the entry, not from the clock.
+const onThisDayLabel = computed(() =>
+  onThisDay.value ? formatDayMonth(onThisDay.value.dateKey, localeFor(language.value)) : "",
+);
+
+const shownAdopted = computed(() => (onThisDay.value?.adopted || []).slice(0, DAY_LIMIT));
+const shownAbolished = computed(() =>
+  (onThisDay.value?.abolished || []).slice(0, DAY_LIMIT),
+);
+const restAdopted = computed(() => (onThisDay.value?.adopted || []).slice(DAY_LIMIT));
+const restAbolished = computed(() => (onThisDay.value?.abolished || []).slice(DAY_LIMIT));
+
+// joke locales (uwu, pirate, emoji) have no Intl month names of their own
+const REAL_LOCALES = new Set(["eng", "deu", "rus", "slk"]);
+function localeFor(code) {
+  return REAL_LOCALES.has(code) ? code : "en";
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat(localeFor(language.value)).format(value);
+}
 
 function flagRoute(flag) {
   return {
@@ -456,6 +568,156 @@ a.today-card:hover {
   font-size: 16px;
 }
 
+/* on this day in flags */
+
+.on-this-day h2,
+.vitals h2 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 5vw, 40px);
+  letter-spacing: -1px;
+}
+
+.day-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 24px;
+  color: #888;
+}
+
+.day-label strong {
+  color: #fff;
+  font-weight: 500;
+}
+
+.day-note {
+  max-width: 60ch;
+}
+
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.day-column {
+  padding: 20px 24px;
+  border: 1px solid #222;
+}
+
+.day-column ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-column li {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid #161616;
+  line-height: 1.4;
+}
+
+.day-column li:first-child {
+  border-top: 0;
+}
+
+.day-column .year {
+  min-width: 4ch;
+  color: #888;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-column a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.day-column a:hover {
+  text-decoration: underline;
+}
+
+.day-empty {
+  margin: 0;
+  color: #888;
+  line-height: 1.6;
+}
+
+.day-more {
+  margin-top: 12px;
+}
+
+.day-more summary {
+  color: #888;
+  cursor: pointer;
+}
+
+.day-more summary:hover {
+  color: #fff;
+}
+
+.day-more ul {
+  margin-top: 8px;
+}
+
+/* vitals strip */
+
+.vital-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.vital-strip li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 26px 0 0;
+  margin: 0 26px 14px 0;
+  border-right: 1px solid #222;
+}
+
+.vital-strip li:last-child {
+  border-right: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.vital-strip strong {
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 500;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vital-strip span {
+  color: #888;
+  font-size: 14px;
+}
+
+.vital-note,
+.visits {
+  margin: 0;
+  color: #888;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.visits {
+  margin-top: 10px;
+  color: #fff;
+}
+
+.visit-note {
+  display: block;
+  color: #888;
+  font-size: 13px;
+}
+
 @media (max-width: 800px) {
   .home-page {
     padding: 48px 18px 72px;
@@ -465,6 +727,11 @@ a.today-card:hover {
   .today-grid,
   .today-card--flag {
     grid-template-columns: 1fr;
+  }
+
+  .vital-strip li {
+    padding-right: 18px;
+    margin-right: 18px;
   }
 
   .button {

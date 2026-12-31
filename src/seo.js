@@ -2,6 +2,17 @@ import { formatWhatsNewDate, whatsNew } from "./whatsnew/whatsNew.js";
 
 export const SITE = "https://eireq.github.io";
 
+// The visitor counter's site code, read from the same two places
+// `src/home/visitorCounter.js` reads it: a build-time env var, or a
+// `data-goatcounter-code` attribute on <html> in index.html. Empty means the
+// counter is off and no tag is emitted.
+export function counterSiteCode(env = import.meta.env, html = "") {
+  const fromEnv = String(env?.VITE_GOATCOUNTER_CODE || "").trim();
+  if (fromEnv) return fromEnv;
+  const match = /data-goatcounter-code="([^"]+)"/.exec(String(html || ""));
+  return match ? match[1].trim() : "";
+}
+
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -498,6 +509,20 @@ export function headTags(page) {
     `<meta name="google-site-verification" content="ePz_bVG4jiZArH9rrItRNk8IY7gURIRRspbTQ5GZCCQ">`,
     `<meta name="google-site-verification" content="Rouvi6IiDGyUGEqfLoQM1T9fGy5eN8pHelASc49BzfY">`,
   ];
+
+  // The counter goes on every prerendered page, not just the homepage, so a
+  // visitor who lands on a flag detail page from a search result is counted
+  // too. It is emitted only when a site code is configured, which keeps the
+  // build byte-identical to what it was before the account existed.
+  //
+  // `page.counterCode` lets the prerenderer pass in the code it read from
+  // index.html, since a plain node script cannot see Vite's import.meta.env.
+  const code = String(page.counterCode || "").trim() || counterSiteCode();
+  if (code) {
+    lines.push(
+      `<script data-goatcounter="https://${escapeHtml(code)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`,
+    );
+  }
 
   if (page.noindex) lines.push(`<meta name="robots" content="noindex, follow">`);
 

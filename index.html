@@ -1,5 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+  Visitor counter: GoatCounter, site code "eire".
+
+  GoatCounter counts pageviews with no cookies, no identifiers and no consent
+  banner. Both `scripts/prerender-routes.mjs` and `src/home/visitorCounter.js`
+  read the code from the attribute below, so every page is counted and the
+  homepage can show the running total.
+
+  Leave the attribute empty to ship with no counter at all: nothing is
+  requested, nothing is sent, and the homepage simply omits the visit line.
+
+  The homepage total is read from https://eire.goatcounter.com/counter/TOTAL.json,
+  which returns 403 until "Allow adding visitor counts on your website" is
+  enabled in the GoatCounter site settings. Counting works either way; only the
+  public number needs that toggle, and the homepage hides the line until it
+  answers.
+
+  The build-time alternative is VITE_GOATCOUNTER_CODE, which wins over this
+  attribute and lets CI set the code from a secret instead.
+-->
+<html lang="en" data-goatcounter-code="eire">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

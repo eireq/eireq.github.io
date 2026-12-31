@@ -77,6 +77,26 @@ export const siteSlk = {
     todayNews: "čo je nové",
     todayNewsMore: "celý zoznam ->",
     weekArchive: "staršie týždne ->",
+    onThisDay: "v tento deň vo vlajkách",
+    onThisDayEmpty:
+      "v tento deň sa nič neprijalo ani nezrušilo, preto najbližší deň, keď sa niečo stalo.",
+    onThisDayAhead:
+      "v tento deň sa nič nestalo, takže je to najbližší deň, keď sa niečo udialo.",
+    onThisDayAdopted: "prijaté",
+    onThisDayAbolished: "zrušené",
+    onThisDayMore: "a ďalších {n} ->",
+    onThisDayOpen: "otvoriť celý deň ->",
+    vitalFlags: "vlajky",
+    vitalGames: "hry",
+    vitalTools: "nástroje",
+    vitalLanguages: "jazyky",
+    vitalVariants: "režimy",
+    vitalsTitle: "čo tu je",
+    vitalsNote: "spočítané zo samotnej stránky, nie napísané rukou",
+    visitTotal: "{n} návštev od marca 2026",
+    visitToday: "{n} dnes",
+    visitNote: "žiadne cookies, žiadne osobné údaje, žiadne tušenie, kto si",
+    visitOpen: "ako sa to počíta ->",
   },
   games: {
     title: "hry.",
@@ -797,7 +817,7 @@ export const siteSlk = {
     tldrTwo:
       "táto stránka je 16 hier, 13 nástrojov, 1755 vlajok a 16 jazykov, všetko v prehliadači.",
     tldrThree:
-      "žiadny server, žiadna reklama, žiadna analytika. len statický priečinok na github pages.",
+      "žiadny server, žiadna reklama, žiadne trackery, žiadne cookies. len statický priečinok na github pages a malý počítadlo, ktoré nevie, kto si.",
     toc: "na tejto stránke",
     who: "kto som?",
     intro:

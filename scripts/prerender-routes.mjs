@@ -88,7 +88,18 @@ function flagPages() {
 }
 
 const flagRoutes = flagPages();
-const all = [...pages, ...flagRoutes];
+
+// The visitor counter's site code lives in index.html as a `data-goatcounter-code`
+// attribute on the <html> tag, so a plain node script can read it here and stamp
+// the tracking tag into every page. Absent or empty means the counter is off.
+//
+// The match is scoped to the <html ...> tag itself on purpose: the comment above
+// that tag shows an example attribute, and a document-wide regex would find the
+// example first and switch the counter on with the literal word "eireq".
+const htmlTag = /<html\b[^>]*>/i.exec(shell);
+const counterTag = htmlTag ? /data-goatcounter-code="([^"]*)"/.exec(htmlTag[0]) : null;
+const counterCode = counterTag ? counterTag[1].trim() : "";
+const all = [...pages, ...flagRoutes].map((page) => ({ ...page, counterCode }));
 
 for (const page of all) writePage(page);
 

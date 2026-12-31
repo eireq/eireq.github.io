@@ -131,6 +131,25 @@ export const messages = {
       todayNews: "what's new",
       todayNewsMore: "full list ->",
       weekArchive: "past weeks ->",
+      onThisDay: "on this day in flags",
+      onThisDayEmpty: "nothing was adopted or abolished on this day, so here is the nearest day that had something.",
+      onThisDayAhead:
+        "nothing happened on this day, so this is the next day that had something.",
+      onThisDayAdopted: "adopted",
+      onThisDayAbolished: "abolished",
+      onThisDayMore: "and {n} more ->",
+      onThisDayOpen: "open the whole day ->",
+      vitalFlags: "flags",
+      vitalGames: "games",
+      vitalTools: "tools",
+      vitalLanguages: "languages",
+      vitalVariants: "modes",
+      vitalsTitle: "what is in here",
+      vitalsNote: "counted from the site itself, not typed in by hand",
+      visitTotal: "{n} visits since march 2026",
+      visitToday: "{n} today",
+      visitNote: "no cookies, no personal data, no idea who you are",
+      visitOpen: "how this is counted ->",
     },
     games: {
       title: "games.",
@@ -1382,7 +1401,8 @@ export const messages = {
         "slovak, not irish. hobby developer, vexillophile, and a person who starts too many things.",
       tldrTwo:
         "this site is 16 games, 13 tools, 1,755 flags, and 16 languages, all in a browser.",
-      tldrThree: "no backend, no ads, no analytics. it is a static folder on github pages.",
+      tldrThree:
+        "no backend, no ads, no trackers, no cookies. just a static folder on github pages, and one small counter that cannot tell who you are.",
       toc: "on this page",
       who: "who am i?",
       intro:
@@ -1608,6 +1628,26 @@ export const messages = {
       todayNews: "neu",
       todayNewsMore: "alles ->",
       weekArchive: "frühere wochen ->",
+      onThisDay: "an diesem tag in flaggen",
+      onThisDayEmpty:
+        "an diesem tag wurde nichts angenommen oder abgeschafft, deshalb der nächste tag mit etwas.",
+      onThisDayAhead:
+        "an diesem tag ist nichts passiert, also der nächste tag, an dem etwas war.",
+      onThisDayAdopted: "angenommen",
+      onThisDayAbolished: "abgeschafft",
+      onThisDayMore: "und {n} weitere ->",
+      onThisDayOpen: "den ganzen tag öffnen ->",
+      vitalFlags: "flaggen",
+      vitalGames: "spiele",
+      vitalTools: "werkzeuge",
+      vitalLanguages: "sprachen",
+      vitalVariants: "modi",
+      vitalsTitle: "was hier drin ist",
+      vitalsNote: "aus der seite selbst gezählt, nicht von hand getippt",
+      visitTotal: "{n} besuche seit märz 2026",
+      visitToday: "{n} heute",
+      visitNote: "keine cookies, keine personenbezogenen daten, keine ahnung wer du bist",
+      visitOpen: "wie das gezählt wird ->",
     },
     games: {
       title: "spiele.",
@@ -1841,7 +1881,7 @@ export const messages = {
       tldrTwo:
         "diese seite sind 16 spiele, 13 werkzeuge, 1.755 flaggen und 16 sprachen, alles im browser.",
       tldrThree:
-        "kein server, keine werbung, keine analyse. nur ein statischer ordner auf github pages.",
+        "kein server, keine werbung, keine tracker, keine cookies. nur ein statischer ordner auf github pages und ein kleiner zähler, der nicht weiß, wer du bist.",
       toc: "auf dieser seite",
       who: "wer bin ich?",
       intro:
@@ -2570,6 +2610,26 @@ messages.rus = mergeMessages(messages.eng, {
     todayNews: "что нового",
     todayNewsMore: "весь список ->",
     weekArchive: "прошлые недели ->",
+    onThisDay: "в этот день во флагах",
+    onThisDayEmpty:
+      "в этот день ничего не принимали и не отменяли, поэтому вот ближайший день, где что-то было.",
+    onThisDayAhead:
+      "в этот день ничего не случилось, так что это следующий день, где что-то было.",
+    onThisDayAdopted: "принято",
+    onThisDayAbolished: "отменено",
+    onThisDayMore: "и ещё {n} ->",
+    onThisDayOpen: "открыть весь день ->",
+    vitalFlags: "флаги",
+    vitalGames: "игры",
+    vitalTools: "инструменты",
+    vitalLanguages: "языки",
+    vitalVariants: "режимы",
+    vitalsTitle: "что здесь есть",
+    vitalsNote: "посчитано по самому сайту, а не вписано руками",
+    visitTotal: "{n} визитов с марта 2026",
+    visitToday: "{n} сегодня",
+    visitNote: "без cookies, без личных данных, без понятия, кто ты",
+    visitOpen: "как это считается ->",
   },
   games: {
     title: "игры.",
@@ -2803,7 +2863,7 @@ messages.rus = mergeMessages(messages.eng, {
     tldrTwo:
       "этот сайт — 16 игр, 13 инструментов, 1755 флагов и 16 языков, всё в браузере.",
     tldrThree:
-      "без сервера, без рекламы, без аналитики. просто статическая папка на github pages.",
+      "без сервера, без рекламы, без трекеров, без cookies. просто статическая папка на github pages и маленький счётчик, который не знает, кто ты.",
     toc: "на этой странице",
     who: "кто я?",
     intro:
