@@ -204,13 +204,17 @@
               <span class="pending-mode">{{ modeLabel(item.game) }}</span>
               <span class="pending-score">{{ format(item.score) }}</span>
               <span class="pending-state">{{ pendingState(item) }}</span>
-              <button
-                v-if="item.status === 'rejected'"
-                type="button"
-                @click="dropPending(item.id)"
-              >
-                {{ t("run.dismiss") }}
-              </button>
+              <small v-if="item.lastError" class="pending-error">
+                {{ t("run.lastError") }} {{ item.lastError }}
+              </small>
+              <div v-if="item.status === 'rejected'" class="pending-actions">
+                <button type="button" @click="retryRejected(item.id)">
+                  {{ t("run.sendNow") }}
+                </button>
+                <button type="button" @click="dropPending(item.id)">
+                  {{ t("run.dismiss") }}
+                </button>
+              </div>
             </li>
           </ul>
           <div class="menu-buttons">
@@ -272,7 +276,13 @@ import {
   scoreEntry,
   writePending,
 } from "@/run/pendingScores.js";
-import { dismissRejected, flushPending, renameQueued, summarize } from "@/run/scoreSync.js";
+import {
+  dismissRejected,
+  flushPending,
+  requeueRejected,
+  renameQueued,
+  summarize,
+} from "@/run/scoreSync.js";
 import { ensureGameDb } from "@/shared/gameDb.js";
 import { useI18n } from "@/i18n.js";
 import "@/run/style.css";
@@ -403,7 +413,9 @@ const submitLine = computed(() => {
   if (current.state === "synced") return t("run.submitted");
   if (current.state === "rejected") return `${t("run.rejected")} ${current.error}`.trim();
   if (current.state === "queued") {
-    return online.value ? t("run.queuedPending") : t("run.queuedOffline");
+    const status = online.value ? t("run.queuedPending") : t("run.queuedOffline");
+    const pending = pendingList.value.find((item) => item.id === currentEntryId);
+    return `${status}${pending?.lastError ? ` ${t("run.lastError")} ${pending.lastError}` : ""}`;
   }
   return "";
 });
@@ -661,6 +673,11 @@ function enqueue(run) {
 function dropPending(id) {
   pendingList.value = dismissRejected(pendingList.value, id);
   if (currentEntryId === id) submitState.value = { state: "", error: "" };
+}
+
+function retryRejected(id) {
+  pendingList.value = requeueRejected(pendingList.value, id);
+  retryPending();
 }
 
 function retryPending() {

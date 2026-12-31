@@ -65,3 +65,4 @@ grant select, insert on public.run_scores to anon, authenticated;
 grant usage, select on sequence public.run_scores_id_seq to anon, authenticated;
 
 -- no update or delete policy. visitors can submit a run and read the board.
+notify pgrst, 'reload schema';

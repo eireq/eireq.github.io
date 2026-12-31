@@ -57,7 +57,7 @@ export async function flushPending(options = {}) {
   for (const entry of list) {
     if (entry.status === "rejected") {
       // already refused for a reason that will not change; kept only so the
-      // player can see it and dismiss it
+      // player can see it, retry after fixing the cause, or dismiss it
       rejected.push(entry);
       continue;
     }
@@ -117,6 +117,15 @@ export async function flushPending(options = {}) {
 
 export function dismissRejected(list, id, storage) {
   const next = (Array.isArray(list) ? list : []).filter((entry) => entry.id !== id);
+  return writePending(next, storage);
+}
+
+export function requeueRejected(list, id, storage) {
+  const next = (Array.isArray(list) ? list : []).map((entry) =>
+    entry.id === id && entry.status === "rejected"
+      ? { ...entry, status: "pending", lastError: "" }
+      : entry,
+  );
   return writePending(next, storage);
 }
 
