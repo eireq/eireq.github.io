@@ -2,7 +2,9 @@
 
 my website: games, a big pile of flags, a politics quiz, and a private map where my friends draw fake countries.
 
-**live:** https://eireq.github.io/ — a vue 3 app built with vite; github pages deploys it from the `zapadoslavia` branch.
+**live:** https://eire.sk/ — a vue 3 app built with vite; github pages deploys it from the `zapadoslavia` branch.
+
+the repository is still called `eireq.github.io` and still publishes to `eireq.github.io`, but that host 301s to `eire.sk`, which is the canonical domain and the one every page's canonical link names. `eire.foo.ng` (a free subdomain from [Pokymon/foo.ng](https://github.com/Pokymon/foo.ng)) redirects here too, from its own repository, [eireq/foo-ng-redirect](https://github.com/eireq/foo-ng-redirect).
 
 [games](#games) · [flags](#flags) · [cold war ii](#cold-war-ii) · [other sites](#other-sites) · [stack](#stack) · [running it](#running-it) · [deploy](#deploy) · [releases](#releases) · [where things are](#where-things-are) · [contact](#contact) · [every route](#every-route)
 
@@ -200,7 +202,7 @@ copy `.env.example` to `.env` if you want leaderboards, KHT editing or jWorld:
 ```
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
-VITE_KHT_REDIRECT_URL=https://eireq.github.io/kht
+VITE_KHT_REDIRECT_URL=https://eire.sk/kht
 ```
 
 `VITE_KHT_OWNER_ID` is the supabase auth user id that can edit the bracket; set it for production builds. vite puts every `VITE_*` value into the bundle, so only use the anon key, with RLS on — never put a service-role key in here. with an empty `.env` the site still runs; leaderboards, KHT saving and jWorld just won't work.
@@ -222,7 +224,7 @@ update public.jworld_world set invite_code = 'your-secret' where id = 1;
 ```
 
 - the other `src/jworld/supabase_*.sql` files are later upgrades (accounts, capitals, transfers, admin, flags, passwords). read the comment at the top before running one.
-- KHT policies need the owner's auth user id in place of the placeholder UUID. in supabase authentication, allow these redirect urls: `https://eireq.github.io/kht` and `http://localhost:5173/kht`. magic links go back to wherever they were requested, so one sent from localhost only works while that dev server is running.
+- KHT policies need the owner's auth user id in place of the placeholder UUID. in supabase authentication, allow these redirect urls: `https://eire.sk/kht`, `https://eireq.github.io/kht` (still reachable, since that host 301s) and `http://localhost:5173/kht`. magic links go back to wherever they were requested, so one sent from localhost only works while that dev server is running.
 
 </details>
 
@@ -355,7 +357,7 @@ public/                   served at the site root, one folder per site:
 | `/art` | art |
 | `/misc` | what's new and some links out. `/politics` and `/elections` end up here too |
 | `/contact` | contact, with an email draft |
-| `/modes` | goes to https://eireq.github.io/modes |
+| `/modes` | goes to https://eire.sk/modes |
 
 </details>
 
