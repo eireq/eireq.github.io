@@ -154,6 +154,6 @@ export function shareText({ dateKey, rows, won, limit, secret }) {
   for (const row of rows) {
     lines.push(`${row.marks.map((mark) => BLOCKS[mark]).join("")} ${ARROWS[row.direction]}`);
   }
-  lines.push("https://eireq.github.io/games/hexle");
+  lines.push("https://eire.sk/games/hexle");
   return lines.join("\n");
 }

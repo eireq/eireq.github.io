@@ -82,6 +82,6 @@ test("the header dropdown reaches every page", () => {
   const hrefs = siteNav.flatMap((entry) =>
     (entry.items || []).map((item) => item.href).filter(Boolean),
   );
-  assert.ok(hrefs.includes("https://eireq.github.io/modes"));
+  assert.ok(hrefs.includes("https://eire.sk/modes"));
   assert.ok(hrefs.includes("https://github.com/eireq"));
 });

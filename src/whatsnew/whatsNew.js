@@ -2,6 +2,16 @@
 // or the release day when an existing page gained something new.
 export const whatsNew = [
   {
+    date: "2027-01-01",
+    items: [
+      {
+        label: "home",
+        to: "/",
+        text: "a domain of my own. the site lives at eire.sk now instead of a github pages url and a borrowed subdomain. nothing on any page had to move — every path, every share link, every saved score is where it was — but the addresses written into the pages themselves did have to change: the canonical link, the sitemap, the share text the daily games copy to your clipboard, and the footer on a downloaded tier list all said the old host, which is the sort of thing that splits one site into two in a search engine's eyes. the old subdomain still answers and forwards here, so an old link keeps working.",
+      },
+    ],
+  },
+  {
     date: "2026-12-31",
     items: [
       {
@@ -47,7 +57,7 @@ export const whatsNew = [
       {
         label: "lingo",
         to: "/lingo",
-        text: "a share link, so a language can leave this browser. make a link saves it once and hands back a short code like eireq.github.io/lingo/s/abcd2345, which opens the same words and phrases on another device with no account. a code read off a screen survives being typed — there is no l, o, 0 or 1 in it. if saving fails you still get a link, with the whole language carried in it instead.",
+        text: "a share link, so a language can leave this browser. make a link saves it once and hands back a short code like eire.sk/lingo/s/abcd2345, which opens the same words and phrases on another device with no account. a code read off a screen survives being typed — there is no l, o, 0 or 1 in it. if saving fails you still get a link, with the whole language carried in it instead.",
       },
       {
         label: "random country",
@@ -102,7 +112,7 @@ export const whatsNew = [
       {
         label: "tier list",
         to: "/tiers",
-        text: "a share link you can actually send. the copy link button now saves the list once and gives you a short link like eireq.github.io/tiers/s/abcd2345, so a list of every country fits in a discord message instead of turning into a wall of text. opening it shows the list straight away and never asks for a png. the image download and its import still work as backups, and if the site cannot save a link you get the old long one instead of nothing.",
+        text: "a share link you can actually send. the copy link button now saves the list once and gives you a short link like eire.sk/tiers/s/abcd2345, so a list of every country fits in a discord message instead of turning into a wall of text. opening it shows the list straight away and never asks for a png. the image download and its import still work as backups, and if the site cannot save a link you get the old long one instead of nothing.",
       },
       {
         label: "cold war ii",

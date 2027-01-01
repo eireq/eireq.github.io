@@ -380,7 +380,7 @@ export function sharePiText({ dateKey, mastered, streak, solved, log }) {
       : `missed · ${mastered} digits`,
   ];
   if (squares) lines.push(squares);
-  lines.push("https://eireq.github.io/tools/pi");
+  lines.push("https://eire.sk/tools/pi");
   return lines.join("\n");
 }
 

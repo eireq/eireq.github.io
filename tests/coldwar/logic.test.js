@@ -513,16 +513,19 @@ test("the worker allows the vite dev server, not just the deployed site", async 
 });
 
 test("the worker allows every production origin the site answers on", async () => {
-  // the same build is reachable at eireq.github.io and at the custom domain, so
-  // a page loaded from either sends that origin. Leaving one out is a silent
-  // CORS refusal and a fall back to the snapshot.
+  // the same build is reachable at eire.sk (canonical), eireq.github.io and the
+  // retired eire.foo.ng, so a page loaded from any of them sends that origin.
+  // Leaving one out is a silent CORS refusal and a fall back to the snapshot.
   const { readFileSync } = await import("node:fs");
   const src = readFileSync(new URL("../../cloudflare/coldwar-proxy.js", import.meta.url), "utf8");
   const block = src.match(/const ALLOWED_ORIGINS = new Set\(\[([\s\S]*?)\]\)/);
   assert.ok(block, "ALLOWED_ORIGINS should be a literal set so this test can read it");
   const origins = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(origins.includes("https://eireq.github.io"), origins.join(", "));
-  assert.ok(origins.includes("https://eire.foo.ng"), "the custom domain must be allowed too");
+  assert.ok(origins.includes("https://eire.sk"), origins.join(", "));
+  assert.ok(origins.includes("https://www.eire.sk"), "the www host must be allowed too");
+  assert.ok(origins.includes("https://eireq.github.io"));
+  // eire.foo.ng is retired but a stale service worker can still serve from it
+  assert.ok(origins.includes("https://eire.foo.ng"), "the previous custom domain must stay allowed");
   // and an arbitrary site is still not
   assert.ok(!origins.includes("https://evil.example.com"));
 });

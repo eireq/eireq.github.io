@@ -162,7 +162,7 @@ test("share text hides the number until the day is done", () => {
   assert.match(won, /solved in 2\/7/);
   assert.match(won, /⬛⬛⬛⬛ ⬆️/);
   assert.match(won, /🟩🟩🟩🟩 🎯/);
-  assert.match(won, /https:\/\/eireq\.github\.io\/games\/hexle/);
+  assert.match(won, /https:\/\/eire\.sk\/games\/hexle/);
 
   const lost = shareText({
     dateKey: "2026-12-16",

@@ -343,7 +343,7 @@ const router = createRouter({
       path: "/modes",
       name: "modes",
       beforeEnter() {
-        window.location.replace("https://eireq.github.io/modes");
+        window.location.replace("https://eire.sk/modes");
         return false;
       },
       component: () => import("../home/HomeView.vue"),

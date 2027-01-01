@@ -53,8 +53,13 @@ jobs:
           # every run and `failures` lists whichever feeds happened to blink, so
           # comparing the raw JSON would report a change 48 times a day and
           # rebuild ~1800 prerendered pages to publish an identical feed.
-          live=$(curl -fsS -H 'cache-control: no-cache' \
-            "https://eireq.github.io/data/coldwar-feed.json?cb=$GITHUB_RUN_ID" \
+          # Fetch the custom domain directly rather than eireq.github.io: that
+          # host 301s to eire.sk, and without -L curl would hand jq an empty
+          # body, so every run would report "the headlines moved" and rebuild
+          # ~1800 prerendered pages to publish an identical feed. -L is kept
+          # anyway so a future redirect cannot silently reintroduce that.
+          live=$(curl -fsSL -H 'cache-control: no-cache' \
+            "https://eire.sk/data/coldwar-feed.json?cb=$GITHUB_RUN_ID" \
             | jq -cS 'del(.generatedAt, .failures)' 2>/dev/null || true)
           repo=$(jq -cS 'del(.generatedAt, .failures)' public/data/coldwar-feed.json)
           if [ -n "$live" ] && [ "$live" = "$repo" ]; then

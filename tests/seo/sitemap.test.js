@@ -58,6 +58,6 @@ test("an ordinary page is not marked noindex", () => {
 test("canonical urls are absolute and point at the site", () => {
   for (const page of pages) {
     assert.equal(pageUrl(page.path), `${SITE}${page.path === "/" ? "/" : page.path}`);
-    assert.match(headTags(page), /<link rel="canonical" href="https:\/\/eireq\.github\.io/);
+    assert.match(headTags(page), /<link rel="canonical" href="https:\/\/eire\.sk/);
   }
 });

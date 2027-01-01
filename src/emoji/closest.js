@@ -211,6 +211,6 @@ export function shareClosestText({ dateKey, rows, solved }) {
   const lines = [`eire closest ${dateKey}`];
   lines.push(solved ? `found in ${rows.length}` : `${rows.length} guesses, still looking`);
   if (squares) lines.push(squares);
-  lines.push("https://eireq.github.io/games/closest");
+  lines.push("https://eire.sk/games/closest");
   return lines.join("\n");
 }

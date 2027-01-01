@@ -1008,7 +1008,7 @@ async function downloadImage() {
       renderTierListCanvas({
         title: title.value.trim() || t("tiers.defaultName"),
         subtitle: `${placed.length} ${t("tiers.ranked")}`,
-        footer: "eireq.github.io/tiers",
+        footer: "eire.sk/tiers",
         tiers: tiers.value,
         names: byId.value,
         images: imageMap,

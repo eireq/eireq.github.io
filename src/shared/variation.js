@@ -125,7 +125,7 @@ export function moveRows(history, { startPly = 0 } = {}) {
 // ---------------------------------------------------------------------------
 // writing a game out
 
-const SITE = "eireq.github.io";
+const SITE = "eire.sk";
 
 function pad(value) {
   return String(value).padStart(2, "0");

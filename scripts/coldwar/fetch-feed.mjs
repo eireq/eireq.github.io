@@ -25,7 +25,7 @@ const outFile = join(root, "public", "data", "coldwar-feed.json");
 const MAX_ITEMS = FEED_LIMIT;
 const TIMEOUT_MS = 20000;
 const USER_AGENT =
-  "eireq-coldwar-feed/1.0 (+https://eireq.github.io/coldwar; static site snapshot builder)";
+  "eireq-coldwar-feed/1.0 (+https://eire.sk/coldwar; static site snapshot builder)";
 
 async function get(url, { accept = "*/*" } = {}) {
   const controller = new AbortController();

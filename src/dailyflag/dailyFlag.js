@@ -92,5 +92,5 @@ export function dailyShareText({ dateKey, guesses, solved, flag, answer }) {
         : "⬛";
     })
     .join("");
-  return `eire daily flag ${dateKey}\n${solved ? "solved" : "missed"} in ${guesses.length}/6\n${lines}\nhttps://eireq.github.io/games/daily`;
+  return `eire daily flag ${dateKey}\n${solved ? "solved" : "missed"} in ${guesses.length}/6\n${lines}\nhttps://eire.sk/games/daily`;
 }

@@ -49,7 +49,7 @@ function createElement(type) {
     audio: { asset: "", alt: "audio" },
     quote: { text: "a thoughtful quote. or something someone said about bread.", size: 20 },
     divider: {},
-    button: { text: "click me", url: "https://eireq.github.io/pumpernickel" },
+    button: { text: "click me", url: "https://eire.sk/pumpernickel" },
     table: {
       rows: [
         ["item", "description"],

@@ -64,15 +64,19 @@ export const ALLOWED_HOSTS = new Set([
 // The site, plus the custom domain it is also served from, plus the dev server
 // so a local build can use the proxy too.
 //
-// Both production origins are listed because the same build is reachable at
-// both: GitHub Pages serves eireq.github.io and eire.foo.ng is a custom domain
-// pointed at the same deployment. A page loaded from one of them sends that
-// origin, so leaving either out is a silent CORS refusal and a fall back to the
-// snapshot with nothing in the console a visitor would notice.
+// Every production origin the same build is reachable at has to be listed. The
+// canonical domain is eire.sk; eireq.github.io still answers (it 301s to
+// eire.sk, but a stale service worker can serve the page from that origin
+// before the redirect lands) and eire.foo.ng was the previous custom domain, so
+// anyone with the old site open keeps working. A page loaded from an origin
+// that is missing here sends that origin, gets a silent CORS refusal, and falls
+// back to the snapshot with nothing in the console a visitor would notice.
 //
 // vite is not pinned to a port, so it uses 5173; the 5201 entries are from a
 // session that ran a second dev server on that port.
 const ALLOWED_ORIGINS = new Set([
+  "https://eire.sk",
+  "https://www.eire.sk",
   "https://eireq.github.io",
   "https://eire.foo.ng",
   "http://localhost:5173",

@@ -150,7 +150,7 @@ test("share text names the day and links the onion page", () => {
   assert.match(text, /eire daily onion 2026-10-24/);
   assert.match(text, /clean · 72 wpm · speedy/);
   assert.match(text, /8 onions · streak 3/);
-  assert.match(text, /https:\/\/eireq\.github\.io\/games\/onion/);
+  assert.match(text, /https:\/\/eire\.sk\/games\/onion/);
 });
 
 test("shiftDateKey moves by whole utc days", () => {

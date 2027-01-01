@@ -51,7 +51,7 @@ export const siteNav = [
     to: "/misc",
     items: [
       { label: "misc.whatsNew", to: "/whats-new" },
-      { label: "misc.modes", href: "https://eireq.github.io/modes" },
+      { label: "misc.modes", href: "https://eire.sk/modes" },
       { label: "misc.discordBots", href: "https://github.com/eireq" },
     ],
   },

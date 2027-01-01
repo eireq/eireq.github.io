@@ -159,7 +159,7 @@ test("share text stays short and points at the game", () => {
   const board = buildBoard(goal, [pizza, soccer]);
   const text = shareClosestText({ dateKey: "2026-12-16", rows: board.rows, solved: false });
   assert.match(text, /eire closest 2026-12-16/);
-  assert.match(text, /https:\/\/eireq\.github\.io\/games\/closest/);
+  assert.match(text, /https:\/\/eire\.sk\/games\/closest/);
   assert.ok(text.split("\n").length <= 4);
 });
 

@@ -19,7 +19,7 @@
 
       <a
         class="misc-piece"
-        href="https://eireq.github.io/modes"
+        href="https://eire.sk/modes"
         target="_blank"
         rel="noreferrer"
       >

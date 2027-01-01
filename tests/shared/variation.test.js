@@ -151,7 +151,7 @@ test("a date is written the way pgn wants it, and never guessed", () => {
 test("tags quote-escape and keep the order a reader expects", () => {
   const tags = pgnTags({ white: 'a "name"', black: "back\\slash", at: 0, result: null });
   assert.equal(tags[0], '[Event "casual game"]');
-  assert.equal(tags[1], '[Site "eireq.github.io"]');
+  assert.equal(tags[1], '[Site "eire.sk"]');
   assert.ok(tags[3].includes('a \\"name\\"'));
   assert.ok(tags[4].includes("back\\\\slash"));
   assert.equal(tags[5], '[Result "*"]');

@@ -141,7 +141,7 @@ export function onionDailyShareText({
       ? `clean · ${wpm} wpm · ${title}`
       : `missed · ${wpm} wpm · ${mistakes} wrong`,
     `${onions} ${onionWord} · streak ${streak}`,
-    "https://eireq.github.io/games/onion",
+    "https://eire.sk/games/onion",
   ];
   return lines.join("\n");
 }

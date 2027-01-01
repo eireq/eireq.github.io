@@ -1,6 +1,10 @@
 import { formatWhatsNewDate, whatsNew } from "./whatsnew/whatsNew.js";
 
-export const SITE = "https://eireq.github.io";
+// The canonical origin. GitHub Pages still serves the build at
+// eireq.github.io, but that host 301s here, so every canonical link, og:url,
+// sitemap entry and JSON-LD @id has to name this one or search engines are
+// told the same page lives at two addresses.
+export const SITE = "https://eire.sk";
 
 // The visitor counter's site code, read from the same two places
 // `src/home/visitorCounter.js` reads it: a build-time env var, or a
@@ -431,7 +435,7 @@ export const pages = [
       <nav>
         <a href="/jpol">jPol</a>
         <a href="/whats-new">what's new</a>
-        <a href="https://eireq.github.io/modes">modes</a>
+        <a href="https://eire.sk/modes">modes</a>
         <a href="https://github.com/eireq">discord bots</a>
       </nav>`,
   },

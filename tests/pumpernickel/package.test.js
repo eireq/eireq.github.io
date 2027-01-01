@@ -38,7 +38,7 @@ test("the sample .eire file opens", async () => {
   assert.equal(doc.theme.background, "#c6c671");
   assert.equal(doc.pages.length, 2);
   assert.equal(doc.pages[1].elements[0].text, "whoops");
-  assert.equal(doc.pages[0].elements.find((el) => el.type === "button").url, "https://eire.foo.ng/");
+  assert.equal(doc.pages[0].elements.find((el) => el.type === "button").url, "https://eire.sk/");
 
   const video = "assets/video/1-s.mp4";
   const audio = doc.pages[0].elements.find((el) => el.type === "audio").asset;
