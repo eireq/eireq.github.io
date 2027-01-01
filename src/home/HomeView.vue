@@ -145,10 +145,41 @@
         </li>
       </ul>
       <p class="vital-note">{{ t("home.vitalsNote") }}</p>
-      <p v-if="visits" class="visits">
-        {{ t("home.visitTotal").replace("{n}", formatNumber(visits.value)) }}
-        <span class="visit-note">{{ t("home.visitNote") }}</span>
-      </p>
+    </section>
+
+    <section class="counter" aria-labelledby="counter-title">
+      <h2 id="counter-title">{{ t("home.counterTitle") }}</h2>
+      <div class="counter-box">
+        <p class="counter-label">{{ counterLabel }}</p>
+        <!-- one span per digit, so the digits read like a physical counter and
+             the commas sit between them instead of inside a single string -->
+        <p class="counter-digits" :aria-label="counterAria">
+          <template v-if="counterParts.length">
+            <template v-for="(part, index) in counterParts" :key="index">
+              <span v-if="part === ','" class="counter-comma">,</span>
+              <span v-else class="counter-digit">{{ part }}</span>
+            </template>
+          </template>
+          <!-- still waiting: dim placeholders keep the box from resizing -->
+          <template v-else-if="!counterSettled">
+            <span
+              v-for="slot in 4"
+              :key="'ph-' + slot"
+              class="counter-digit counter-digit--empty"
+              aria-hidden="true"
+              >·</span
+            >
+          </template>
+          <!-- answered, and the answer was no: say so instead of showing a
+               permanently dead row of dots -->
+          <span v-else class="counter-failed">{{ t("home.counterFailed") }}</span>
+        </p>
+        <p v-if="counterToday" class="counter-today">
+          {{ t("home.counterToday").replace("{n}", formatNumber(counterToday)) }}
+        </p>
+      </div>
+      <p class="counter-note">{{ t("home.counterNote") }}</p>
+      <p class="counter-note counter-note--small">{{ t("home.counterOffNote") }}</p>
     </section>
 
     <section class="what-to-do" aria-labelledby="what-to-do-title">
@@ -202,7 +233,38 @@ const weekly = ref(null);
 const weekImage = ref("");
 const onThisDay = ref(null);
 const visits = ref(null);
+const visitsToday = ref(null);
+// false while the counter is still being asked, so the widget can tell
+// "not answered yet" apart from "answered, and the answer was no"
+const counterSettled = ref(false);
 const vitals = computed(() => buildVitals(flags.value));
+
+// fetchVisitCount() resolves to { text, digits, value } or null, so every read
+// of the total goes through .value. Formatting the object instead of the number
+// is what turned the counter into "NaN".
+const totalVisits = computed(() => visits.value?.value ?? null);
+const todayVisits = computed(() => visitsToday.value?.value ?? null);
+
+// the counter shows one box per digit, with the thousands separators as their
+// own thin elements, so it reads like a physical odometer rather than a sentence
+const counterParts = computed(() => {
+  if (totalVisits.value == null) return [];
+  return formatNumber(totalVisits.value).split("");
+});
+
+const counterToday = computed(() => todayVisits.value);
+
+const counterReady = computed(() => totalVisits.value != null);
+
+const counterLabel = computed(() =>
+  counterReady.value ? t("home.counterLabel") : t("home.counterLabelQuiet"),
+);
+
+const counterAria = computed(() =>
+  totalVisits.value == null
+    ? ""
+    : t("home.counterAria").replace("{n}", formatNumber(totalVisits.value)),
+);
 const dailyCard =
   pickTodayDaily() === "flag"
     ? {
@@ -288,19 +350,37 @@ const groups = [
 ];
 
 onMounted(async () => {
+  // The counter must not wait behind the flag corpus: that is a 780 kB JSON and
+  // an image fetch, and queueing the two counter requests behind it left the
+  // widget showing placeholders for seconds on a cold load. Start it first, on
+  // its own, and let the corpus load in parallel.
+  startCounter();
+  await loadPageContent();
+});
+
+async function loadPageContent() {
   flags.value = await loadFlags();
   weekly.value = pickFlagOfTheWeek(flags.value);
   if (weekly.value?.flag) {
     weekImage.value = await cachedFlagImageUrl(weekly.value.flag.svgUrl);
   }
-
   onThisDay.value = pickOnThisDay(flags.value, utcDateKey());
+}
 
-  // the counter is decoration: start it, then read the total, and let both
-  // fail quietly if the account is not set up or an adblocker eats the request
+// Both requests are optional decoration. A blocked request, a missing account or
+// a slow network must leave the page exactly as it is, so every outcome is
+// handled and nothing here throws.
+async function startCounter() {
   installCounter();
-  visits.value = await fetchVisitCount();
-});
+  const day = utcDateKey();
+  const [total, today] = await Promise.all([
+    fetchVisitCount(),
+    fetchVisitCount({ start: day }),
+  ]);
+  visits.value = total;
+  visitsToday.value = today;
+  counterSettled.value = true;
+}
 
 // The chosen day can be a neighbour of today (some days have nothing in the
 // corpus), so the label has to come from the entry, not from the clock.
@@ -699,23 +779,96 @@ a.today-card:hover {
   font-size: 14px;
 }
 
-.vital-note,
-.visits {
+.vital-note {
   margin: 0;
   color: #888;
   font-size: 14px;
   line-height: 1.6;
 }
 
-.visits {
-  margin-top: 10px;
-  color: #fff;
+/* visitor counter widget */
+
+.counter h2 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 5vw, 40px);
+  letter-spacing: -1px;
 }
 
-.visit-note {
-  display: block;
+.counter-box {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 26px;
+  border: 1px solid #222;
+  background: #060606;
+}
+
+.counter-label {
+  margin: 0;
   color: #888;
   font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.counter-digits {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* each digit is its own cell, so the number reads like a mechanical counter
+   instead of a sentence with a number in it */
+.counter-digit {
+  display: grid;
+  place-items: center;
+  min-width: 0.78em;
+  padding: 6px 4px;
+  border: 1px solid #2c2c2c;
+  background: #000;
+  color: #fff;
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.counter-comma {
+  display: grid;
+  place-items: center;
+  color: #555;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1;
+  padding-bottom: 8px;
+}
+
+.counter-digit--empty {
+  color: #333;
+}
+
+.counter-failed {
+  color: #888;
+  font-size: 15px;
+  padding: 14px 0;
+}
+
+.counter-today {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+}
+
+.counter-note {
+  margin: 14px 0 0;
+  color: #888;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.counter-note--small {
+  margin-top: 6px;
+  font-size: 13px;
+  max-width: 60ch;
 }
 
 @media (max-width: 800px) {
@@ -732,6 +885,15 @@ a.today-card:hover {
   .vital-strip li {
     padding-right: 18px;
     margin-right: 18px;
+  }
+
+  .counter-box {
+    padding: 18px;
+  }
+
+  .counter-digit {
+    min-width: 0.7em;
+    padding: 5px 3px;
   }
 
   .button {

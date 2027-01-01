@@ -49,6 +49,19 @@ test("a configured code builds the two goatcounter urls", () => {
   assert.equal(counterApiUrl("eireq"), "https://eireq.goatcounter.com/counter/TOTAL.json");
 });
 
+test("a date range narrows the total without losing the path", () => {
+  assert.equal(
+    counterApiUrl("eireq", { start: "2026-12-31" }),
+    "https://eireq.goatcounter.com/counter/TOTAL.json?start=2026-12-31",
+  );
+  assert.equal(
+    counterApiUrl("eireq", { start: "2026-12-01", end: "2026-12-31" }),
+    "https://eireq.goatcounter.com/counter/TOTAL.json?start=2026-12-01&end=2026-12-31",
+  );
+  assert.equal(counterApiUrl("eireq", {}), "https://eireq.goatcounter.com/counter/TOTAL.json");
+  assert.equal(counterApiUrl("", { start: "2026-12-31" }), "");
+});
+
 test("the tracking script is appended once, and only once", async () => {
   const doc = fakeDocument();
   const pending = installCounter({ code: "eireq", doc });
@@ -96,6 +109,19 @@ test("a blocked, empty, or failed request is null, not an exception", async () =
     }),
     null,
   );
+});
+
+test("a range is passed through to the request url", async () => {
+  let requested;
+  await fetchVisitCount({
+    code: "eireq",
+    start: "2026-12-31",
+    fetchImpl: async (url) => {
+      requested = url;
+      return { ok: true, json: async () => ({ count: "3" }) };
+    },
+  });
+  assert.equal(requested, "https://eireq.goatcounter.com/counter/TOTAL.json?start=2026-12-31");
 });
 
 test("the fetch is given a timeout so a hanging request cannot hold the page", async () => {

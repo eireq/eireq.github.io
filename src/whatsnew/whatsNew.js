@@ -17,7 +17,7 @@ export const whatsNew = [
       {
         label: "home",
         to: "/",
-        text: "a visitor counter that cannot tell who you are. goatcounter counts pageviews with no cookies, no identifiers and no consent banner, and its dashboard shows referrers, countries and which pages people open — the numbers freecounterstat never had. the counter is off in this build: it needs a site code, and until one is set nothing is requested and nothing is sent.",
+        text: "a visitor counter you can actually see. the homepage has a proper widget now: the total sits in its own digit boxes like a mechanical counter, with today's count underneath. it is read from goatcounter's public total, which sets no cookies and keeps no identifiers, so the dashboard still shows referrers, countries and which pages people open. two things it does honestly: the number runs low because adblockers hide about a third of visits, and if the request fails the box says so rather than sitting there full of dots.",
       },
       {
         label: "about me",

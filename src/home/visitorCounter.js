@@ -39,8 +39,13 @@ export function counterScriptUrl(code = counterCode()) {
 }
 
 /** The public totals endpoint the homepage reads. */
-export function counterApiUrl(code = counterCode()) {
-  return code ? `https://${code}.goatcounter.com/counter/TOTAL.json` : "";
+export function counterApiUrl(code = counterCode(), { start, end } = {}) {
+  if (!code) return "";
+  const url = new URL(`https://${code}.goatcounter.com/counter/TOTAL.json`);
+  // ?start=week / month / year, or a yyyy-mm-dd date, as GoatCounter documents.
+  if (start) url.searchParams.set("start", start);
+  if (end) url.searchParams.set("end", end);
+  return url.toString();
 }
 
 /**
@@ -80,8 +85,10 @@ export async function fetchVisitCount({
   code = counterCode(),
   fetchImpl = globalThis.fetch,
   timeoutMs = 4000,
+  start,
+  end,
 } = {}) {
-  const url = counterApiUrl(code);
+  const url = counterApiUrl(code, { start, end });
   if (!url || typeof fetchImpl !== "function") return null;
 
   const controller = typeof AbortController === "function" ? new AbortController() : null;
